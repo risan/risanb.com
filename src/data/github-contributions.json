@@ -1,6 +1,6 @@
 {
   "username": "risan",
-  "updatedAt": "2026-12-12T16:44:15.464Z",
+  "updatedAt": "2026-12-13T15:46:38.633Z",
   "stats": {
     "allTime": {
       "contributions": 24740
@@ -9,53 +9,6 @@
   "calendar": {
     "totalContributions": 9905,
     "weeks": [
-      {
-        "firstDay": "2025-12-07",
-        "contributionDays": [
-          {
-            "date": "2025-12-07",
-            "contributionCount": 0,
-            "contributionLevel": "NONE",
-            "weekday": 0
-          },
-          {
-            "date": "2025-12-08",
-            "contributionCount": 8,
-            "contributionLevel": "FIRST_QUARTILE",
-            "weekday": 1
-          },
-          {
-            "date": "2025-12-09",
-            "contributionCount": 20,
-            "contributionLevel": "FIRST_QUARTILE",
-            "weekday": 2
-          },
-          {
-            "date": "2025-12-10",
-            "contributionCount": 0,
-            "contributionLevel": "NONE",
-            "weekday": 3
-          },
-          {
-            "date": "2025-12-11",
-            "contributionCount": 15,
-            "contributionLevel": "FIRST_QUARTILE",
-            "weekday": 4
-          },
-          {
-            "date": "2025-12-12",
-            "contributionCount": 2,
-            "contributionLevel": "FIRST_QUARTILE",
-            "weekday": 5
-          },
-          {
-            "date": "2025-12-13",
-            "contributionCount": 9,
-            "contributionLevel": "FIRST_QUARTILE",
-            "weekday": 6
-          }
-        ]
-      },
       {
         "firstDay": "2025-12-14",
         "contributionDays": [
@@ -2497,6 +2450,17 @@
             "contributionCount": 36,
             "contributionLevel": "FIRST_QUARTILE",
             "weekday": 6
+          }
+        ]
+      },
+      {
+        "firstDay": "2026-12-13",
+        "contributionDays": [
+          {
+            "date": "2026-12-13",
+            "contributionCount": 0,
+            "contributionLevel": "NONE",
+            "weekday": 0
           }
         ]
       }
