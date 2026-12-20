@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import SearchModal from '../components/SearchModal.vue';
+import { STATS_API, STATS_SITE } from '../lib/stats-api';
 interface Props {
   title: string;
   description?: string | undefined;
@@ -13,6 +14,10 @@ interface Props {
   published?: string | undefined;
   /** Explicit active nav path (e.g. for post matching category). */
   activeNav?: string | undefined;
+  /** Analytics key for this page; pages without one are keyed by their path. */
+  statsSlug?: string | undefined;
+  /** False keeps the page out of the analytics, e.g. the 404 page. */
+  trackView?: boolean | undefined;
 }
 
 const DEFAULT_OG_IMAGE = '/img/risan-og.jpg';
@@ -25,6 +30,8 @@ const {
   ogType = 'website',
   published,
   activeNav,
+  statsSlug,
+  trackView = true,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -74,6 +81,15 @@ const isCurrent = (href: string) => {
       href={new URL('/rss.xml', Astro.site)}
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    {statsSlug && <meta name="cf-analytics:slug" content={statsSlug} />}
+    <script
+      is:inline
+      async
+      src={`${STATS_API}/script.js`}
+      data-site={STATS_SITE}
+      data-auto={trackView ? undefined : 'false'}
+    ></script>
 
     <script is:inline>
       (() => {

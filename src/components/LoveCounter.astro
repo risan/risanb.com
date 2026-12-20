@@ -26,7 +26,7 @@ const { slug } = Astro.props;
 </div>
 
 <script>
-  import { fetchStats, postStatsEvent } from '../lib/stats-api';
+  import { fetchStats, postLikes } from '../lib/stats-api';
 
   const MAX_LIKES_PER_USER = 10;
   const SYNC_DELAY_MS = 600;
@@ -125,7 +125,7 @@ const { slug } = Astro.props;
       unsentLikes = 0;
       inFlightLikes += count;
 
-      const stats = await postStatsEvent('likes', { slug, count }, { keepalive });
+      const stats = await postLikes(slug, count, { keepalive });
 
       inFlightLikes -= count;
 
