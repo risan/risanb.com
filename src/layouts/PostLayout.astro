@@ -36,6 +36,7 @@ const activeNav = primaryCategory ? `/categories/${primaryCategory}/` : undefine
   {ogImage}
   published={date.toISOString()}
   {activeNav}
+  statsSlug={slug}
 >
   <div class:list={['grid', toc.length === 0 && 'grid--no-toc']}>
     {

@@ -26,28 +26,18 @@ const { slug } = Astro.props;
 </span>
 
 <script>
-  import { fetchStats, postStatsEvent } from '../lib/stats-api';
+  import { pageviewStats } from '../lib/stats-api';
 
   async function initViewCounter() {
     const el = document.querySelector<HTMLElement>('.post-views[data-slug]');
     const textEl = el?.querySelector<HTMLElement>('.view-count-text');
-    const slug = el?.dataset.slug;
 
-    if (!el || !textEl || !slug) {
+    if (!el || !textEl) {
       return;
     }
 
-    // One recorded view per browser session, so reloads don't inflate the count.
-    const sessionKey = `viewed:${slug}`;
-    let alreadyViewed = false;
-
-    try {
-      alreadyViewed = sessionStorage.getItem(sessionKey) !== null;
-    } catch {}
-
-    const stats = alreadyViewed
-      ? await fetchStats(slug)
-      : await postStatsEvent('views', { slug, referrer: document.referrer });
+    // The tracker in BaseLayout records the view; the server counts each reader once a day.
+    const stats = await pageviewStats();
 
     if (!stats?.views || stats.views <= 0) {
       return;
@@ -55,10 +45,6 @@ const { slug } = Astro.props;
 
     textEl.textContent = `${stats.views.toLocaleString('en-US')} view${stats.views === 1 ? '' : 's'}`;
     el.classList.add('is-loaded');
-
-    try {
-      sessionStorage.setItem(sessionKey, '1');
-    } catch {}
   }
 
   initViewCounter();
