@@ -2,7 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Page not found | Risan Bagja" description="That page does not exist.">
+<BaseLayout
+  title="Page not found | Risan Bagja"
+  description="That page does not exist."
+  trackView={false}
+>
   <div class="notfound">
     <p class="code">404</p>
     <h1>That page isn’t here</h1>
