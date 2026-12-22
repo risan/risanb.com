@@ -103,9 +103,16 @@ const { slug } = Astro.props;
       countEl.textContent = (serverLikes + unsentLikes + inFlightLikes).toLocaleString('en-US');
     };
 
-    if (userLikes > 0) {
-      button.classList.add('has-loved');
-    }
+    const saveUserLikes = (likes: number) => {
+      userLikes = likes;
+      button.classList.toggle('has-loved', userLikes > 0);
+
+      try {
+        localStorage.setItem(userLikesKey, String(userLikes));
+      } catch {}
+    };
+
+    button.classList.toggle('has-loved', userLikes > 0);
 
     void fetchStats(slug).then((stats) => {
       if (typeof stats?.likes === 'number') {
@@ -131,6 +138,11 @@ const { slug } = Astro.props;
 
       if (typeof stats?.likes === 'number') {
         serverLikes = stats.likes;
+
+        // The site owner ignores their own visits, so nothing was sent. Give these likes back.
+        if (stats.id === null) {
+          saveUserLikes(userLikes - count);
+        }
       } else {
         // Keep them for the next sync instead of dropping the reader's likes.
         unsentLikes += count;
@@ -220,15 +232,9 @@ const { slug } = Astro.props;
         return;
       }
 
-      userLikes++;
+      saveUserLikes(userLikes + 1);
       unsentLikes++;
-
-      try {
-        localStorage.setItem(userLikesKey, String(userLikes));
-      } catch {}
-
       renderCount();
-      button.classList.add('has-loved');
 
       if (userLikes >= MAX_LIKES_PER_USER) {
         restartAnimation('is-shaking');

@@ -8,12 +8,20 @@ export const STATS_SITE = 'risanb.com';
 export interface PostStats {
   views?: number;
   likes?: number;
+  /** Null when the tracker did not send the event. */
+  id?: number | null;
 }
 
 declare global {
   interface Window {
     /** Set by the cf-analytics tracker (/script.js) that BaseLayout loads. */
-    cfAnalytics?: { last?: Promise<PostStats | null> };
+    cfAnalytics?: {
+      last?: Promise<PostStats | null>;
+      like?: (
+        count: number,
+        options: { slug: string; keepalive?: boolean },
+      ) => Promise<PostStats | null>;
+    };
   }
 }
 
@@ -65,17 +73,15 @@ export function pageviewStats(): Promise<PostStats | null> {
   });
 }
 
-/** Resolves to null when the API is down or rejects the request. */
-export function postLikes(
+/**
+ * Sends likes through the tracker, which knows whether the site owner ignores their own visits
+ * (`?pagepulse=ignore`). It then sends nothing and answers with the current counts and `id: null`.
+ * Resolves to null when the tracker is not there yet, or when the API is down or rejects the request.
+ */
+export async function postLikes(
   slug: string,
   count: number,
   options: { keepalive?: boolean } = {},
 ): Promise<PostStats | null> {
-  return requestJson('/api/v1/likes', {
-    method: 'POST',
-    // text/plain skips the CORS preflight; the API parses the body as JSON anyway.
-    headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify({ site: STATS_SITE, slug, path: window.location.pathname, count }),
-    keepalive: options.keepalive ?? false,
-  });
+  return (await window.cfAnalytics?.like?.(count, { slug, ...options })) ?? null;
 }
