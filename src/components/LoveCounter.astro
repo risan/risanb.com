@@ -26,7 +26,7 @@ const { slug } = Astro.props;
 </div>
 
 <script>
-  import { fetchStats, ignoresOwnVisits, postLikes } from '../lib/stats-api';
+  import { fetchStats, postLikes } from '../lib/stats-api';
 
   const MAX_LIKES_PER_USER = 10;
   const SYNC_DELAY_MS = 600;
@@ -39,6 +39,22 @@ const { slug } = Astro.props;
   const slug = widget?.dataset.slug;
 
   let audioContext: AudioContext | null = null;
+
+  // The tracker loads later, and only then stores the choice and removes it from the address.
+  const choiceInAddress = new URLSearchParams(window.location.search).get('pagepulse');
+
+  /** The site owner turns this on in their own browser by opening any page with `?pagepulse=ignore`. */
+  function ignoresOwnVisits(): boolean {
+    if (choiceInAddress === 'ignore' || choiceInAddress === 'count') {
+      return choiceInAddress === 'ignore';
+    }
+
+    try {
+      return localStorage.getItem('pagepulse') === 'ignore';
+    } catch {
+      return false;
+    }
+  }
 
   function playTone(frequency: number, delay: number, peakGain: number, length: number, glideTo?: number) {
     try {
@@ -117,7 +133,7 @@ const { slug } = Astro.props;
     async function syncLikes(keepalive = false) {
       clearTimeout(syncTimer);
 
-      if (unsentLikes === 0 || ignoresOwnVisits()) {
+      if (unsentLikes === 0) {
         return;
       }
 

@@ -87,6 +87,18 @@ for (const file of files) {
   const html = readFileSync(file, 'utf8');
   const page = relative(DIST, file);
 
+  // Only the 404 page reports a missing page; every other page counts a view.
+  const tracker = html.match(/<script[^>]*\bdata-site=[^>]*>/)?.[0];
+  const isNotFound = page === '404.html';
+
+  if (tracker || isNotFound) {
+    for (const attribute of ['data-missing', 'data-auto="false"']) {
+      if (Boolean(tracker?.includes(attribute)) !== isNotFound) {
+        problems.push(`${page}: ${attribute} belongs on the analytics script of the 404 page only`);
+      }
+    }
+  }
+
   for (const [, attr, rawValue] of html.matchAll(/\b(href|src)="([^"]*)"/g)) {
     const value = rawValue.trim();
 
