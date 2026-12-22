@@ -40,22 +40,6 @@ const { slug } = Astro.props;
 
   let audioContext: AudioContext | null = null;
 
-  // The tracker loads later, and only then stores the choice and removes it from the address.
-  const choiceInAddress = new URLSearchParams(window.location.search).get('pagepulse');
-
-  /** The site owner turns this on in their own browser by opening any page with `?pagepulse=ignore`. */
-  function ignoresOwnVisits(): boolean {
-    if (choiceInAddress === 'ignore' || choiceInAddress === 'count') {
-      return choiceInAddress === 'ignore';
-    }
-
-    try {
-      return localStorage.getItem('pagepulse') === 'ignore';
-    } catch {
-      return false;
-    }
-  }
-
   function playTone(frequency: number, delay: number, peakGain: number, length: number, glideTo?: number) {
     try {
       audioContext ??= new AudioContext();
@@ -119,9 +103,16 @@ const { slug } = Astro.props;
       countEl.textContent = (serverLikes + unsentLikes + inFlightLikes).toLocaleString('en-US');
     };
 
-    if (userLikes > 0) {
-      button.classList.add('has-loved');
-    }
+    const saveUserLikes = (likes: number) => {
+      userLikes = likes;
+      button.classList.toggle('has-loved', userLikes > 0);
+
+      try {
+        localStorage.setItem(userLikesKey, String(userLikes));
+      } catch {}
+    };
+
+    button.classList.toggle('has-loved', userLikes > 0);
 
     void fetchStats(slug).then((stats) => {
       if (typeof stats?.likes === 'number') {
@@ -147,6 +138,11 @@ const { slug } = Astro.props;
 
       if (typeof stats?.likes === 'number') {
         serverLikes = stats.likes;
+
+        // The site owner ignores their own visits, so nothing was sent. Give these likes back.
+        if (stats.id === null) {
+          saveUserLikes(userLikes - count);
+        }
       } else {
         // Keep them for the next sync instead of dropping the reader's likes.
         unsentLikes += count;
@@ -228,13 +224,6 @@ const { slug } = Astro.props;
     button.addEventListener('click', (event) => {
       event.preventDefault();
 
-      if (ignoresOwnVisits()) {
-        restartAnimation('is-shaking');
-        playLockedSound();
-
-        return;
-      }
-
       if (userLikes >= MAX_LIKES_PER_USER) {
         restartAnimation('is-shaking');
         showMaxBurst();
@@ -243,15 +232,9 @@ const { slug } = Astro.props;
         return;
       }
 
-      userLikes++;
+      saveUserLikes(userLikes + 1);
       unsentLikes++;
-
-      try {
-        localStorage.setItem(userLikesKey, String(userLikes));
-      } catch {}
-
       renderCount();
-      button.classList.add('has-loved');
 
       if (userLikes >= MAX_LIKES_PER_USER) {
         restartAnimation('is-shaking');

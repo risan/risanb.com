@@ -88,15 +88,13 @@ for (const file of files) {
   const page = relative(DIST, file);
 
   // Only the 404 page reports a missing page; every other page counts a view.
-  const tracker = html.match(/<script[^>]*\bdata-site=[^>]*>/)?.[0];
+  const trackers = html.match(/<script[^>]*\bdata-site=[^>]*>/g) ?? [];
   const isNotFound = page === '404.html';
+  const expected = `<script async src="https://stats.risanb.com/script.js" data-site="risanb.com"${isNotFound ? ' data-auto="false" data-missing' : ''}>`;
 
-  if (tracker || isNotFound) {
-    for (const attribute of ['data-missing', 'data-auto="false"']) {
-      if (Boolean(tracker?.includes(attribute)) !== isNotFound) {
-        problems.push(`${page}: ${attribute} belongs on the analytics script of the 404 page only`);
-      }
-    }
+  // Pages that only redirect have no analytics script.
+  if ((trackers.length > 0 || isNotFound) && trackers.join('\n') !== expected) {
+    problems.push(`${page}: expected the analytics script ${expected}, got: ${trackers.join(' ') || '(none)'}`);
   }
 
   for (const [, attr, rawValue] of html.matchAll(/\b(href|src)="([^"]*)"/g)) {
