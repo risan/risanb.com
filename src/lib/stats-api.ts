@@ -9,7 +9,7 @@ export interface PostStats {
   views?: number;
   likes?: number;
   /** Null when the tracker did not send the event. */
-  id?: string | null;
+  id?: number | null;
 }
 
 declare global {
