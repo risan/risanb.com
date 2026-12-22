@@ -26,7 +26,7 @@ const { slug } = Astro.props;
 </div>
 
 <script>
-  import { fetchStats, postLikes } from '../lib/stats-api';
+  import { fetchStats, ignoresOwnVisits, postLikes } from '../lib/stats-api';
 
   const MAX_LIKES_PER_USER = 10;
   const SYNC_DELAY_MS = 600;
@@ -117,7 +117,7 @@ const { slug } = Astro.props;
     async function syncLikes(keepalive = false) {
       clearTimeout(syncTimer);
 
-      if (unsentLikes === 0) {
+      if (unsentLikes === 0 || ignoresOwnVisits()) {
         return;
       }
 
@@ -211,6 +211,13 @@ const { slug } = Astro.props;
 
     button.addEventListener('click', (event) => {
       event.preventDefault();
+
+      if (ignoresOwnVisits()) {
+        restartAnimation('is-shaking');
+        playLockedSound();
+
+        return;
+      }
 
       if (userLikes >= MAX_LIKES_PER_USER) {
         restartAnimation('is-shaking');

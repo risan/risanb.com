@@ -65,6 +65,15 @@ export function pageviewStats(): Promise<PostStats | null> {
   });
 }
 
+/** The site owner turns this on in their own browser by opening any page with `?pagepulse=ignore`. */
+export function ignoresOwnVisits(): boolean {
+  try {
+    return localStorage.getItem('pagepulse') === 'ignore';
+  } catch {
+    return false;
+  }
+}
+
 /** Resolves to null when the API is down or rejects the request. */
 export function postLikes(
   slug: string,
