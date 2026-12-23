@@ -14,21 +14,23 @@ I just open sourced [Ooops!](https://ooops.risanb.com), a small error tracker th
 
 The [D1 free plan](https://developers.cloudflare.com/d1/platform/pricing/) gives you 5 million rows read per day, but only 100,000 rows written. And [since September](https://developers.cloudflare.com/changelog/post/2026-09-01-d1-free-tier-limit-enforcement/), going over the limit makes every D1 query on the account fail until midnight UTC. So one app with a bad loop could also take down my other apps.
 
-One row per event was never going to work. Ooops! keeps one row per issue instead, and a repeat only adds to its count:
+One row per event was never going to work. Ooops! keeps one row per issue instead, and a repeat only updates that row:
 
 ```sql
-INSERT INTO issues (project_id, fingerprint, message, count, last_seen)
-VALUES (?1, ?2, ?3, ?4, ?5)
+INSERT INTO issues (project_id, fingerprint, level, message, count, first_seen, last_seen)
+VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
 ON CONFLICT (project_id, fingerprint) DO UPDATE SET
   count = count + excluded.count,
   last_seen = MAX(last_seen, excluded.last_seen);
 ```
 
-That's the short version. The real query also handles releases, alerts and bots. Each issue keeps 3 samples at most, with the stack trace and the steps before the error. A new sample overwrites the oldest one.
+That's the short version. The real query also handles releases, alerts and bots. A repeat usually writes 2 rows, the issue and its daily count, plus one usage row per request.
+
+Each issue keeps 3 samples at most, with the stack trace and the steps before the error. The 3 slots are reused in turn.
 
 ## Group in the browser
 
-The client does the grouping before it sends anything. It hashes the error type and the top 5 stack frames into a fingerprint, then counts the repeats in memory and sends them every 30 seconds. An error that fires 10,000 times in one tab is still one item per request.
+The client does the grouping before it sends anything. It hashes the level, the error type and the top 5 stack frames into a fingerprint, then counts the repeats in memory and sends them every 30 seconds. An error that fires 10,000 times in one tab is still one item per request.
 
 Line numbers are left out, because they change with almost every deploy. The file names were trickier. Bundlers put a hash in them, so `index-BxQ3k9aZ.js` becomes a different file after the next build, and the same error would show up as a new issue. So the client removes the hash first:
 
@@ -42,7 +44,7 @@ Hashes with a digit or mixed case are easy to spot. A file like `vendor.cafebabe
 
 ## The index I did not add
 
-The dashboard sorts issues by `last_seen`, so an index on it looks like the obvious choice. But `last_seen` changes on every repeat, and D1 counts each index update as one more row written. Reads are cheap here and writes are not, so the dashboard just sorts without an index.
+The dashboard sorts issues by `last_seen`, so an index on it looks like the obvious choice. But `last_seen` changes on almost every repeat, and D1 counts each index update as one more row written. Reads are cheap here and writes are not, so the dashboard just sorts without an index.
 
 The email alerts do have one, but it's a partial index:
 
@@ -54,12 +56,12 @@ It only holds the issues that wait for an email. All the other writes don't touc
 
 ## Stop before D1 does
 
-Ooops! counts its own writes and stops at 50,000 rows per day, which leaves the other half for my other apps:
+Ooops! counts its own writes and stops at around 50,000 rows per day by default, which leaves about half for my other apps:
 
 - At 80% of the budget, it still counts the errors but stops saving samples and daily numbers.
-- At 100%, it answers `429` with a `Retry-After` header. The client keeps counting in memory and tries again after midnight UTC.
+- At 100%, it answers `429` with a `Retry-After` header. A tab that stays open keeps counting in memory and tries again after midnight UTC.
 
-Each project also has its own daily cap, so a noisy one can't use up everything.
+Each project also has its own daily cap, so one noisy app doesn't use up everything that easily.
 
 ## Resolved issues and old tabs
 
