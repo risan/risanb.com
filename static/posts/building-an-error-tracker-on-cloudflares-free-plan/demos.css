@@ -1,0 +1,63 @@
+.oo {
+  --one: #2f6f9f;
+  --two: #c8502e;
+  margin: 2rem 0;
+  padding: 1.1rem 1.2rem 1.2rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+html.dark .oo { --one: #4f8fc4; --two: #e06b47; }
+.oo p { margin: 0; }
+.oo-title { font-weight: 600; font-size: 15px; }
+.oo-sub, .oo-note { color: var(--ink-muted); font-size: 13px; }
+.oo-controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; margin: 0.9rem 0; }
+.oo-controls label { display: grid; gap: 0.2rem; flex: 1 1 180px; font-size: 13px; }
+.oo-controls input[type='range'] { width: 100%; accent-color: var(--ink-muted); }
+.oo-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.6rem; }
+.oo-key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.oo-stats strong { display: block; font-size: 20px; font-weight: 600; line-height: 1.3; }
+.oo-stats span { font-size: 13px; color: var(--ink-muted); }
+.oo-chart { position: relative; touch-action: pan-y; }
+.oo-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.oo-chart text { font: 11px var(--font-mono); fill: var(--ink-muted); }
+.oo-tip { position: absolute; top: 24px; pointer-events: none; padding: 0.45rem 0.6rem; border: 1px solid var(--rule); border-radius: 5px; background: var(--paper); font-size: 12px; white-space: nowrap; box-shadow: 0 2px 8px rgb(0 0 0 / 0.08); }
+.oo-tip div { color: var(--ink-muted); }
+.oo-tip b { color: var(--ink); }
+.oo details { margin-top: 0.7rem; font-size: 13px; }
+.oo summary { cursor: pointer; color: var(--ink-muted); }
+.oo table { width: 100%; margin-top: 0.4rem; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.oo th, .oo td { padding: 0.25rem 0.4rem; border-top: 1px solid var(--rule); text-align: right; font-weight: 400; }
+.oo th:first-child, .oo td:first-child { text-align: left; }
+.oo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; margin: 0.9rem 0; }
+.oo button { padding: 0.45rem 0.8rem; border: 1px solid var(--two); border-radius: 5px; background: transparent; color: var(--ink); font: 500 13px var(--font-sans); cursor: pointer; }
+.oo button:hover { background: var(--sunk); }
+.oo-bar label { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+.oo-bar input { accent-color: var(--two); }
+.oo-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.oo-box { min-width: 0; padding: 0.7rem 0.8rem; border-radius: 5px; background: var(--sunk); }
+.oo-box pre { margin: 0.4rem 0 0; padding: 0; border: 0; background: none; color: var(--ink); font: 12px/1.65 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.oo-box mark { background: color-mix(in srgb, var(--two) 20%, transparent); color: inherit; border-radius: 2px; }
+.oo ul.oo-issues { list-style: none; margin: 0.4rem 0 0; padding: 0; }
+.oo-issues li { display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding: 0.35rem 0; border-top: 1px solid var(--rule); font: 12px var(--font-mono); }
+.oo-issues li::before { content: none; }
+.oo-lanes { position: relative; margin-top: 2.6rem; padding-bottom: 0.4rem; }
+.oo-line { position: absolute; top: -8px; bottom: 0; left: 50%; border-left: 1.5px dashed var(--ink-muted); }
+.oo-line span { position: absolute; bottom: 100%; left: 0; transform: translateX(-50%); padding-bottom: 2px; font-size: 13px; white-space: nowrap; }
+.oo-lane { position: relative; padding: 0.9rem 0; }
+.oo-lane + .oo-lane { border-top: 1px solid var(--rule); }
+.oo-lane p { position: relative; display: table; padding-right: 0.5rem; background: var(--paper); }
+.oo-track { position: relative; height: 14px; margin: 0.5rem 0; }
+.oo-track i { position: absolute; top: 6px; height: 2px; left: var(--from); right: calc(100% - var(--to)); background: var(--lane); }
+.oo-track i::before, .oo-track i::after { content: ''; position: absolute; top: -5px; width: 12px; height: 12px; border: 2px solid var(--lane); border-radius: 50%; background: var(--paper); }
+.oo-track i::before { left: -6px; }
+.oo-track i::after { right: -6px; background: var(--lane); }
+@media (max-width: 560px) {
+  .oo { padding: 0.9rem; }
+  .oo-split { grid-template-columns: 1fr; }
+  .oo-stats strong { font-size: 17px; }
+}
