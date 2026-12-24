@@ -105,28 +105,26 @@ const socialImage = await getImage({
         </tbody>
       </table>
 
-      <footer class="post-foot">
-        <nav class="nextprev" aria-label="More projects">
-          {
-            prev ? (
-              <div class="item prev">
-                <span class="label">← Previous</span>
-                <a href={vibeUrl(prev)}>{prev.data.title}</a>
-              </div>
-            ) : (
-              <div class="item placeholder" />
-            )
-          }
-          {
-            next && (
-              <div class="item next">
-                <span class="label">Next →</span>
-                <a href={vibeUrl(next)}>{next.data.title}</a>
-              </div>
-            )
-          }
-        </nav>
-      </footer>
+      <nav class="nextprev" aria-label="More projects">
+        {
+          prev ? (
+            <div class="item prev">
+              <span class="label">← Previous</span>
+              <a href={vibeUrl(prev)}>{prev.data.title}</a>
+            </div>
+          ) : (
+            <div class="item placeholder" />
+          )
+        }
+        {
+          next && (
+            <div class="item next">
+              <span class="label">Next →</span>
+              <a href={vibeUrl(next)}>{next.data.title}</a>
+            </div>
+          )
+        }
+      </nav>
     </article>
   </div>
 </BaseLayout>
@@ -192,6 +190,10 @@ const socialImage = await getImage({
     font-size: 0.9375rem;
     line-height: 1.65;
     color: var(--ink-muted);
+  }
+
+  .nextprev {
+    margin-top: 72px;
   }
 
   .vibe-stack th {
