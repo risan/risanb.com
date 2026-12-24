@@ -173,21 +173,23 @@ function fnv1a64(text) {
 
 function groupingDemo(root) {
   const BUILDS = [
-    ['BxQ3k9aZ', 'Dk2_vR7m', '1:4821', '1:9034'],
-    ['C7hTq0Lw', 'aP5xZe1N', '1:4907', '1:9120'],
-    ['m4KdR8yU', 'Q9sWb3Jc', '1:5113', '1:9377'],
-    ['Zt6VnE2o', 'h1GfYx8A', '1:5108', '1:9402'],
-    ['pL0cJ5iS', 'T3uMr7Kq', '1:5260', '1:9518'],
+    ['BxQ3k9aZ', 'Dk2_vR7m', '1:4821', '1:9034', 's', 'n', 'r'],
+    ['C7hTq0Lw', 'aP5xZe1N', '1:4907', '1:9120', 'l', 'u', 't'],
+    ['m4KdR8yU', 'Q9sWb3Jc', '1:5113', '1:9377', 'd', 'i', 'e'],
+    ['Zt6VnE2o', 'h1GfYx8A', '1:5108', '1:9402', 'c', 'o', 'a'],
+    ['pL0cJ5iS', 'T3uMr7Kq', '1:5260', '1:9518', 'f', 'p', 'n'],
   ];
   const button = root.querySelector('button');
-  const clean = root.querySelector('input');
+  const clean = root.querySelector('[data-hash]');
+  const ignore = root.querySelector('[data-names]');
   const [trace, hashed] = root.querySelectorAll('pre');
   const list = root.querySelector('.oo-issues');
   const status = root.querySelector('[data-status]');
   let deployed = 1;
 
   const files = ([cart, index]) => (clean.checked ? ['cart.js', 'index.js'] : [`cart-${cart}.js`, `index-${index}.js`]);
-  const input = (build) => `error\nTypeError\naddToCart ${files(build)[0]}\nonClick ${files(build)[1]}`;
+  const names = ([, , , , add, click]) => (ignore.checked ? ['_', '_'] : [add, click]);
+  const input = (build) => `error\nTypeError\n${names(build)[0]} ${files(build)[0]}\n${names(build)[1]} ${files(build)[1]}${ignore.checked ? '\n_.addItem is not a function' : ''}`;
 
   function changed(text) {
     const mark = document.createElement('mark');
@@ -198,8 +200,8 @@ function groupingDemo(root) {
 
   function draw() {
     const build = BUILDS[deployed - 1];
-    const [cart, index, first, second] = build;
-    trace.replaceChildren('TypeError: x is undefined\n  at addToCart (cart-', changed(cart), '.js:', changed(first), ')\n  at onClick (index-', changed(index), '.js:', changed(second), ')');
+    const [cart, index, first, second, add, click, variable] = build;
+    trace.replaceChildren('TypeError: ', changed(variable), '.addItem is not a function\n  at ', changed(add), ' (cart-', changed(cart), '.js:', changed(first), ')\n  at ', changed(click), ' (index-', changed(index), '.js:', changed(second), ')');
     hashed.textContent = input(build);
 
     const issues = new Map();
@@ -226,6 +228,7 @@ function groupingDemo(root) {
     draw();
   });
   clean.addEventListener('change', draw);
+  ignore.addEventListener('change', draw);
   draw();
 }
 

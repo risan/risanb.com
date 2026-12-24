@@ -50,11 +50,11 @@ That's the short version. The real query also handles releases, alerts and bots.
 
 One row per issue is not enough, because 10 updates per second are still 10 writes per second. So the second thing is that the client does the grouping before it sends anything. It hashes the level, the error type and the top 5 stack frames into a fingerprint, counts the repeats in memory and sends them every 30 seconds. An error that fires 300 times between two sends is one item with `count: 300`. A faster loop only makes that number bigger.
 
-The fingerprint has to survive a deploy, and this is where it gets tricky. Line numbers change with almost every build, so they are left out. But bundlers also put a hash in the file name. Deploy a few builds, then turn off the checkbox:
+The fingerprint has to survive a deploy, and this is where it gets tricky. Line numbers change with almost every build, so they are left out. But bundlers also put a hash in the file name, and minifiers give the functions new short names. Deploy a few builds, then turn off one of the checkboxes:
 
 <div class="oo not-prose" id="demo-grouping">
   <p class="oo-title">The same bug, build after build</p>
-  <div class="oo-bar"><button type="button">Deploy a new build</button><label><input type="checkbox" checked> Remove the build hash</label></div>
+  <div class="oo-bar"><button type="button">Deploy a new build</button><label><input type="checkbox" data-hash checked> Remove the build hash</label><label><input type="checkbox" data-names checked> Ignore the short names</label></div>
   <div class="oo-split">
     <div class="oo-box"><p class="oo-sub">Stack trace in the browser</p><pre></pre></div>
     <div class="oo-box"><p class="oo-sub">What the client hashes</p><pre></pre></div>
@@ -63,7 +63,7 @@ The fingerprint has to survive a deploy, and this is where it gets tricky. Line 
 </div>
 <script type="module" src="/posts/building-an-error-tracker-on-cloudflares-free-plan/demos.js"></script>
 
-Without that step, every deploy would turn an old bug into a new issue, and email you about it again. It's not perfect though. A minifier can also rename the functions, and then the issue still splits.
+Without these two steps, every deploy would turn an old bug into a new issue, and email you about it again. But ignoring the names has a price. `_ index.js` can be almost any bug, so for minified code the error message becomes part of the fingerprint too, without the short variable names, quoted values and numbers. It's not perfect though. If your own messages contain something like a user name without quotes, the issue still splits.
 
 ## The index I did not add
 
