@@ -1,28 +1,79 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BeforeAgents from '../../components/BeforeAgents.astro';
 import VibeGrid from '../../components/VibeGrid.astro';
+import { LIBRARIES, TOOLBOXES } from '../../lib/libraries';
 import { VIBE_GROUPS } from '../../lib/vibe-groups';
-import { getVibes } from '../../lib/vibes';
+import { getVibes, vibeUrl } from '../../lib/vibes';
 
 const vibes = await getVibes();
+const featured = vibes.filter((vibe) => vibe.data.featured !== undefined);
 const groups = VIBE_GROUPS.map((name) => ({
   name,
-  vibes: vibes.filter((vibe) => vibe.data.group === name),
+  vibes: vibes.filter((vibe) => vibe.data.group === name && vibe.data.featured === undefined),
 }));
+const link = (id: string) => {
+  const vibe = vibes.find((candidate) => candidate.id === id);
+
+  if (!vibe) {
+    throw new Error(`There is no project ${id}`);
+  }
+
+  return vibeUrl(vibe);
+};
 ---
 
 <BaseLayout
   title="Vibes | Risan Bagja"
-  description="Small tools, web apps and open datasets that I build with AI agents, and how each one works inside."
+  description="Small tools, web apps, open data and libraries that I build with AI agents, and what I learned before the agents came."
 >
   <div class="page-head">
     <h1>Vibes</h1>
     <p class="lede">
       Everyone else would call this page &ldquo;Projects&rdquo;. But I barely type the code anymore: I
-      describe what I want, a few agents build it, and we argue about the details. Here are{' '}
-      {vibes.length} things that came out of it, and the interesting part of how each one works.
+      describe what I want, a few agents build it, and we argue about the details. I do win some of
+      those arguments, because I typed all of it by hand for a long time before.
     </p>
   </div>
+
+  <section class="section-block">
+    <h2>Featured works</h2>
+    <VibeGrid vibes={featured} large />
+  </section>
+
+  <section class="section-block">
+    <h2>Before the agents</h2>
+    <p class="section-intro">
+      An agent writes code much faster than I do. It doesn't know which question to ask, and it is
+      very sure of itself when it is wrong. What helps me there is old stuff.
+    </p>
+    <BeforeAgents vibes={vibes} />
+
+    <h3 class="jobs-title">What is still my job</h3>
+    <ol class="jobs">
+      <li>
+        <h4>Know what not to trust</h4>
+        <p>
+          &ldquo;Only allow SELECT&rdquo; sounds safe. Then you remember that SQL Server reads{' '}
+          <code>SELECT 1 SHUTDOWN</code> as two commands. <a href={link('dbfinch')}>DBFinch</a> refuses it.
+        </p>
+      </li>
+      <li>
+        <h4>Find the answer sheet</h4>
+        <p>
+          Agents are great when something can tell them that they are wrong. <a href={link('picoguard')}>PicoGuard</a>{' '}
+          answered 13.5 million queries next to AdGuard Home, and each difference needed a reason.
+        </p>
+      </li>
+      <li>
+        <h4>Say no</h4>
+        <p>
+          There is always a way to fill an empty cell. <a href={link('reksadana')}>Reksadana ID</a> refused 51
+          links between funds that looked right, because a wrong number is worse than a missing one.
+        </p>
+      </li>
+    </ol>
+  </section>
 
   {
     groups.map((group) => (
@@ -32,4 +83,191 @@ const groups = VIBE_GROUPS.map((name) => ({
       </section>
     ))
   }
+
+  <section class="section-block">
+    <h2>Libraries</h2>
+    <p class="section-intro">
+      Code for other people's code. They are too small for a page of their own, but some of them have been
+      working out there for years.
+    </p>
+    <ul class="libraries">
+      {
+        LIBRARIES.map((library) => (
+          <li>
+            <h3>
+              <a href={library.url}>{library.name}</a>
+            </h3>
+            <span class="facts">
+              {library.language} · {library.year}
+              {library.count && ` · ${library.count}`}
+            </span>
+            <p>{library.text}</p>
+            {library.install && <code>{library.install}</code>}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section-block">
+    <h2>Toolboxes</h2>
+    <p class="section-intro">
+      Every &ldquo;free online converter&rdquo; wants your file first. These five do the work in your browser, so
+      there is nothing to upload.
+    </p>
+    <ul class="toolboxes">
+      {
+        TOOLBOXES.map((toolbox) => (
+          <li>
+            <a href={toolbox.url}>{toolbox.name}</a>
+            <span>{toolbox.text}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </BaseLayout>
+
+<style>
+  .section-block {
+    margin-top: 72px;
+  }
+
+  .page-head + .section-block {
+    margin-top: 48px;
+  }
+
+  .section-intro {
+    max-width: 62ch;
+    margin: 18px 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--ink-muted);
+  }
+
+  .jobs-title {
+    margin: 56px 0 0;
+    font-family: var(--font-serif);
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  .jobs {
+    counter-reset: job;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 28px 36px;
+    margin: 20px 0 0;
+    padding: 0;
+  }
+
+  .jobs li {
+    counter-increment: job;
+    padding-top: 14px;
+    border-top: 2px solid var(--ink);
+  }
+
+  .jobs h4 {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .jobs h4::before {
+    content: counter(job) '. ';
+    color: var(--accent);
+  }
+
+  .jobs p {
+    margin: 6px 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--ink-muted);
+  }
+
+  .jobs a,
+  .libraries a,
+  .toolboxes a {
+    color: var(--ink);
+    text-decoration-color: var(--accent-soft);
+    text-underline-offset: 3px;
+  }
+
+  .jobs a:hover,
+  .libraries a:hover,
+  .toolboxes a:hover {
+    color: var(--accent);
+  }
+
+  .jobs code {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--ink);
+  }
+
+  .libraries,
+  .toolboxes {
+    list-style: none;
+    display: grid;
+    gap: 28px 36px;
+    margin: 24px 0 0;
+    padding: 0;
+  }
+
+  .libraries {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  }
+
+  .libraries li {
+    min-width: 0;
+  }
+
+  .libraries h3 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .facts {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .libraries p {
+    margin: 6px 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+
+  .libraries code {
+    display: block;
+    margin-top: 10px;
+    padding: 8px 12px;
+    overflow-x: auto;
+    border-radius: 4px;
+    background: var(--sunk);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .toolboxes {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  }
+
+  .toolboxes a {
+    display: block;
+    font-weight: 600;
+  }
+
+  .toolboxes span {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+</style>

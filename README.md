@@ -57,6 +57,7 @@ site served are still served or redirected.
 content/posts/         the posts (markdown, page bundles and flat files)
 content/vibes/         the projects at /vibes/<folder>/ (see below)
 content/about/         the /about/ page
+covers/                the drawn covers of Vibes, and the script that records them
 src/content.config.ts  the `posts`, `vibes` and `about` collection schemas
 src/layouts/           BaseLayout + PostLayout
 src/pages/             home, /posts/, /vibes/, tags, categories, about, rss.xml, search.json
@@ -73,13 +74,20 @@ Make a folder in `content/vibes/`. Its name is the last part of the URL.
 
 - `index.md`: the frontmatter has the tagline, features, stack and cover (the
   schema in `src/content.config.ts` explains each field), the body has the story.
-- Screenshots go next to it. The cards crop the cover to 16:10 from the top, and
-  the social image is made from it too.
-- `cover.mp4` is optional: a short silent loop that plays on top of the cover. Make it 16:10 like
-  `cover.webp`, which must be its first frame, and keep it around 1 MB or less.
+  Keep the body around 300 words. Whatever a picture or a demo can show needs no text.
+- A feature with a `shot` becomes a step of the picture tour, the others a short list.
+- `featured: <number>` puts the project at the top of `/vibes/`, in that order.
+- The cover is a drawn or recorded scene that says one thing, not a screenshot of a table. It is
+  `cover.webp` (1200 × 750) and `cover.mp4`, a silent loop of about 1.5 MB or less that starts with
+  the same picture. The card is small, so text needs 40 px or more.
+- Most covers are a scene in `covers/<folder>.html`, recorded with `covers/record.mjs`. The others
+  are recordings of the real website (the five tools, Stillroom and Railscapes).
 - `demo.ts` is optional and loads only on that page. Its HTML is a
   `<div class="demo" id="demo-…">` in the Markdown, started with `demo()`. The helpers are in
   `src/scripts/vibes/kit.ts`, the styles in `src/styles/demo.css`.
+
+The lines between old lessons and new projects are in `src/lib/before-agents.ts`, the libraries and
+toolboxes at the bottom of `/vibes/` in `src/lib/libraries.ts`. Those have no page of their own.
 
 ## Notes on the migration
 

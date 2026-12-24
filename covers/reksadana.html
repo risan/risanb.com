@@ -1,0 +1,59 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Reksadana ID: 4,560 funds find their place in one table</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+  body { background: #2a1f8f; color: #fff; font-family: 'Schibsted Grotesk'; }
+  h1 { left: 60px; top: 46px; font-size: 112px; font-weight: 800; line-height: .96; letter-spacing: -.045em; }
+  .name { font-size: 46px; font-weight: 800; letter-spacing: -.02em; transform: translate(-50%, 0); padding: 6px 24px 10px; border-radius: 40px; background: #2a1f8f; }
+</style>
+<canvas></canvas>
+<h1 class="at" data-table>4,560 funds,<br>one table.</h1>
+<h1 class="at" data-names>One fund,<br>three names.</h1>
+<p class="at name" style="left: 220px; top: 650px; color: #ffd166">Danapathi</p>
+<p class="at name" style="left: 600px; top: 650px; color: #7ee8c7">Shinhan</p>
+<p class="at name" style="left: 980px; top: 650px; color: #ff9db1">Demina</p>
+<script type="module">
+  import { $, between, canvas, during, ease, mix, random, scene } from './scene.js';
+
+  const pen = canvas('canvas');
+  const next = random(7);
+  const COLORS = ['#ffd166', '#7ee8c7', '#ff9db1'];
+  const SECONDS = 13;
+  const dots = Array.from({ length: 4560 }, (_, index) => {
+    const column = index % 120;
+    const row = Math.floor(index / 120);
+    const cloud = Math.floor(next() * 3);
+    const angle = next() * Math.PI * 2;
+    const distance = Math.sqrt(next()) * 158;
+
+    return {
+      home: [64 + column * 9.02, 316 + row * 10.1],
+      away: [220 + cloud * 380 + Math.cos(angle) * distance, 478 + Math.sin(angle) * distance * 0.94],
+      color: COLORS[cloud],
+      late: (column / 120) * 0.55 + next() * 0.45,
+    };
+  });
+
+  scene(SECONDS, (time) => {
+    pen.clearRect(0, 0, 1200, 750);
+
+    for (const { home, away, color, late } of dots) {
+      const out = ease(between(time, 3 + late, 4.5 + late));
+      const back = ease(between(time, 8.6 + late, 10.2 + late));
+      const part = out * (1 - back);
+      pen.fillStyle = color;
+      pen.beginPath();
+      pen.arc(mix(home[0], away[0], part), mix(home[1], away[1], part), 3.4, 0, 7);
+      pen.fill();
+    }
+
+    const names = during(time, 4.2, 9.6, 0.6);
+    $('[data-names]').style.opacity = names;
+    $('[data-table]').style.opacity = 1 - during(time, 3.4, 10.4, 0.6);
+
+    for (const name of document.querySelectorAll('.name')) {
+      name.style.opacity = names;
+    }
+  });
+</script>

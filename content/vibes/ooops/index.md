@@ -1,7 +1,7 @@
 ---
 title: Ooops!
 tagline: An error tracker that you host yourself, on Cloudflare's free plan.
-intro: Ooops! catches the errors in your browser and Node.js apps, groups the repeats and emails you when something new breaks. It's one Worker and one database, made for one person with a few web apps. Something like Sentry has more features, but this one is small enough to own.
+intro: Your visitors don't tell you when the page breaks, they just leave. Ooops! catches the errors in your browser and Node.js apps, puts the repeats together and emails you when something new breaks. It's one Worker and one database in your own account, and it costs nothing.
 date: 2026-12-20
 group: Tools
 url: https://ooops.risanb.com/
@@ -9,44 +9,45 @@ repo: https://github.com/risan/ooops
 cover: ./cover.webp
 coverAlt: The homepage, with made-up errors
 features:
-  - name: One issue, not 10,000 errors
-    text: Repeats are counted inside your app first. The same bug stays the same issue after a new build.
-  - name: Readable stack traces
-    text: You see the original file and line, but the source code never leaves your build.
+  - name: One issue
+    text: Not 10,000 errors. Repeats are counted, also after a new build.
+    shot: ./issues.webp
+    alt: The issue list, with made-up errors from three apps
   - name: What happened before
-    text: The page changes, clicks and failed requests that led to the error.
+    text: The clicks and failed requests that led to the error.
+    shot: ./issue.webp
+    alt: One issue, with the original file names and what happened before the error
+  - name: The month at a glance
+    text: Errors per day, and the issues that cause most of them.
+    shot: ./analytics.webp
+    alt: The analytics page, with made-up errors
   - name: Email alerts
-    text: For new errors, for resolved ones that come back, and for known ones that suddenly grow.
+    text: For new errors, and for old ones that come back.
   - name: Private text stays out
-    text: One option removes quoted text, numbers and email addresses before anything is sent.
+    text: One option removes numbers, emails and quoted text.
   - name: Your agent can read it
-    text: With the MCP server, Claude Code, Codex or Cursor can look into an issue and link the fix.
+    text: Claude Code, Codex or Cursor can look into an issue through MCP.
+before:
+  when: '2020'
+  text: I wrote here how to send the errors of a Laravel app to Raygun. It's a good service. I just always wanted one that is small enough to own.
+  url: /posts/integrating-raygun-with-laravel/
+  link: The old post
 stack:
   - name: Cloudflare Workers
-    use: One Worker receives the errors, serves the dashboard and sends the alerts.
+    use: Receives the errors, serves the dashboard, sends the alerts.
   - name: D1
-    use: The database, with one row for each issue instead of one for each error.
+    use: The database, with one row for each issue.
+  - name: TypeScript
+    use: The Worker, and a client that you copy into your app.
   - name: Vue
     use: The dashboard.
-  - name: TypeScript
-    use: The Worker, and a client without dependencies that you copy into your app.
-  - name: trace-mapping
-    use: Finds the original position of a stack frame, in the browser.
+call: Free, open source, and it runs in your own Cloudflare account.
 ---
+## A map without the treasure
 
-![The issue list, with made-up errors from three apps](issues.webp)
+The code on a live site is squeezed into one long line, so an error happens at something like `app.js:1:28`. A source map translates this back to your own file. But a source map normally holds a copy of your whole source code, and that's not something you want to send around.
 
-## The part I already wrote about
-
-Most of the design comes from one limit: the free plan of D1 allows 100,000 written rows per day, and one bad loop can use that up in minutes. How Ooops! stays far below it is a story of its own, with two demos: [Building an Error Tracker on Cloudflare's Free Plan](/posts/building-an-error-tracker-on-cloudflares-free-plan/).
-
-This page is about another part, the stack traces.
-
-## A map without the code
-
-The code on a live site is minified, so an error happens at something like `app.js:1:28`. The build can write a source map that translates this back to your own file. But a source map normally holds a copy of your whole source code, and that's not something you want to send around.
-
-It turns out that the translation doesn't need the code at all. A map has a list of file names, a list of names, and a long string that looks like garbage. This string is the interesting part. Move through the minified code, or click on it:
+It turns out that the translation doesn't need the code at all. Move through the minified code, or click on it:
 
 <div class="demo" id="demo-map">
   <p class="demo-title">Where did it break?</p>
@@ -58,28 +59,18 @@ It turns out that the translation doesn't need the code at all. A map has a list
   <p class="demo-note">A real source map from esbuild, decoded by about 20 lines of JavaScript on this page. The dashboard uses a library for it.</p>
 </div>
 
-Each group of letters is a few small numbers: how many characters to move in the minified code, then how many lines and columns in the original. They only say how far it is from the group before, so they stay short.
+Each group of letters is a few small numbers: how far to move in the minified code, and how many lines and columns in the original. So Ooops! throws the source code away before the upload, and still tells you `recipe.ts:4:25`.
 
-So the upload script removes the source code from the map before it sends it, and the Worker removes it again in case somebody sends it anyway. What's left is still private, because it has your file and function names. It stays behind the login, and the dashboard does the translation in your browser.
+And if there is no map for exactly this build, the line just stays minified. A map from another build looks fine but points to the wrong line, and that's worse because you will believe it.
 
-The price is that Ooops! can't show the lines around the error like other trackers do. You get `recipe.ts:4:25` and open your editor.
+## 100,000 writes a day
 
-![One issue: the original file names, and what happened before the error](issue.webp)
-
-## The right map or none
-
-A map from another build looks fine, but it points to the wrong line. That's worse than no map, because you will believe it. So there is no "use the latest one": a map belongs to one project, one release and one exact file. Uploading a different map for the same file is an error, and a frame without a match just stays minified.
-
-They also need space, so a daily cleanup keeps the maps of up to 20 releases of each project. When the maps are big it keeps fewer, but never less than the newest one.
+That's what the free plan allows, and one bad loop can use it up in minutes. How Ooops! stays far below it is a story of its own, with two more demos: [Building an Error Tracker on Cloudflare's Free Plan](/posts/building-an-error-tracker-on-cloudflares-free-plan/).
 
 ## Who watches the tracker?
 
-An error tracker that is broken looks exactly like an app without errors. So Ooops! also emails you about itself: when 80% of the daily writes are used, when it's full and stops recording, or when a project loses new errors.
-
-And if the database refuses everything, it can't even remember that it already sent an email. In that case it only writes at three fixed times per day until the database is back.
-
-![The analytics page, with made-up errors](analytics.webp)
+An error tracker that is broken looks exactly like an app without errors. So Ooops! also emails you about itself: when 80% of the daily writes are used, when it's full, or when a project loses new errors.
 
 ## What it doesn't have
 
-There are no teams or roles, no performance tracing and no session replay. It also doesn't keep every single event, only the counts and a few samples of each issue.
+No teams, no performance tracing and no session replay. If you need those, Sentry is great.

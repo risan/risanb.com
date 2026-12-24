@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Workset: each thing you own unlocks more exercises</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+  body { background: #f4f4f3; color: #15130f; font-family: Archivo; font-stretch: 112%; }
+  .plate { z-index: 0; left: -210px; top: -150px; width: 860px; height: 860px; border-radius: 50%; background: #d3261c; box-shadow: inset 0 0 0 26px #b81d14, inset 0 0 0 34px #e2483d; }
+  h1 { left: 58px; top: 50px; font-size: 62px; font-weight: 800; line-height: 1; letter-spacing: -.02em; color: #fff; }
+  .count { left: 48px; top: 122px; font-size: 232px; font-weight: 900; line-height: .95; letter-spacing: -.055em; color: #fff; font-variant-numeric: tabular-nums; font-stretch: 100%; }
+  .unit { left: 60px; top: 352px; font-size: 56px; font-weight: 700; color: #fff; }
+  ul { left: 58px; top: 462px; width: 620px; display: flex; flex-wrap: wrap; gap: 14px; padding: 0; list-style: none; }
+  li { padding: 9px 24px 11px; border: 4px solid #15130f; border-radius: 10px; background: #fff; font-size: 38px; font-weight: 700; line-height: 1.1; font-stretch: 100%; }
+  img { left: 520px; top: 24px; width: 740px; height: 740px; mask-image: linear-gradient(to right, transparent 4%, #000 24%), linear-gradient(transparent 1%, #000 9%, #000 88%, transparent 98%); mask-composite: intersect; }
+</style>
+<img class="at" src="../content/vibes/workset/burpee-1.webp" alt=""><img class="at" src="../content/vibes/workset/burpee-2.webp" alt=""><img class="at" src="../content/vibes/workset/burpee-3.webp" alt=""><img class="at" src="../content/vibes/workset/burpee-4.webp" alt=""><img class="at" src="../content/vibes/workset/burpee-5.webp" alt=""><img class="at" src="../content/vibes/workset/burpee-6.webp" alt="">
+<div class="at plate"></div>
+<h1 class="at">You can do</h1>
+<p class="at count"></p>
+<p class="at unit">exercises</p>
+<ul class="at"><li>Floor</li><li>Dumbbells</li><li>Bench</li><li>Chair</li><li>Pull-up bar</li></ul>
+<script type="module">
+  import { $, between, ease, mix, scene } from './scene.js';
+
+  // From the site: what you can do with the floor, then with one more thing each time.
+  const COUNTS = [183, 327, 435, 550, 591];
+  const SECONDS = 12;
+  const chips = [...document.querySelectorAll('li')];
+  const poses = [...document.querySelectorAll('img')];
+
+  scene(SECONDS, (time) => {
+    // Starts with everything, drops back to the floor, then adds one thing after the other.
+    const moments = [2.4, 3.8, 5.6, 7.4, 9.2];
+    const have = time < 2 ? 4 : moments.filter((moment) => time >= moment).length - 1;
+    let count = COUNTS[0];
+
+    if (time < 2.4) {
+      count = mix(COUNTS[4], COUNTS[0], ease(between(time, 1.6, 2.4)));
+    } else {
+      moments.slice(1).forEach((moment, index) => {
+        count += (COUNTS[index + 1] - COUNTS[index]) * ease(between(time, moment, moment + 0.7));
+      });
+    }
+
+    $('.count').textContent = Math.round(count);
+    chips.forEach((chip, index) => {
+      const on = index === 0 || index <= Math.max(0, have);
+      chip.style.background = on ? '#15130f' : '#fff';
+      chip.style.color = on ? '#fff' : '#15130f';
+    });
+
+    const beat = ((time / SECONDS) * 4 * poses.length) % poses.length;
+    const now = Math.floor(beat);
+    const fade = ease(between(beat - now, 0.62, 1));
+    poses.forEach((pose, index) => {
+      pose.style.opacity = index === now ? 1 - fade : index === (now + 1) % poses.length ? fade : 0;
+    });
+  });
+</script>

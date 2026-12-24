@@ -1,0 +1,14 @@
+@font-face { font-family: Archivo; src: url(fonts/archivo.woff2); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: 'Schibsted Grotesk'; src: url(fonts/schibsted-grotesk.woff2); font-weight: 400 900; }
+@font-face { font-family: Gantari; src: url(fonts/gantari.woff2); font-weight: 100 900; }
+@font-face { font-family: Fraunces; src: url(fonts/fraunces.woff2); font-weight: 100 900; }
+@font-face { font-family: 'Young Serif'; src: url(fonts/young-serif.woff2); }
+@font-face { font-family: Amiri; src: url(fonts/amiri-regular.woff2); }
+@font-face { font-family: Scheherazade; src: url(fonts/scheherazade-new-regular.woff2); }
+@font-face { font-family: 'JetBrains Mono'; src: url(../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2); font-weight: 100 800; }
+@font-face { font-family: 'Plus Jakarta Sans'; src: url(../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2); font-weight: 200 800; }
+
+* { box-sizing: border-box; margin: 0; }
+body { position: relative; width: 1200px; height: 750px; overflow: hidden; }
+canvas { position: absolute; inset: 0; width: 1200px; height: 750px; }
+.at { position: absolute; }

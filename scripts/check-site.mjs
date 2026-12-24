@@ -89,22 +89,37 @@ for (const { name } of projects) {
 
   if (!existsSync(page)) {
     problems.push(`content/vibes/${name}: no page`);
-  } else if (existsSync(join(ROOT, 'content/vibes', name, 'demo.ts')) && !/class="demo" id="demo-/.test(readFileSync(page, 'utf8'))) {
-    problems.push(`vibes/${name}/index.html: has a demo.ts, but no demo`);
+    continue;
   }
 
-  if (existsSync(join(ROOT, 'content/vibes', name, 'cover.mp4')) && existsSync(page)) {
-    const video = readFileSync(page, 'utf8').match(/<video data-src="([^"]+)"/)?.[1];
+  const markup = readFileSync(page, 'utf8');
+  const source = readFileSync(join(ROOT, 'content/vibes', name, 'index.md'), 'utf8');
+  const field = (key) => source.match(new RegExp(`^${key}: (.+)$`, 'm'))?.[1];
+  const video = markup.match(/<video data-src="([^"]+)"/)?.[1];
+  const closing = markup.match(/<div class="call"[\s\S]*?<a href="([^"]+)"/)?.[1];
 
-    if (!video || !resolves(video)) {
-      problems.push(`vibes/${name}/index.html: has a cover.mp4, but no moving cover`);
-    }
+  if (!existsSync(join(ROOT, 'content/vibes', name, 'demo.ts')) || !/class="demo" id="demo-/.test(markup)) {
+    problems.push(`vibes/${name}/index.html: no demo`);
+  }
+
+  if (!video || !resolves(video)) {
+    problems.push(`vibes/${name}/index.html: no moving cover`);
+  }
+
+  if (!closing || closing !== field('url')) {
+    problems.push(`vibes/${name}/index.html: does not end with a link to ${field('url')}`);
+  }
+
+  if (!field('repo') && markup.includes('Source on GitHub')) {
+    problems.push(`vibes/${name}/index.html: links to a repository that index.md does not name`);
   }
 
   if (!entry) {
     problems.push(`search.json: no entry for vibes/${name}`);
   } else if (/#demo-|@font-face/.test(entry.text)) {
     problems.push(`search.json: the styles of a demo are in the text of vibes/${name}`);
+  } else if (!entry.text.includes(field('call').slice(0, 20))) {
+    problems.push(`search.json: the last words of vibes/${name} are missing`);
   }
 }
 

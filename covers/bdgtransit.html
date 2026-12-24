@@ -1,0 +1,96 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>BDG Transit: the bus lines of Bandung, with buses on them</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+  body { background: #e9e4d6; color: #14120c; font-family: 'Plus Jakarta Sans'; }
+  .board { left: 48px; bottom: 48px; width: 560px; padding: 30px 38px 34px; border-radius: 26px; background: #14120c; color: #ffd84d; }
+  .board p { font-size: 40px; font-weight: 700; color: #fff; }
+  .board strong { display: block; font-size: 150px; font-weight: 800; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  .board small { font-size: 64px; letter-spacing: -.02em; }
+</style>
+<canvas></canvas>
+<div class="at board"><p>Your bus comes in</p><strong><span></span> <small>min</small></strong></div>
+<script type="module">
+  import { $, canvas, scene } from './scene.js';
+
+  const routes = await (await fetch('data/bdg.json')).json();
+  const pen = canvas('canvas');
+  const SECONDS = 14;
+
+  for (const route of routes) {
+    route.steps = route.line.slice(1).map((to, index) => Math.hypot(to[0] - route.line[index][0], to[1] - route.line[index][1]));
+    route.length = route.steps.reduce((sum, step) => sum + step, 0);
+  }
+
+  function along({ line, steps, length }, part) {
+    let left = (((part % 1) + 1) % 1) * length;
+    let index = 0;
+
+    while (index < steps.length - 1 && left > steps[index]) {
+      left -= steps[index];
+      index += 1;
+    }
+
+    const [from, to] = [line[index], line[index + 1]];
+    const share = left / steps[index];
+
+    return { x: from[0] + (to[0] - from[0]) * share, y: from[1] + (to[1] - from[1]) * share, angle: Math.atan2(to[1] - from[1], to[0] - from[0]) };
+  }
+
+  function draw(points, width, color) {
+    pen.strokeStyle = color;
+    pen.lineWidth = width;
+    pen.beginPath();
+    points.forEach(([x, y]) => pen.lineTo(x, y));
+    pen.stroke();
+  }
+
+  scene(SECONDS, (time) => {
+    pen.setTransform(2, 0, 0, 2, 0, 0);
+    pen.clearRect(0, 0, 1200, 750);
+    // The city sits in the upper right, so the board has its own corner.
+    pen.setTransform(3.3, 0, 0, 3.3, -400, -640);
+    pen.lineCap = 'round';
+    pen.lineJoin = 'round';
+
+    for (const route of routes) {
+      draw(route.line, 12, '#e9e4d6');
+      draw(route.line, 7, route.color);
+    }
+
+    for (const route of routes) {
+      for (const [x, y] of route.stops) {
+        pen.fillStyle = '#fff';
+        pen.beginPath();
+        pen.arc(x, y, 2, 0, 7);
+        pen.fill();
+      }
+    }
+
+    for (const route of routes) {
+      const buses = Math.max(2, Math.round(route.length / 260));
+
+      for (let bus = 0; bus < buses; bus += 1) {
+        // Each bus takes the place of the next one, so the loop has no jump.
+        const { x, y, angle } = along(route, (bus + time / SECONDS) / buses);
+        pen.save();
+        pen.translate(x, y);
+        pen.rotate(angle);
+        pen.fillStyle = '#fff';
+        pen.beginPath();
+        pen.roundRect(-13, -8, 26, 16, 5);
+        pen.fill();
+        pen.fillStyle = route.color;
+        pen.beginPath();
+        pen.roundRect(-10.5, -5.5, 21, 11, 3);
+        pen.fill();
+        pen.fillStyle = '#fff';
+        pen.fillRect(5, -3.6, 3, 7.2);
+        pen.restore();
+      }
+    }
+
+    $('.board span').textContent = 7 - Math.floor((time / SECONDS) * 7);
+  });
+</script>

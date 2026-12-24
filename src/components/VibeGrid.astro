@@ -4,26 +4,30 @@ import VibeCover from './VibeCover.astro';
 
 interface Props {
   vibes: Vibe[];
+  /** For the featured projects: the first one takes a whole row, the others half of it. */
+  large?: boolean;
 }
 
-const { vibes } = Astro.props;
+const { vibes, large = false } = Astro.props;
 ---
 
-<ul class="vibe-grid">
+<ul class:list={['vibe-grid', { large }]}>
   {
     vibes.map((vibe) => (
       <li>
-        <VibeCover vibe={vibe} />
-        <h3>
-          <a href={vibeUrl(vibe)}>{vibe.data.title}</a>
-        </h3>
-        <p>{vibe.data.tagline}</p>
-        <span class="vibe-stack">
-          {vibe.data.stack
-            .slice(0, 3)
-            .map(({ name }) => name)
-            .join(' · ')}
-        </span>
+        <VibeCover vibe={vibe} wide={large} />
+        <div>
+          <h3>
+            <a href={vibeUrl(vibe)}>{vibe.data.title}</a>
+          </h3>
+          <p>{vibe.data.tagline}</p>
+          <span class="vibe-stack">
+            {vibe.data.stack
+              .slice(0, 3)
+              .map(({ name }) => name)
+              .join(' · ')}
+          </span>
+        </div>
       </li>
     ))
   }
@@ -37,6 +41,40 @@ const { vibes } = Astro.props;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: 40px 28px;
+  }
+
+  .vibe-grid.large {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+    gap: 48px 36px;
+  }
+
+  .vibe-grid.large h3 {
+    font-size: 1.75rem;
+  }
+
+  .vibe-grid.large p {
+    font-size: 1.0625rem;
+  }
+
+  @media (min-width: 860px) {
+    .vibe-grid.large li:first-child {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 36px;
+      align-items: center;
+    }
+
+    .vibe-grid.large li:first-child h3 {
+      margin-top: 0;
+      font-size: 2.5rem;
+      line-height: 1.1;
+    }
+
+    .vibe-grid.large li:first-child p {
+      margin-top: 12px;
+      font-size: 1.1875rem;
+    }
   }
 
   .vibe-grid li {

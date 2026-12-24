@@ -1,0 +1,178 @@
+---
+import { Image } from 'astro:assets';
+import type { Vibe } from '../lib/vibes';
+
+interface Props {
+  vibe: Vibe;
+}
+
+const { features } = Astro.props.vibe.data;
+const shots = features.filter((feature) => feature.shot);
+const rest = features.filter((feature) => !feature.shot);
+---
+
+{/* One picture at a time, without a script: the radio buttons decide which one is on top. On a phone and in an old browser all are shown, without the buttons. */}
+{
+  shots.length > 0 && (
+    <fieldset class="tour" style={`--steps: ${shots.length}`}>
+      <legend>Choose a picture</legend>
+      {shots.map(({ name, text, shot, alt }, index) => (
+        <label>
+          <input type="radio" name="tour" checked={index === 0} />
+          <strong>{name}</strong>
+          <span>{text}</span>
+          <Image src={shot!} alt={alt!} widths={[480, 760, 1200, 1600]} sizes="(max-width: 940px) 100vw, 760px" />
+        </label>
+      ))}
+    </fieldset>
+  )
+}
+{
+  rest.length > 0 && (
+    <dl class="vibe-features">
+      {rest.map(({ name, text }) => (
+        <div>
+          <dt>{name}</dt>
+          <dd>{text}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+<style>
+  .tour {
+    position: relative;
+    display: grid;
+    gap: 28px;
+    margin: 28px 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .tour input {
+    display: none;
+  }
+
+  .tour legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tour strong {
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .tour span {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+
+  .tour :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 12px 0 0;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--sunk);
+  }
+
+  @supports selector(:has(*)) and (width: 1cqw) {
+    @media (min-width: 640px) {
+      .tour input {
+        position: absolute;
+        display: block;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      .tour {
+        grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+        gap: 0 20px;
+        /* The place of the picture. The labels sit below it. */
+        padding-top: calc(62.5cqw + 14px);
+      }
+
+      .tour label {
+        padding-top: 14px;
+        border-top: 2px solid var(--rule);
+        cursor: pointer;
+        transition: border-color 0.2s ease;
+      }
+
+      .tour label:hover {
+        border-color: var(--accent-soft);
+      }
+
+      .tour label:has(:checked) {
+        border-color: var(--accent);
+      }
+
+      .tour label:has(:focus-visible) {
+        outline: 2px solid var(--accent);
+        outline-offset: 6px;
+        border-radius: 2px;
+      }
+
+      .tour label:not(:has(:checked)) strong {
+        color: var(--ink-muted);
+      }
+
+      .tour :global(img) {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 62.5cqw;
+        margin: 0;
+        object-fit: contain;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.3s ease,
+          visibility 0.3s;
+      }
+
+      .tour label:has(:checked) :global(img) {
+        opacity: 1;
+        visibility: visible;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tour :global(img) {
+      transition: none;
+    }
+  }
+
+  .vibe-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+    gap: 20px;
+    margin: 32px 0 0;
+  }
+
+  .vibe-features dt {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .vibe-features dd {
+    margin: 4px 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+</style>

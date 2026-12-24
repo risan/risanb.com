@@ -1,45 +1,50 @@
 ---
 title: Quran JSON
 tagline: The Quran as plain JSON files, with 15 Arabic scripts and 130 translations.
-intro: Quran JSON is an open dataset for people who build Quran apps. You fetch a file and you get the text, a translation or a transliteration. There is no API key and no server code, only files. I started it in 2018 as an npm package, and rebuilt all of it in 2026.
+intro: Quran JSON is an open dataset for people who build Quran apps. You fetch a file and you get the text, a translation or a transliteration. There is no API key and no server, only files. I started it in 2018 as an npm package, and rebuilt all of it in 2026.
+featured: 5
 date: 2018-03-25
 group: Open data
 url: https://quran-json.risanb.com/
 repo: https://github.com/risan/quran-json
-cover: ./reader.webp
-coverAlt: The reader, with chapter 1 and an English translation
+cover: ./cover.webp
+coverAlt: The opening line of the Quran inside a JSON file
 features:
-  - name: 15 Arabic scripts
-    text: Uthmani, Indo-Pak, the Indonesian standard mushaf, and other readings like Warsh and Qalun.
-  - name: 130 translations
-    text: In 81 languages. Each one has its translator, version and licence in the catalogue.
-  - name: One chapter at a time
-    text: Every script and translation has one file per chapter, and one file with everything.
-  - name: Links to recitations
-    text: 597 recordings as URL templates. The audio stays with the sites that host it.
   - name: A reader
-    text: A web app on the same files, to read, search and listen.
+    text: Read, search and listen, on the same files that you can use.
+    shot: ./reader.webp
+    alt: The reader, with chapter 1 and an English translation
+  - name: 15 Arabic scripts
+    text: Uthmani, Indo-Pak, the Indonesian standard, Warsh, Qalun and more.
+    shot: ./scripts.webp
+    alt: The documentation, which script to use and how each one counts its verses
+  - name: 130 translations
+    text: In 81 languages, each with its translator and licence.
+  - name: Links to recitations
+    text: 597 recordings, on the sites that host them.
   - name: Checked every week
-    text: A job compares the saved sources with the originals, and fails when one of them has changed.
+    text: A job compares my copies with the originals.
+before:
+  when: '2018'
+  text: The first version was a small npm package. It was still downloaded about 257,000 times in 2026, so a mistake in here ends up in a lot of apps. That makes you careful.
+  url: https://www.npmjs.com/package/quran-json
+  link: The old package
 stack:
   - name: Python
-    use: Downloads the sources, checks them and writes all the JSON files.
+    use: Downloads the sources, checks them and writes the JSON files.
   - name: pytest
-    use: Tests the data itself, like the number of verses and the licences.
-  - name: Astro
-    use: The documentation page.
-  - name: React and shadcn/ui
-    use: The reader.
+    use: Tests the data itself, like the number of verses.
+  - name: React and Astro
+    use: The reader and the documentation.
   - name: Cloudflare Workers
-    use: Serves the files as static assets, without running any code.
+    use: Serves the files, without running any code.
+call: Free, without a key. Each edition says how you may use it.
 ---
-## A verse number is not enough
+## Verse 7 is not always verse 7
 
-Joining a translation to the Arabic text sounds like the easy part. Chapter 2, verse 255 is always the same verse, right?
+Joining a translation to the Arabic text sounds like the easy part. The same number is the same verse, right?
 
-It depends on the reading. The Quran is recited in several transmitted readings. Most of the world uses Hafs, but in Morocco and Algeria it is Warsh, and in Libya it is Qalun. They count the verses differently. Hafs has 6,236 verses and Warsh has 6,214, so the numbers move.
-
-You can already see it in Al-Fatihah, the first chapter. These buttons load the real files:
+It depends on the reading. Most of the world recites Hafs, but in Morocco and Algeria it is Warsh, and in Libya it is Qalun. They split the verses in different places. You can already see it in the first chapter:
 
 <style>
   @font-face {
@@ -70,15 +75,21 @@ You can already see it in Al-Fatihah, the first chapter. These buttons load the 
   <p class="demo-note" data-source></p>
 </div>
 
-All four have 7 verses, but they are not the same 7. Hafs counts the opening line as verse 1. The other three don't, and they split the last verse in two. So if you join by position, almost every translation lands on the wrong verse.
+All four have 7 verses, but they are not the same 7. Join by number, and almost every translation lands on the wrong verse. That's why each verse in these readings also says which one it is in Hafs.
 
-That's why each verse in these readings has a `number_in_hafs` field. The translations follow Hafs, and this field tells you which one belongs to the verse. The reader uses the same field.
+## The build asks for permission
 
-For audio that is not enough, because a recording is one reading too. So the reader only plays a recording of the reading that you see, and verse by verse only when the text uses the Hafs numbers.
+A translation is somebody's work. Free to read doesn't mean free to copy, and many datasets skip that part. Mine did too: the old npm package has translations that I had no permission to share, so it is deprecated now.
 
-## 148 editions, 20,000 files
+In the new version the build stops when an edition without a verified permission tries to get in. It's a small function, but nobody can forget it.
 
-There is no database behind this. Every answer is a file that already exists, and Cloudflare serves static files for free. But the free plan allows 20,000 files per site, and that decides what the API looks like.
+## Never edit the text
+
+The Arabic text comes from publishers like [Tanzil](https://tanzil.net) and [Qur'anpedia](https://quranpedia.net). When a source has a clear mistake, like a missing space, the fix goes into a public [list of corrections](https://quran-json.risanb.com/meta/qa.json) with the evidence. The letters are never touched.
+
+## 20,000 files
+
+Static files are free on Cloudflare, but only 20,000 of them. That decides what the API looks like:
 
 <div class="demo" id="demo-files">
   <p class="demo-title">How should the files be split?</p>
@@ -92,24 +103,8 @@ There is no database behind this. Every answer is a file that already exists, an
   <p class="demo-note">148 is the number today. One file per verse is counted with the 6,236 verses of Hafs, and some readings have a few less. The sizes are from the Uthmani script, before compression. The site itself needs a few more files.</p>
 </div>
 
-One file per verse looks nice in a URL. An older version did have verse files, and they were 39% of everything I uploaded. But they only had some of the translations, because all of them would never fit. So now there are no verse files. A chapter file answers the same question, and even the longest chapter is only 23 KB after compression.
-
-There is room for about 25 more editions. After that I have to change the layout or pay.
-
-## The build asks for permission
-
-A translation is somebody's work. Free to read doesn't mean free to copy, and many datasets on the internet skip that part. Mine did too: the old npm package has translations that I had no permission to share. It is deprecated now.
-
-In the new pipeline every edition has a licence status, and the build stops when an edition without a verified permission tries to get in. It's a small function, but nobody can forget it when a new language is added. Three more translations have the right licence, but their source files have empty verses. They are listed as withheld, with the reason, instead of being published half finished.
-
-![The documentation: which script to use, and how each one counts its verses](scripts.webp)
-
-## Never edit the text
-
-The Arabic text comes from publishers like [Tanzil](https://tanzil.net) and [Qur'anpedia](https://quranpedia.net), and most of the time it is copied as it is. When a source has a clear mistake, like a missing space, the fix goes into a public [list of corrections](https://quran-json.risanb.com/meta/qa.json) with the evidence. The letters are never touched.
-
-The transliterations are different. I couldn't find one that I was allowed to share, so the pipeline makes its own from the Arabic text, with the rules of connected reading. The Indonesian one is the same as the ministry's own version in 87% of the verses, and most of the other differences are only spelling.
+One file per verse looks nice in a URL, and it would never fit. A chapter file answers the same question, and even the longest one is only 23 KB after compression.
 
 ## What it doesn't do
 
-The transliterations are made by a program, and no qualified reader has checked them yet. There is also no search API, because there is no server. And I don't host the audio, so a recording is gone when its site is gone.
+The transliterations are made by a program, and no qualified reader has checked them yet. There is also no search API, and a recording is gone when its site is gone.

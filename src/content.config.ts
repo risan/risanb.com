@@ -63,6 +63,8 @@ const vibes = defineCollection({
       tagline: z.string(),
       /** Two or three plain sentences: what it is for, or why I made it. */
       intro: z.string(),
+      /** Its place among the featured projects at the top of /vibes/. */
+      featured: z.number().int().positive().optional(),
       /** When the project started; the newest comes first. */
       date: z.coerce.date(),
       group: z.enum(VIBE_GROUPS),
@@ -71,7 +73,18 @@ const vibes = defineCollection({
       repo: z.url().optional(),
       cover: image(),
       coverAlt: z.string(),
-      features: z.array(z.object({ name: z.string(), text: z.string() })).min(3),
+      /** The ones with a screenshot become the tour, the others a short list below it. */
+      features: z
+        .array(z.object({ name: z.string(), text: z.string(), shot: image().optional(), alt: z.string().optional() }))
+        .min(3)
+        .refine((features) => features.every(({ shot, alt }) => Boolean(shot) === Boolean(alt)), 'A shot needs an alt text'),
+      /** Something that I learned before the agents, and that this project stands on. */
+      before: z
+        .object({ when: z.string(), text: z.string(), url: z.string().min(1).optional(), link: z.string().min(1).optional() })
+        .refine(({ url, link }) => Boolean(url) === Boolean(link), 'A url needs the text of its link')
+        .optional(),
+      /** The last words before the button at the end: what it costs and needs. */
+      call: z.string(),
       stack: z.array(z.object({ name: z.string(), use: z.string() })).min(2),
     }),
 });
