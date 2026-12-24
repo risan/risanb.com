@@ -39,6 +39,10 @@ npm run check:site   # verify dist/ (links, feeds, redirects, legacy URLs)
 npx wrangler deploy  # ship dist/ to Cloudflare Workers
 ```
 
+`npm run build` uses `--force` because Cloudflare keeps Astro's cache between
+builds. Without it, a change in a Markdown or code block plugin does not reach
+posts that are already in the cache.
+
 `npm run build` does not type-check, so a deploy build doesn't repeat what CI
 already ran. Run `npm run check` before pushing; CI fails on type errors.
 
