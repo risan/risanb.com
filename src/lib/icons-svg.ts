@@ -44,13 +44,15 @@ export const icons: Record<string, string> = {
   // No logo for these two, so they are drawn here: an endless loop, and a sound wave.
   'devops': '<svg viewBox="0 0 24 24" fill="#2E9BD6" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M6.5 6.5C3.4 6.5 1 9 1 12s2.4 5.5 5.5 5.5c2.3 0 3.9-1.5 5.5-3.4 1.6 1.9 3.2 3.4 5.5 3.4C20.6 17.5 23 15 23 12s-2.4-5.5-5.5-5.5c-2.3 0-3.9 1.5-5.5 3.4C10.4 8 8.8 6.5 6.5 6.5Zm0 2.6c1.3 0 2.4 1.1 3.9 2.9-1.5 1.8-2.6 2.9-3.9 2.9-1.6 0-2.9-1.3-2.9-2.9s1.3-2.9 2.9-2.9Zm11 0c1.6 0 2.9 1.3 2.9 2.9s-1.3 2.9-2.9 2.9c-1.3 0-2.4-1.1-3.9-2.9 1.5-1.8 2.6-2.9 3.9-2.9Z"/></svg>',
   'web-audio': '<svg viewBox="0 0 24 24" fill="#E0568A" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="9.5" width="2.8" height="5" rx="1.4"/><rect x="5.8" y="6" width="2.8" height="12" rx="1.4"/><rect x="10.6" y="2" width="2.8" height="20" rx="1.4"/><rect x="15.4" y="7" width="2.8" height="10" rx="1.4"/><rect x="20.2" y="9.5" width="2.8" height="5" rx="1.4"/></svg>',
+  // For a tag without an icon of its own.
+  'tag': '<svg viewBox="0 0 24 24" fill="#8A8F98" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M3 1h8.6a2 2 0 0 1 1.4.6l9.4 9.4a2 2 0 0 1 0 2.8l-8.6 8.6a2 2 0 0 1-2.8 0L1.6 13A2 2 0 0 1 1 11.6V3a2 2 0 0 1 2-2Zm4 3.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8Z"/></svg>',
 };
 
-export function getTechIconSvg(name: string): string | null {
+export function getTechIconSvg(name: string): string {
   const key = name.toLowerCase().trim();
   if (icons[key]) return icons[key];
   if (key === 'js') return icons['javascript'];
   if (key === 'maps') return icons['google-maps'];
   if (key === 'windows11') return icons['windows'];
-  return null;
+  return icons['tag'];
 }

@@ -30,7 +30,7 @@ const projects = [...new Set(threads.flatMap((thread) => thread.projects))];
         <li data-thread={index} data-vibes={thread.vibes.join(' ')}>
           <h3>{thread.title}</h3>
           <p>{thread.text}</p>
-          {/* On a phone there is no room for the lines, so each thread has its own pictures. */}
+          {/* With pictures on a phone, where the lines have no room, and only the names next to the lines. */}
           <div class="own">
             {thread.projects.map((vibe) => (
               <a href={vibeUrl(vibe)}>
@@ -43,10 +43,11 @@ const projects = [...new Set(threads.flatMap((thread) => thread.projects))];
       ))
     }
   </ol>
-  <div class="projects" role="group" aria-label="The projects">
+  {/* The same links as in the list, so only for the eyes and the mouse. */}
+  <div class="projects" aria-hidden="true">
     {
       projects.map((vibe) => (
-        <a href={vibeUrl(vibe)} data-project={vibe.id}>
+        <a href={vibeUrl(vibe)} data-project={vibe.id} tabindex="-1">
           <Image src={vibe.data.cover} alt="" widths={[200, 400]} sizes="184px" />
           <span>{vibe.data.title}</span>
         </a>
@@ -112,28 +113,45 @@ const projects = [...new Set(threads.flatMap((thread) => thread.projects))];
     }
   }
 
+  // Without a pointer on an item, the thread with the keyboard focus is the chosen one.
+  const rest = () => highlight(threads.find((thread) => thread.contains(document.activeElement)));
+
   for (const item of [...threads, ...projects]) {
     item.addEventListener('pointerenter', () => highlight(item));
-    item.addEventListener('pointerleave', () => highlight());
-    item.addEventListener('focusin', () => highlight(item));
-    item.addEventListener('focusout', () => highlight());
+    item.addEventListener('pointerleave', ({ pointerType }) => {
+      // A finger always leaves right after the tap, so there the choice stays until the next tap.
+      if (pointerType === 'mouse') {
+        rest();
+      }
+    });
   }
+
+  for (const thread of threads) {
+    thread.addEventListener('focusin', () => highlight(thread));
+    thread.addEventListener('focusout', () => highlight());
+  }
+
+  document.addEventListener('pointerdown', ({ target }) => {
+    if (!root.contains(target as Node)) {
+      highlight();
+    }
+  });
 
   new ResizeObserver(draw).observe(root);
 
-  // The quiet lines of a thread grow the first time that the reader sees it.
+  // The quiet lines of a thread grow the first time that the reader sees its title, which is where they start.
   const observer = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries) {
         if (isIntersecting) {
-          wires.filter(({ thread }) => thread === target).forEach(({ quiet }) => quiet.classList.add('seen'));
+          wires.filter(({ thread }) => thread.contains(target)).forEach(({ quiet }) => quiet.classList.add('seen'));
           observer.unobserve(target);
         }
       }
     },
-    { threshold: 0.5 },
+    { rootMargin: '0px 0px -15% 0px' },
   );
-  threads.forEach((thread) => observer.observe(thread));
+  threads.forEach((thread) => observer.observe(thread.querySelector('h3')!));
 </script>
 
 <style>
@@ -213,6 +231,13 @@ const projects = [...new Set(threads.flatMap((thread) => thread.projects))];
     }
 
     .own {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 18px;
+      margin-top: 12px;
+    }
+
+    .own :global(img) {
       display: none;
     }
 

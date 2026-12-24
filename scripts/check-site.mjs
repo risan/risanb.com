@@ -83,6 +83,26 @@ for (const required of REQUIRED) {
 const searchEntries = existsSync(join(DIST, 'search.json')) ? JSON.parse(readFileSync(join(DIST, 'search.json'), 'utf8')) : [];
 const projects = (await readdir(join(ROOT, 'content/vibes'), { withFileTypes: true })).filter((entry) => entry.isDirectory());
 
+// The featured projects are at the top of /vibes/ and on the homepage, in the order of their numbers.
+const featured = projects
+  .map(({ name }) => ({
+    name,
+    place: Number(readFileSync(join(ROOT, 'content/vibes', name, 'index.md'), 'utf8').match(/^featured: (\d+)$/m)?.[1]),
+  }))
+  .filter(({ place }) => place)
+  .sort((a, b) => a.place - b.place)
+  .map(({ name }) => name)
+  .join(', ');
+
+for (const page of ['index.html', 'vibes/index.html']) {
+  const grid = readFileSync(join(DIST, page), 'utf8').match(/<ul class="vibe-grid[\s\S]*?<\/ul>/)?.[0] ?? '';
+  const shown = [...grid.matchAll(/<h3[^>]*>\s*<a href="\/vibes\/([^/"]+)\//g)].map(([, name]) => name).join(', ');
+
+  if (shown !== featured) {
+    problems.push(`${page}: features ${shown || 'nothing'}, not ${featured}`);
+  }
+}
+
 for (const { name } of projects) {
   const page = join(DIST, 'vibes', name, 'index.html');
   const entry = searchEntries.find(({ url }) => url === `/vibes/${name}/`);
