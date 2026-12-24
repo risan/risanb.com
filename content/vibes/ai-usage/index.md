@@ -32,8 +32,6 @@ stack:
     use: Reads the limits and the logs. Windows 11 already has the runtime.
   - name: Python
     use: A small reader for the logs inside WSL.
-  - name: Zig
-    use: Only as the compiler for the C part.
 call: Free and open source, one file of 576 KB for Windows.
 ---
 ## Two programs in one file

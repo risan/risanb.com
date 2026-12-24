@@ -13,26 +13,29 @@
 <p class="at stage"></p>
 <p class="at total"></p>
 <script type="module">
+  import { costsOf } from '/content/vibes/biayasekolah/plan.ts';
   import { $, between, canvas, ease, mix, scene } from './scene.js';
 
-  // What an ordinary private school costs in each year of the plan, in million rupiah. The rises are the ones on the site.
-  const STAGES = [
-    ['Playgroup', 2, 9.5, 0.55 * 12, '#ffffff'],
-    ['Kindergarten', 2, 10.5, 0.6 * 12, '#ff8a5c'],
-    ['Primary school', 6, 10, 1.4 * 12, '#e23d28'],
-    ['Junior high', 3, 9, 1.5 * 12, '#2f55d4'],
-    ['Senior high', 3, 7, 2.2 * 12, '#6a7180'],
-    ['University', 4, 11.5, 8.5 * 2, '#17140a'],
-  ];
-  const years = STAGES.flatMap(([name, length, entrance, fee, color]) => Array.from({ length }, (_, year) => ({ name, color, base: (year === 0 ? entrance : 0) + fee })));
-  years.forEach((year, index) => {
-    year.cost = year.base * (year.name === 'University' ? 1.06 : 1.1) ** (index + 1);
-  });
+  const COLORS = { playgroup: '#ffffff', kindergarten: '#ff8a5c', 'primary school': '#e23d28', 'junior high': '#2f55d4', 'senior high': '#6a7180', university: '#17140a' };
+
+  // What you pay in each school year, in million rupiah: the first plan of the demo on the page. The entrance fee of a
+  // stage is paid in the year before it.
+  const { bills, soon, stages } = costsOf(2024, 'private');
+  const sum = (from, to) => bills.slice(from, to).reduce((total, bill) => total + bill, 0) / 1_000_000;
+  const years = stages.flatMap(({ name, from, to }) =>
+    Array.from({ length: Math.round((to - from) / 12) }, (_, year) => ({
+      name: name[0].toUpperCase() + name.slice(1),
+      color: COLORS[name],
+      cost: sum(from + year * 12, from + (year + 1) * 12),
+    })),
+  );
+  // Everything before the first day of school: the entrance fee of the playgroup.
+  years[0].cost += soon / 1_000_000 + sum(0, stages[0].from);
 
   const pen = canvas('canvas');
   const WIDTH = 1200 / years.length;
   const most = Math.max(...years.map(({ cost }) => cost));
-  const top = (index) => 750 - 70 - (years[index].cost / most) * 440;
+  const top = (index) => 750 - (years[index].cost / most) * 510;
   const SECONDS = 13;
   // The colour runs through the bars like a wave, and this many bars are on their way at the same time.
   const WAVE = 3.5;

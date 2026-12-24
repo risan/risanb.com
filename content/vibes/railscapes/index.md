@@ -27,8 +27,6 @@ stack:
     use: Draws the scene.
   - name: TypeScript
     use: Builds every stone, tree and roof when the page opens.
-  - name: Vite
-    use: Puts it all in a few small files.
 call: Free. Choose winter, zoom in on the bridge, and wait for the train.
 ---
 ## Why does the track make a circle?

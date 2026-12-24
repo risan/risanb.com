@@ -88,8 +88,8 @@ const vibes = defineCollection({
       /** The last words before the button at the end: what it costs and needs. */
       call: z.string(),
       /** The languages, frameworks and databases, one per line. Small libraries and services don't belong here. */
-      stack: z.array(z.object({ name: z.string(), use: z.string() })).min(2),
-    }),
+      stack: z.array(z.object({ name: z.string(), use: z.string() })).min(1),
+    }).refine(({ featured, caption }) => (featured === undefined) === !caption, 'A featured project needs a caption, and only that one'),
 });
 
 export const collections = { posts, about, vibes };

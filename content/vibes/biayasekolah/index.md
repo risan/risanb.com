@@ -6,7 +6,7 @@ date: 2026-12-20
 group: Web apps
 url: https://biayasekolah.risanb.com/en/
 cover: ./cover.webp
-coverAlt: The costs of 20 school years as bars, from playgroup to university, about 1.07 billion rupiah together
+coverAlt: The costs of 20 school years as bars, from playgroup to university, about 1.17 billion rupiah together
 features:
   - name: One number
     text: It opens with an example, and changes with every answer you give.

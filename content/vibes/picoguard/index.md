@@ -31,9 +31,7 @@ features:
     text: If the new version doesn't answer, the old one comes back.
 stack:
   - name: Rust
-    use: One binary, for x86_64 and ARM boards.
-  - name: Tokio
-    use: All network work on a single thread.
+    use: One binary, for x86_64 and ARM boards. All network work happens on a single thread.
 call: Free and open source. Made for the old board in your drawer.
 ---
 ## A list without the names

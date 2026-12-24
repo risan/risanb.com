@@ -14,13 +14,13 @@ import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { mkdir, readFile, rename } from 'node:fs/promises';
-import { createRequire } from 'node:module';
+import { createRequire, stripTypeScriptTypes } from 'node:module';
 import { extname, join, normalize } from 'node:path';
 import { parseArgs } from 'node:util';
 
 const ROOT = normalize(join(import.meta.dirname, '..'));
 const FPS = 25;
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.ts': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { still: { type: 'boolean' }, out: { type: 'string' }, crf: { type: 'string', default: '25' } } });
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ?? import.meta.url)('playwright');
 
@@ -35,7 +35,8 @@ const server = createServer(async (request, response) => {
     }
 
     response.setHeader('content-type', TYPES[extname(path)] ?? 'application/octet-stream');
-    response.end(await readFile(join(ROOT, path)));
+    const file = await readFile(join(ROOT, path));
+    response.end(extname(path) === '.ts' ? stripTypeScriptTypes(file.toString()) : file);
   } catch {
     response.writeHead(404).end();
   }

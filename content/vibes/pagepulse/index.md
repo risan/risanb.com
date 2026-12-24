@@ -27,7 +27,9 @@ features:
     text: A report every Monday, and an email on a very busy day.
 stack:
   - name: TypeScript
-    use: The server part. The script on your site is plain JavaScript, about 2 KB.
+    use: The server part.
+  - name: JavaScript
+    use: The script on your site, about 2 KB.
   - name: Vue
     use: The dashboard and its globe.
   - name: SQLite
