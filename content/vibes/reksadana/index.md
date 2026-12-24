@@ -30,11 +30,7 @@ stack:
   - name: Astro
     use: Builds every page and the JSON API ahead of time.
   - name: Node.js
-    use: The scrapers use only what is built in, except for reading PDFs.
-  - name: GitHub Actions
-    use: Runs the scrapers each morning and commits what changed.
-  - name: uPlot
-    use: Draws the price charts.
+    use: The scrapers. They use only what is built in, except for reading PDFs.
 call: Free, without a key or an account. It doesn't tell you what to buy.
 ---
 ## One fund, three names

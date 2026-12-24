@@ -6,7 +6,7 @@ date: 2026-12-20
 group: Web apps
 url: https://biayasekolah.risanb.com/en/
 cover: ./cover.webp
-coverAlt: A child climbs the costs of 20 school years, from playgroup to university
+coverAlt: The costs of 20 school years as bars, from playgroup to university, about 1.17 billion rupiah together
 features:
   - name: One number
     text: It opens with an example, and changes with every answer you give.
@@ -34,8 +34,6 @@ stack:
     use: The calculator.
   - name: Tailwind CSS
     use: The styles.
-  - name: Cloudflare Workers
-    use: Serves it, and takes in the newer fees that parents send.
 call: Free, without an account. It opens with an example, so you don't have to type anything first.
 ---
 ## Why not just divide it?

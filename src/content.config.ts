@@ -61,6 +61,8 @@ const vibes = defineCollection({
       title: z.string(),
       /** One sentence: the dek, the meta description and the card text. */
       tagline: z.string(),
+      /** A few more sentences for the big card on /vibes/. Only for featured projects. */
+      caption: z.string().optional(),
       /** Two or three plain sentences: what it is for, or why I made it. */
       intro: z.string(),
       /** Its place among the featured projects, at the top of /vibes/ and on the homepage. */
@@ -85,8 +87,9 @@ const vibes = defineCollection({
         .optional(),
       /** The last words before the button at the end: what it costs and needs. */
       call: z.string(),
-      stack: z.array(z.object({ name: z.string(), use: z.string() })).min(2),
-    }),
+      /** The languages, frameworks and databases, one per line. Small libraries and services don't belong here. */
+      stack: z.array(z.object({ name: z.string(), use: z.string() })).min(1),
+    }).refine(({ featured, caption }) => (featured === undefined) === !caption, 'A featured project needs a caption, and only that one'),
 });
 
 export const collections = { posts, about, vibes };

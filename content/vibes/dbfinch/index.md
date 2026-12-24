@@ -1,6 +1,7 @@
 ---
 title: DBFinch
 tagline: A small SQL client for Windows that is careful with production.
+caption: Everybody has a story about the wrong window. On production, DBFinch starts in a mode that can look, but not touch. It opens SQL Server, PostgreSQL and MySQL.
 intro: Everybody has a story about the wrong window. You think it's the test database, and it isn't. DBFinch opens SQL Server, PostgreSQL and MySQL from one file of about 15 MB, and it is built around that story. On production it starts in a mode that can look, but not touch.
 featured: 5
 date: 2026-12-20
@@ -30,13 +31,9 @@ features:
     text: A new version must be signed with my key.
 stack:
   - name: Rust
-    use: The whole app, one .exe.
+    use: The whole app, one .exe. It reads the SQL before the server does, and Windows keeps the passwords.
   - name: egui
     use: Draws the window with the graphics card. There is no browser inside.
-  - name: sqlparser
-    use: Reads the SQL before the server does.
-  - name: Windows Credential Manager
-    use: Keeps the passwords.
 call: Free and open source, one file for Windows. It isn't code signed yet, so Windows shows a warning the first time.
 ---
 ## Would this run on production?

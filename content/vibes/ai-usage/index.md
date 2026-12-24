@@ -1,6 +1,7 @@
 ---
 title: AiUsage
 tagline: A small Windows tray app that shows how much Claude and Codex you have left.
+caption: Each AI tool hides its limits in another place. AiUsage puts them in one window next to the clock, together with what all those tokens would have cost.
 intro: You are in the middle of something good, and then the limit hits. I use a few AI coding tools every day, and each one hides its limits in another place. AiUsage puts them in one window next to the clock, together with what all those tokens would have cost.
 featured: 6
 date: 2026-12-16
@@ -25,12 +26,10 @@ features:
   - name: One file
     text: 576 KB, without an installer.
 stack:
-  - name: C and Win32
+  - name: C
     use: The tray icon and the window.
-  - name: C# and .NET Framework
+  - name: 'C#'
     use: Reads the limits and the logs. Windows 11 already has the runtime.
-  - name: Zig
-    use: Only as the compiler for the C part.
   - name: Python
     use: A small reader for the logs inside WSL.
 call: Free and open source, one file of 576 KB for Windows.

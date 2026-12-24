@@ -30,14 +30,12 @@ before:
   url: https://github.com/risan/oauth1
   link: It still gets installed
 stack:
-  - name: Web Crypto
-    use: The encryption that is built into every browser.
-  - name: Astro and Vue
+  - name: Astro
     use: The pages and the small API.
-  - name: Cloudflare Workers
-    use: Runs it, and clears the expired secrets.
-  - name: Cloudflare D1
-    use: One table with scrambled rows.
+  - name: Vue
+    use: The form. The encryption itself is built into every browser.
+  - name: SQLite
+    use: One table with scrambled rows. Cloudflare runs it and calls it D1.
 call: Free, without an account. The next time somebody asks for the Wi-Fi password, try it.
 ---
 ## The best way to not leak a password

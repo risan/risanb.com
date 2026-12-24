@@ -1,102 +1,72 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>BiayaSekolah: 20 years of school as a staircase</title>
+<title>BiayaSekolah: the bill for 20 years of school</title>
 <link rel="stylesheet" href="scene.css">
 <style>
   body { background: #ffd233; color: #17140a; font-family: Gantari; }
   h1 { left: 60px; top: 50px; font-size: 92px; font-weight: 800; line-height: .98; letter-spacing: -.035em; }
   .stage { left: 60px; top: 262px; padding: 8px 26px 12px; border-radius: 40px; background: #17140a; color: #fff; font-size: 46px; font-weight: 700; letter-spacing: -.01em; }
+  .total { left: 60px; top: 366px; font-size: 68px; font-weight: 800; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 </style>
 <canvas></canvas>
 <h1 class="at">From playgroup<br>to university</h1>
 <p class="at stage"></p>
+<p class="at total"></p>
 <script type="module">
-  import { $, between, canvas, ease, easeOut, scene } from './scene.js';
+  import { costsOf } from '/content/vibes/biayasekolah/plan.ts';
+  import { $, between, canvas, ease, mix, scene } from './scene.js';
 
-  // What an ordinary private school costs in each year of the plan, in million rupiah. The rises are the ones on the site.
-  const STAGES = [
-    ['Playgroup', 2, 9.5, 0.55 * 12, '#ffffff'],
-    ['Kindergarten', 2, 10.5, 0.6 * 12, '#ff8a5c'],
-    ['Primary school', 6, 10, 1.4 * 12, '#e23d28'],
-    ['Junior high', 3, 9, 1.5 * 12, '#2f55d4'],
-    ['Senior high', 3, 7, 2.2 * 12, '#6a7180'],
-    ['University', 4, 11.5, 8.5 * 2, '#17140a'],
-  ];
-  const years = STAGES.flatMap(([name, length, entrance, fee, color]) => Array.from({ length }, (_, year) => ({ name, color, base: (year === 0 ? entrance : 0) + fee })));
-  years.forEach((year, index) => {
-    year.cost = year.base * (year.name === 'University' ? 1.06 : 1.1) ** (index + 1);
-  });
+  const COLORS = { playgroup: '#ffffff', kindergarten: '#ff8a5c', 'primary school': '#e23d28', 'junior high': '#2f55d4', 'senior high': '#6a7180', university: '#17140a' };
+
+  // What you pay in each school year, in million rupiah: the first plan of the demo on the page. The entrance fee of a
+  // stage is paid in the year before it.
+  const { bills, soon, stages } = costsOf(2024, 'private');
+  const sum = (from, to) => bills.slice(from, to).reduce((total, bill) => total + bill, 0) / 1_000_000;
+  const years = stages.flatMap(({ name, from, to }) =>
+    Array.from({ length: Math.round((to - from) / 12) }, (_, year) => ({
+      name: name[0].toUpperCase() + name.slice(1),
+      color: COLORS[name],
+      cost: sum(from + year * 12, from + (year + 1) * 12),
+    })),
+  );
+  // Everything before the first day of school: the entrance fee of the playgroup.
+  years[0].cost += soon / 1_000_000 + sum(0, stages[0].from);
 
   const pen = canvas('canvas');
   const WIDTH = 1200 / years.length;
   const most = Math.max(...years.map(({ cost }) => cost));
-  const top = (index) => 750 - 70 - (years[index].cost / most) * 440;
-  const SECONDS = 14;
-  // The picture on the page starts in the middle of primary school.
-  const START = 7;
+  const top = (index) => 750 - (years[index].cost / most) * 510;
+  const SECONDS = 13;
+  // The colour runs through the bars like a wave, and this many bars are on their way at the same time.
+  const WAVE = 3.5;
 
-  function child(x, y, stretch, cap) {
-    pen.save();
-    pen.translate(x, y);
-    pen.scale(1 / stretch ** 0.5, stretch);
-    pen.fillStyle = '#17140a';
+  function bar(index, part, color) {
+    const y = mix(750, top(index), part);
+    pen.fillStyle = color;
     pen.beginPath();
-    pen.roundRect(-19, -52, 38, 52, [16, 16, 8, 8]);
+    pen.roundRect(index * WIDTH + 3, y, WIDTH - 6, 760 - y, 9);
     pen.fill();
-    pen.fillStyle = '#f3b58a';
-    pen.beginPath();
-    pen.arc(0, -70, 23, 0, 7);
-    pen.fill();
-    pen.fillStyle = '#17140a';
-    pen.beginPath();
-    pen.arc(7, -70, 3.4, 0, 7);
-    pen.arc(16, -70, 3.4, 0, 7);
-    pen.fill();
-    pen.beginPath();
-    pen.moveTo(0, -112 - cap);
-    pen.lineTo(38, -98 - cap);
-    pen.lineTo(0, -84 - cap);
-    pen.lineTo(-38, -98 - cap);
-    pen.fill();
-    pen.strokeStyle = '#e23d28';
-    pen.lineWidth = 5;
-    pen.beginPath();
-    pen.moveTo(-30, -97 - cap);
-    pen.lineTo(-34, -72 - cap);
-    pen.stroke();
-    pen.restore();
   }
 
   scene(SECONDS, (time) => {
-    // 20 steps, then two beats for the party at the top and the walk back in.
-    const beat = ((time / SECONDS) * 22 + START) % 22;
-    const step = Math.min(19, Math.floor(beat));
-    const part = beat < 20 ? beat - step : 1;
-    const party = beat >= 19 ? beat - 19 : 0;
-    const enter = beat >= 21 ? beat - 21 : 1;
+    // The whole bill first, for the still picture. Then the bars empty, and fill again from the first year to the last.
+    const empty = between(time, 2, 3.4) * (years.length + WAVE);
+    const fill = between(time, 3.7, 10.7) * (years.length + WAVE);
+    const parts = years.map((_, index) => (time < 3.7 ? 1 - ease(between(empty, index, index + WAVE)) : ease(between(fill, index, index + WAVE))));
+    const total = years.reduce((sum, { cost }, index) => sum + cost * parts[index], 0);
+    const full = time < 3.4 || time >= 10.7;
+    const current = Math.max(0, parts.findLastIndex((part) => part > 0.5));
 
     pen.clearRect(0, 0, 1200, 750);
     years.forEach(({ color }, index) => {
-      const passed = index === step && beat < 20 ? 8 * Math.sin(Math.min(1, part * 3) * Math.PI) : 0;
-      pen.fillStyle = color;
-      pen.beginPath();
-      pen.roundRect(index * WIDTH + 3, top(index) + passed, WIDTH - 6, 760, 9);
-      pen.fill();
+      bar(index, 1, '#f3c21c');
+
+      if (parts[index] > 0) {
+        bar(index, parts[index], color);
+      }
     });
 
-    if (beat < 21) {
-      const jump = step < 19 ? between(part, 0.4, 1) : 0;
-      const x = (step + 0.5 + ease(jump)) * WIDTH;
-      const from = top(step);
-      const to = top(Math.min(19, step + 1));
-      const height = Math.sin(jump * Math.PI) * 74;
-      const y = from + (to - from) * ease(jump) - height;
-      const leave = between(party, 1.6, 2);
-      child(x - (step === 19 ? 6 : 0), y + leave * 500, 1 + (jump > 0 && jump < 1 ? 0.07 : 0), party ? Math.sin(Math.min(1, party / 1.5) * Math.PI) * 120 : 0);
-    } else {
-      child(WIDTH * 0.5 - (1 - easeOut(enter)) * 90, top(0), 1, 0);
-    }
-
-    $('.stage').textContent = years[beat >= 21 ? 0 : step].name;
+    $('.stage').textContent = full ? '20 years of school' : years[current].name;
+    $('.total').textContent = total < 999.5 ? `Rp ${Math.round(total)} million` : `Rp ${(total / 1000).toFixed(2)} billion`;
   });
 </script>

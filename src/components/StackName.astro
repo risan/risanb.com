@@ -1,5 +1,5 @@
 ---
-import { getStackIcons } from '../lib/icons-svg';
+import { getStackIcon } from '../lib/icons-svg';
 
 interface Props {
   name: string;
@@ -9,7 +9,7 @@ const { name } = Astro.props;
 ---
 
 <span class="stack-name">
-  {getStackIcons(name).map((svg) => <span class="tech-icon" aria-hidden="true" set:html={svg} />)}
+  <span class="tech-icon" aria-hidden="true" set:html={getStackIcon(name)} />
   {name}
 </span>
 
