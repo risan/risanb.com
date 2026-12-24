@@ -1,7 +1,7 @@
 ---
 title: Building an Error Tracker on Cloudflare's Free Plan
 date: 2026-12-24
-description: How Ooops! groups errors in the browser and keeps one row per issue, so it stays under D1's daily write limit.
+description: One bad loop can use up D1's daily write limit in minutes. Here is how Ooops! groups errors in the browser and stays far below it.
 categories: [log]
 tags: [cloudflare, javascript, sqlite]
 images: [/posts/building-an-error-tracker-on-cloudflares-free-plan/og.png]
@@ -10,11 +10,30 @@ I just open sourced [Ooops!](https://ooops.risanb.com), a small error tracker th
 
 ![The issue list, with example data](issues.webp)
 
-## Writes are the real limit
+Fitting the free plan turned out to be the interesting part.
 
-The [D1 free plan](https://developers.cloudflare.com/d1/platform/pricing/) gives you 5 million rows read per day, but only 100,000 rows written. And [since September](https://developers.cloudflare.com/changelog/post/2026-09-01-d1-free-tier-limit-enforcement/), going over the limit makes every D1 query on the account fail until midnight UTC. So one app with a bad loop could also take down my other apps.
+## One bad loop
 
-One row per event was never going to work. Ooops! keeps one row per issue instead, and a repeat only updates that row:
+The [D1 free plan](https://developers.cloudflare.com/d1/platform/pricing/) gives you 5 million rows read per day, but only 100,000 rows written. [Since September](https://developers.cloudflare.com/changelog/post/2026-09-01-d1-free-tier-limit-enforcement/), going over the limit makes every D1 query on the account fail until midnight UTC. So one app with a bad loop could also take down my other apps.
+
+Try it. This is one bug in one app, and the only question is how you store it:
+
+<link rel="stylesheet" href="/posts/building-an-error-tracker-on-cloudflares-free-plan/demos.css">
+<div class="oo not-prose" id="demo-writes">
+  <p class="oo-title">Rows written in one day</p>
+  <div class="oo-controls">
+    <label><span>Errors per second in each tab: <b data-rate>10</b></span><input type="range" min="0" max="5" value="3"></label>
+    <label><span>Open tabs: <b data-tabs>1</b></span><input type="range" min="0" max="5" value="0"></label>
+  </div>
+  <div class="oo-stats">
+    <div><span><i class="oo-key" style="background: var(--one)"></i>One row per event</span><strong data-one>Limit reached after 2h 46m</strong><span data-one-note>then every D1 query fails</span></div>
+    <div><span><i class="oo-key" style="background: var(--two)"></i>Ooops!</span><strong data-two>8,667 rows</strong><span data-two-note>in one day</span></div>
+  </div>
+  <div class="oo-chart"><div class="oo-tip" hidden><b></b><div><i class="oo-key" style="background: var(--one)"></i><b></b> one row per event</div><div><i class="oo-key" style="background: var(--two)"></i><b></b> Ooops!</div></div></div>
+  <details><summary>Show the numbers as a table</summary><table><thead><tr><th>Time</th><th>One row per event</th><th>Ooops!</th></tr></thead><tbody></tbody></table></details>
+</div>
+
+Drag the first slider and the Ooops! line doesn't move at all. The speed of the loop doesn't matter, because a repeat never becomes a new row. It only updates the row of its issue:
 
 ```sql
 INSERT INTO issues (project_id, fingerprint, level, message, count, first_seen, last_seen)
@@ -24,27 +43,37 @@ ON CONFLICT (project_id, fingerprint) DO UPDATE SET
   last_seen = MAX(last_seen, excluded.last_seen);
 ```
 
-That's the short version. The real query also handles releases, alerts and bots. A repeat usually writes 2 rows, the issue and its daily count, plus one usage row per request.
-
-Each issue keeps 3 samples at most, with the stack trace and the steps before the error. The 3 slots are reused in turn.
+That's the short version. The real query also handles releases, alerts and bots.
 
 ## Group in the browser
 
-The client does the grouping before it sends anything. It hashes the level, the error type and the top 5 stack frames into a fingerprint, then counts the repeats in memory and sends them every 30 seconds. An error that fires 10,000 times in one tab is still one item per request.
+One row per issue is not enough, because 10 updates per second are still 10 writes per second. So the client does the grouping before it sends anything. It hashes the level, the error type and the top 5 stack frames into a fingerprint, counts the repeats in memory and sends them every 30 seconds. An error that fires 300 times between two sends is one item with `count: 300`.
 
-Line numbers are left out, because they change with almost every deploy. The file names were trickier. Bundlers put a hash in them, so `index-BxQ3k9aZ.js` becomes a different file after the next build, and the same error would show up as a new issue. So the client removes the hash first:
+The fingerprint has to survive a deploy, and this is where it gets tricky. Line numbers change with almost every build, so they are left out. But bundlers also put a hash in the file name. Deploy a few builds, then turn off the checkbox:
 
-```javascript
-const file = cleanFileName('https://example.com/assets/index-BxQ3k9aZ.js:1:4821');
+<div class="oo not-prose" id="demo-grouping">
+  <p class="oo-title">The same bug, build after build</p>
+  <div class="oo-bar"><button type="button">Deploy a new build</button><label><input type="checkbox" checked> Remove the build hash</label></div>
+  <div class="oo-split">
+    <div class="oo-box"><p class="oo-sub">Stack trace in the browser</p><pre></pre></div>
+    <div class="oo-box"><p class="oo-sub">What the client hashes</p><pre></pre></div>
+  </div>
+  <div style="margin-top: 1rem" aria-live="polite"><p class="oo-sub">In the dashboard: <b data-status>1 issue after 1 build</b></p><ul class="oo-issues"></ul></div>
+</div>
+<script type="module" src="/posts/building-an-error-tracker-on-cloudflares-free-plan/demos.js"></script>
 
-console.log(file); // index.js
-```
-
-Hashes with a digit or mixed case are easy to spot. A file like `vendor.cafebabe.js` keeps its name, because `cafebabe` could also be a real word.
+Without that step, every deploy would turn an old bug into a new issue, and email you about it again. It's not perfect though. A minifier can also rename the functions, and then the issue still splits.
 
 ## The index I did not add
 
-The dashboard sorts issues by `last_seen`, so an index on it looks like the obvious choice. But `last_seen` changes on almost every repeat, and D1 counts each index update as one more row written. Reads are cheap here and writes are not, so the dashboard just sorts without an index.
+The dashboard sorts issues by `last_seen`, so an index on it looks like the obvious choice. But `last_seen` changes on almost every repeat, and D1 counts each index update as one more row. These are the numbers that D1 reports:
+
+| One repeated error | Rows written |
+| --- | --- |
+| Issue, daily count and usage counter | 3 |
+| The same, with an index on `last_seen` | 4 |
+
+That's 33% more writes for a list that only one person looks at. The read limit is 50 times higher, so the dashboard just sorts without an index.
 
 The email alerts do have one, but it's a partial index:
 
@@ -54,38 +83,55 @@ CREATE INDEX issues_alert ON issues (alert) WHERE alert IS NOT NULL;
 
 It only holds the issues that wait for an email. All the other writes don't touch it.
 
+![An alert email, with example data](email.webp)
+
 ## Stop before D1 does
 
-Ooops! counts its own writes and stops at around 50,000 rows per day by default, which leaves about half for my other apps:
+Ooops! counts its own writes and stops at around 50,000 rows per day by default, which leaves about half for my other apps. It doesn't stop all at once:
 
-- At 80% of the budget, it still counts the errors but stops saving samples and daily numbers.
-- At 100%, it answers `429` with a `Retry-After` header. A tab that stays open keeps counting in memory and tries again after midnight UTC.
+- **At 80%**, it still counts the errors but stops saving stack traces and daily numbers.
+- **At 100%**, it answers `429` with a `Retry-After` header. A tab that stays open keeps counting in memory and tries again after midnight UTC.
+- **Each project** can send 5,000 items per day. That's why the line in the chart goes flat when you open more tabs.
 
-Each project also has its own daily cap, so one noisy app doesn't use up everything that easily.
+![The usage page at 83% of the budget: recipe-box has reached its cap, and only counts are stored](usage.webp)
 
-## Resolved issues and old tabs
+## Old tabs keep old bugs
 
-You deploy a fix and resolve the issue, but someone still has the old page open in a tab. That tab runs the old code, so it hits the same error and the issue opens again.
+You deploy a fix and resolve the issue. But someone still has the old page open in a tab, and it hits the same error a minute later. Is the bug back?
 
-Comparing release numbers doesn't really help, since a release ID like a commit hash has no order. So the client sends how long its page has been open, and the Worker works out when that page was loaded. Simplified:
+<div class="oo not-prose">
+  <p class="oo-title">Two errors after the issue was resolved</p>
+  <div class="oo-lanes">
+    <div class="oo-line"><span>You resolve the issue</span></div>
+    <div class="oo-lane" style="--lane: var(--one)"><p>Page opened <b>before</b></p><div class="oo-track" style="--from: 12%; --to: 72%"><i></i></div><p class="oo-sub">Old code. The error is counted, the issue stays resolved.</p></div>
+    <div class="oo-lane" style="--lane: var(--two)"><p>Page opened <b>after</b></p><div class="oo-track" style="--from: 62%; --to: 88%"><i></i></div><p class="oo-sub">New code. The bug is back, so the issue opens again.</p></div>
+  </div>
+  <p class="oo-note" style="margin-top: 0.6rem">○ page opened &nbsp; ● error</p>
+</div>
+
+Comparing releases doesn't really help, since a release ID like a commit hash has no order. A timestamp from the browser doesn't help either, because the clock on the device can be wrong. So the client sends how long its page has been open, and the Worker does the rest with its own clock. Simplified:
 
 ```javascript
 const startedAt = Date.now() - age;
 const reopen = issue.status === 'resolved' && startedAt > issue.resolved_at;
 ```
 
-If the page was loaded before you resolved the issue, the error is counted but the issue stays resolved. It sends a duration instead of a timestamp, so a wrong clock on the user's device doesn't matter.
+One number in the request, and no more false alarms from a tab that someone opened last week.
 
-## A few other things
+## Readable stack traces without public source maps
 
-- **Private source maps.** Your build uploads the maps without the source code in them, and they stay behind the login. You get real file names and line numbers without publishing the maps.
-- **MCP for coding agents.** Claude Code, Codex or Cursor can read an issue with its stack trace, then link the fix and resolve it.
-- **No password to store.** The dashboard sits behind [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/), which emails you a one-time code. The Worker still verifies the Access token by itself.
+A production stack trace is useless without source maps, but publishing them also publishes your code. So your build uploads the maps to Ooops! with the source code stripped out, and they stay behind the login. The dashboard then translates the stack trace in your browser:
 
-![One issue, with the original file names from the source maps](issue.webp)
+![One issue, with the original file names and the steps before the error](issue.webp)
+
+## Let the agent read it
+
+There is also an MCP server in the same Worker. Claude Code, Codex or Cursor can read an issue with its stack trace, then link the fix and resolve it. The dashboard has the setup and some prompts to start with:
+
+![The MCP page](mcp.webp)
 
 ## What you give up
 
-There is no history of every single event, only counts and a few samples. It's also made for one owner, so there are no teams or roles. If you need those, use something like Sentry instead.
+There is no history of every single event, only counts and 3 samples per issue at most. It's also made for one owner, so there are no teams or roles. If you need those, use something like Sentry instead.
 
 If you want to try it, the setup guide is in the [GitHub repository](https://github.com/risan/ooops). There is also a version of the guide that you can hand to your coding agent.
