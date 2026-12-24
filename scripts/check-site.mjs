@@ -96,6 +96,12 @@ const featured = projects
 
 for (const page of ['index.html', 'vibes/index.html']) {
   const grid = readFileSync(join(DIST, page), 'utf8').match(/<ul class="vibe-grid[\s\S]*?<\/ul>/)?.[0] ?? '';
+  const rows = grid.startsWith('<ul class="vibe-grid large"');
+
+  if (rows !== (page === 'vibes/index.html')) {
+    problems.push(`${page}: the three rows of featured projects belong to /vibes/ only`);
+  }
+
   const shown = [...grid.matchAll(/<h3[^>]*>\s*<a href="\/vibes\/([^/"]+)\//g)].map(([, name]) => name).join(', ');
 
   if (shown !== featured) {
@@ -120,13 +126,6 @@ for (const { name } of projects) {
 
   if (!existsSync(join(ROOT, 'content/vibes', name, 'demo.ts')) || !/class="demo" id="demo-/.test(markup)) {
     problems.push(`vibes/${name}/index.html: no demo`);
-  }
-
-  const names = markup.split('<span class="stack-name"').slice(1);
-  const withoutIcon = names.filter((text) => !/^[^>]*>\s*<span class="tech-icon"/.test(text));
-
-  if (names.length === 0 || withoutIcon.length > 0) {
-    problems.push(`vibes/${name}/index.html: a technology has no icon in src/lib/icons-svg.ts`);
   }
 
   if (!video || !resolves(video)) {

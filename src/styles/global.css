@@ -961,6 +961,12 @@ html.dark .expressive-code .frame .header {
   opacity: 1;
 }
 
+/* On the light paper, a yellow or light blue logo would almost disappear. */
+html:not(.dark) .tag-pill:hover .tech-icon,
+html:not(.dark) .vibe-grid li:hover .tech-icon {
+  filter: brightness(0.7);
+}
+
 .tag-pill:hover .tech-icon svg:not([fill='none']),
 .tag-pill:hover .tech-icon svg:not([fill='none']) *,
 .vibe-grid li:hover .tech-icon svg:not([fill='none']),

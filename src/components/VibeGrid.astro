@@ -10,7 +10,9 @@ interface Props {
 }
 
 const { vibes, large = false } = Astro.props;
-const LARGE_SIZES = ['(max-width: 860px) 100vw, 730px', '(max-width: 640px) 100vw, 540px', '(max-width: 640px) 100vw, 540px'];
+const HALF = '(min-width: 1180px) 540px, (min-width: 640px) 48vw, 100vw';
+const THIRD = '(min-width: 1180px) 350px, (min-width: 640px) 31vw, 100vw';
+const LARGE_SIZES = ['(min-width: 1180px) 710px, (min-width: 860px) 62vw, 100vw', HALF, HALF, THIRD, THIRD, THIRD];
 ---
 
 <ul class:list={['vibe-grid', { large }]}>
