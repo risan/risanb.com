@@ -1,0 +1,122 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { VIBE_GROUPS } from '../../lib/vibe-groups';
+import { getVibes, vibeUrl } from '../../lib/vibes';
+
+const vibes = await getVibes();
+const groups = VIBE_GROUPS.map((name) => ({
+  name,
+  vibes: vibes.filter((vibe) => vibe.data.group === name),
+}));
+---
+
+<BaseLayout
+  title="Vibes | Risan Bagja"
+  description="Small tools, web apps and open datasets that I build with AI agents, and how each one works inside."
+>
+  <div class="page-head">
+    <h1>Vibes</h1>
+    <p class="lede">
+      Everyone else would call this page &ldquo;Projects&rdquo;. But I barely type the code anymore: I
+      describe what I want, a few agents build it, and we argue about the details. Here are {vibes.length}
+      things that came out of it, and the interesting part of how each one works.
+    </p>
+  </div>
+
+  {
+    groups.map((group) => (
+      <section class="section-block">
+        <h2>{group.name}</h2>
+        <ul class="vibe-grid">
+          {group.vibes.map((vibe) => (
+            <li>
+              <a href={vibeUrl(vibe)}>
+                <Image
+                  src={vibe.data.cover}
+                  alt=""
+                  width={720}
+                  height={450}
+                  fit="cover"
+                  position="top"
+                  sizes="(max-width: 640px) 100vw, 360px"
+                />
+                <h3>{vibe.data.title}</h3>
+                <p>{vibe.data.tagline}</p>
+                <span class="vibe-stack">
+                  {vibe.data.stack
+                    .slice(0, 3)
+                    .map(({ name }) => name)
+                    .join(' · ')}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</BaseLayout>
+
+<style>
+  .vibe-grid {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 40px 28px;
+  }
+
+  .vibe-grid a {
+    display: block;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .vibe-grid img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--sunk);
+    transition: border-color 0.15s ease;
+  }
+
+  .vibe-grid h3 {
+    margin: 14px 0 0;
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .vibe-grid p {
+    margin: 6px 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+
+  .vibe-grid a:hover h3 {
+    color: var(--accent);
+  }
+
+  .vibe-grid a:hover img {
+    border-color: var(--accent);
+  }
+
+  .vibe-stack {
+    display: block;
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+  }
+</style>

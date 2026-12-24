@@ -1,6 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import ViewCounter from '../components/ViewCounter.astro';
+import Toc from '../components/Toc.astro';
 import LoveCounter from '../components/LoveCounter.astro';
 import { formatLongDate } from '../lib/format-date';
 import { postSlug, postUrl, type Post } from '../lib/posts';
@@ -39,22 +40,7 @@ const activeNav = primaryCategory ? `/categories/${primaryCategory}/` : undefine
   statsSlug={slug}
 >
   <div class:list={['grid', toc.length === 0 && 'grid--no-toc']}>
-    {
-      toc.length > 0 && (
-        <aside class:list={['rail', toc.length > 4 && 'rail--multi']} aria-label="Table of contents">
-          <h2>Contents</h2>
-          <ol>
-            {toc.map((h) => (
-              <li>
-                <a href={`#${h.slug}`} data-toc-link={h.slug}>
-                  {h.text}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </aside>
-      )
-    }
+    {toc.length > 0 && <Toc items={toc} />}
 
     <article class="prose">
       <p class="eyebrow">
@@ -148,42 +134,3 @@ const activeNav = primaryCategory ? `/categories/${primaryCategory}/` : undefine
     </article>
   </div>
 </BaseLayout>
-
-<script>
-  // Highlight the section currently in view. Plain DOM — no framework needed,
-  // and it keeps this page zero-JS apart from these few lines.
-  const links = new Map(
-    [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')].map((a) => [
-      a.dataset.tocLink!,
-      a,
-    ]),
-  );
-  const headings = [...document.querySelectorAll<HTMLElement>('.prose h2[id]')];
-
-  if (links.size && headings.length) {
-    const visible = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            visible.add(entry.target.id);
-          } else {
-            visible.delete(entry.target.id);
-          }
-        }
-
-        // Mark the topmost heading currently on screen.
-        const active = headings.find((h) => visible.has(h.id))?.id;
-
-        for (const [id, link] of links) {
-          link.classList.toggle('active', id === active);
-        }
-      },
-      { rootMargin: '-96px 0px -70% 0px', threshold: 0 },
-    );
-
-    for (const heading of headings) {
-      observer.observe(heading);
-    }
-  }
-</script>
