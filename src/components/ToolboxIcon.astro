@@ -65,11 +65,12 @@ const { name } = Astro.props;
 <style>
   .toolbox-icon {
     display: block;
-    width: 56px;
-    height: 56px;
+    flex: none;
+    width: 32px;
+    height: 32px;
     fill: none;
     stroke: var(--ink);
-    stroke-width: 1.75;
+    stroke-width: 2.5;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -84,7 +85,7 @@ const { name } = Astro.props;
 
   .dots {
     stroke: var(--ink-muted);
-    stroke-width: 2.5;
+    stroke-width: 3;
   }
 
   .cut {
@@ -94,7 +95,7 @@ const { name } = Astro.props;
 
   .act {
     stroke: var(--accent);
-    stroke-width: 2.25;
+    stroke-width: 3;
   }
 
   .fill {

@@ -2,7 +2,7 @@
 title: PicoGuard
 tagline: Blocks ads and trackers for every device at home, with about 16 MB of memory.
 intro: Point your router at PicoGuard once, and most ads disappear on every phone, TV and laptop in the house. It answers the question "where is this site?", and for ads, trackers and malware it just says no. I wanted it to run on an old board with 256 MB of memory, so I got a bit obsessed with bytes.
-featured: 1
+featured: 2
 date: 2026-10-24
 group: Tools
 url: https://picoguard.risanb.com/

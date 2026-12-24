@@ -48,7 +48,7 @@ const projects = [...new Set(threads.flatMap((thread) => thread.projects))];
     {
       projects.map((vibe) => (
         <a href={vibeUrl(vibe)} data-project={vibe.id} tabindex="-1">
-          <Image src={vibe.data.cover} alt="" widths={[200, 400]} sizes="184px" />
+          <Image src={vibe.data.cover} alt="" widths={[140, 280]} sizes="140px" />
           <span>{vibe.data.title}</span>
         </a>
       ))
@@ -170,7 +170,7 @@ const projects = [...new Set(threads.flatMap((thread) => thread.projects))];
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 44px;
+    gap: 36px;
   }
 
   .threads h3 {
@@ -226,8 +226,8 @@ const projects = [...new Set(threads.flatMap((thread) => thread.projects))];
   @media (min-width: 860px) {
     .threads {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 320px;
-      gap: 0 clamp(120px, 17vw, 220px);
+      grid-template-columns: minmax(0, 1fr) 272px;
+      gap: 0 clamp(110px, 16vw, 200px);
     }
 
     .own {
@@ -252,7 +252,7 @@ const projects = [...new Set(threads.flatMap((thread) => thread.projects))];
 
     .threads ol {
       grid-auto-rows: 1fr;
-      gap: 28px;
+      gap: 16px;
     }
 
     .threads li {
@@ -320,13 +320,13 @@ const projects = [...new Set(threads.flatMap((thread) => thread.projects))];
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
+      gap: 6px;
     }
 
     .projects a {
       display: grid;
-      grid-template-columns: 184px minmax(0, 1fr);
-      gap: 18px;
+      grid-template-columns: 140px minmax(0, 1fr);
+      gap: 16px;
       align-items: center;
       font-size: 1.0625rem;
       transition: color 0.2s ease;

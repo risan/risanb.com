@@ -96,6 +96,12 @@ const featured = projects
 
 for (const page of ['index.html', 'vibes/index.html']) {
   const grid = readFileSync(join(DIST, page), 'utf8').match(/<ul class="vibe-grid[\s\S]*?<\/ul>/)?.[0] ?? '';
+  const rows = grid.startsWith('<ul class="vibe-grid large"');
+
+  if (rows !== (page === 'vibes/index.html')) {
+    problems.push(`${page}: the three rows of featured projects belong to /vibes/ only`);
+  }
+
   const shown = [...grid.matchAll(/<h3[^>]*>\s*<a href="\/vibes\/([^/"]+)\//g)].map(([, name]) => name).join(', ');
 
   if (shown !== featured) {

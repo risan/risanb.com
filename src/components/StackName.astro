@@ -1,0 +1,27 @@
+---
+import { getStackIcons } from '../lib/icons-svg';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+---
+
+<span class="stack-name">
+  {getStackIcons(name).map((svg) => <span class="tech-icon" aria-hidden="true" set:html={svg} />)}
+  {name}
+</span>
+
+<style>
+  .stack-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stack-name .tech-icon {
+    margin: 0;
+    font-size: 1.3em;
+  }
+</style>

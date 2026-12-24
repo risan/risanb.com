@@ -1,31 +1,32 @@
 ---
 import { vibeUrl, type Vibe } from '../lib/vibes';
+import StackName from './StackName.astro';
 import VibeCover from './VibeCover.astro';
 
 interface Props {
   vibes: Vibe[];
-  /** Two in a row instead of three, for the featured projects. */
+  /** For the six featured projects: a row with one, a row with two and a row with three. */
   large?: boolean;
 }
 
 const { vibes, large = false } = Astro.props;
+const HALF = '(min-width: 1180px) 540px, (min-width: 640px) 48vw, 100vw';
+const THIRD = '(min-width: 1180px) 350px, (min-width: 640px) 31vw, 100vw';
+const LARGE_SIZES = ['(min-width: 1180px) 710px, (min-width: 860px) 62vw, 100vw', HALF, HALF, THIRD, THIRD, THIRD];
 ---
 
 <ul class:list={['vibe-grid', { large }]}>
   {
-    vibes.map((vibe) => (
+    vibes.map((vibe, index) => (
       <li>
-        <VibeCover vibe={vibe} wide={large} />
+        <VibeCover vibe={vibe} sizes={large ? LARGE_SIZES[index] : undefined} />
         <div>
           <h3>
             <a href={vibeUrl(vibe)}>{vibe.data.title}</a>
           </h3>
           <p>{vibe.data.tagline}</p>
           <span class="vibe-stack">
-            {vibe.data.stack
-              .slice(0, 3)
-              .map(({ name }) => name)
-              .join(' · ')}
+            {vibe.data.stack.slice(0, 3).map(({ name }) => <StackName name={name} />)}
           </span>
         </div>
       </li>
@@ -43,17 +44,46 @@ const { vibes, large = false } = Astro.props;
     gap: 40px 28px;
   }
 
-  .vibe-grid.large {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
-    gap: 48px 36px;
+  @media (min-width: 640px) {
+    .vibe-grid.large {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .vibe-grid.large li {
+      grid-column: span 2;
+    }
+
+    .vibe-grid.large li:nth-child(-n + 3) {
+      grid-column: span 3;
+    }
+
+    .vibe-grid.large li:nth-child(-n + 3) h3 {
+      font-size: 1.75rem;
+    }
+
+    .vibe-grid.large li:first-child {
+      grid-column: 1 / -1;
+    }
   }
 
-  .vibe-grid.large h3 {
-    font-size: 1.75rem;
-  }
+  @media (min-width: 860px) {
+    .vibe-grid.large li:first-child {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 36px;
+      align-items: center;
+    }
 
-  .vibe-grid.large p {
-    font-size: 1.0625rem;
+    .vibe-grid.large li:first-child h3 {
+      margin-top: 0;
+      font-size: 2.5rem;
+      line-height: 1.1;
+    }
+
+    .vibe-grid.large li:first-child p {
+      margin-top: 12px;
+      font-size: 1.125rem;
+    }
   }
 
   .vibe-grid li {
@@ -117,7 +147,9 @@ const { vibes, large = false } = Astro.props;
   }
 
   .vibe-stack {
-    display: block;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
     margin-top: 10px;
     font-family: var(--font-mono);
     font-size: 0.6875rem;

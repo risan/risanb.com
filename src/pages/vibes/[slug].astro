@@ -4,6 +4,7 @@ import { getImage } from 'astro:assets';
 import '../../styles/demo.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Toc from '../../components/Toc.astro';
+import StackName from '../../components/StackName.astro';
 import VibeCover from '../../components/VibeCover.astro';
 import VibeTour from '../../components/VibeTour.astro';
 import { getVibes, vibeUrl } from '../../lib/vibes';
@@ -100,7 +101,7 @@ const socialImage = await getImage({
         {
           stack.map((item) => (
             <div>
-              <dt>{item.name}</dt>
+              <dt><StackName name={item.name} /></dt>
               <dd>{item.use}</dd>
             </div>
           ))

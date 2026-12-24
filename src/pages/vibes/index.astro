@@ -105,8 +105,10 @@ const groups = VIBE_GROUPS.map((name) => ({
       {
         TOOLBOXES.map((toolbox) => (
           <li>
-            <ToolboxIcon name={toolbox.icon} />
-            <a href={toolbox.url}>{toolbox.name}</a>
+            <a href={toolbox.url}>
+              <ToolboxIcon name={toolbox.icon} />
+              {toolbox.name}
+            </a>
             <span>{toolbox.text}</span>
           </li>
         ))
@@ -224,8 +226,9 @@ const groups = VIBE_GROUPS.map((name) => ({
   }
 
   .toolboxes a {
-    display: block;
-    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
     font-weight: 600;
   }
 
@@ -238,7 +241,7 @@ const groups = VIBE_GROUPS.map((name) => ({
 
   .toolboxes span {
     display: block;
-    margin-top: 4px;
+    margin-top: 6px;
     font-size: 0.875rem;
     line-height: 1.55;
     color: var(--ink-muted);
