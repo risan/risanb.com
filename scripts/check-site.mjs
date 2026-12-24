@@ -122,6 +122,13 @@ for (const { name } of projects) {
     problems.push(`vibes/${name}/index.html: no demo`);
   }
 
+  const names = markup.split('<span class="stack-name"').slice(1);
+  const withoutIcon = names.filter((text) => !/^[^>]*>\s*<span class="tech-icon"/.test(text));
+
+  if (names.length === 0 || withoutIcon.length > 0) {
+    problems.push(`vibes/${name}/index.html: a technology has no icon in src/lib/icons-svg.ts`);
+  }
+
   if (!video || !resolves(video)) {
     problems.push(`vibes/${name}/index.html: no moving cover`);
   }

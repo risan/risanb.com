@@ -950,13 +950,22 @@ html.dark .expressive-code .frame .header {
 }
 
 /* One color for all, so that a dark logo is as visible as a light one. */
-.tag-pill:not(:hover) .tech-icon svg,
-.tag-pill:not(:hover) .tech-icon svg * {
+.tech-icon svg:not([fill='none']),
+.tech-icon svg:not([fill='none']) * {
   fill: currentColor;
 }
 
-.tag-pill:hover .tech-icon {
+/* Their own colors, which are in the drawings. */
+.tag-pill:hover .tech-icon,
+.vibe-grid li:hover .tech-icon {
   opacity: 1;
+}
+
+.tag-pill:hover .tech-icon svg:not([fill='none']),
+.tag-pill:hover .tech-icon svg:not([fill='none']) *,
+.vibe-grid li:hover .tech-icon svg:not([fill='none']),
+.vibe-grid li:hover .tech-icon svg:not([fill='none']) * {
+  fill: revert-layer;
 }
 
 .category-hook {
