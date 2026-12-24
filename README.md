@@ -75,6 +75,8 @@ Make a folder in `content/vibes/`. Its name is the last part of the URL.
   schema in `src/content.config.ts` explains each field), the body has the story.
 - Screenshots go next to it. The cards crop the cover to 16:10 from the top, and
   the social image is made from it too.
+- `cover.mp4` is optional: a short silent loop that plays on top of the cover. Make it 16:10 like
+  `cover.webp`, which must be its first frame, and keep it around 1 MB or less.
 - `demo.ts` is optional and loads only on that page. Its HTML is a
   `<div class="demo" id="demo-…">` in the Markdown, started with `demo()`. The helpers are in
   `src/scripts/vibes/kit.ts`, the styles in `src/styles/demo.css`.

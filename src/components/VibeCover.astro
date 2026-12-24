@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import { vibeVideo, type Vibe } from '../lib/vibes';
+
+interface Props {
+  vibe: Vibe;
+  /** The big picture at the top of the project's own page, not a card. */
+  large?: boolean;
+}
+
+const { vibe, large = false } = Astro.props;
+const { cover, coverAlt } = vibe.data;
+const video = vibeVideo(vibe);
+---
+
+<div class="vibe-cover">
+  {
+    large ? (
+      <Image
+        src={cover}
+        alt={coverAlt}
+        loading="eager"
+        fetchpriority="high"
+        widths={[480, 760, 1200, 1520]}
+        sizes="(max-width: 940px) 100vw, 760px"
+      />
+    ) : (
+      <Image
+        src={cover}
+        alt=""
+        width={720}
+        height={450}
+        fit="cover"
+        position="left top"
+        sizes="(max-width: 640px) 100vw, 360px"
+      />
+    )
+  }
+  {
+    video && (
+      <>
+        <video data-src={video} muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true" />
+        <button type="button" hidden>
+          <svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor" aria-hidden="true">
+            <path class="pause" d="M4 2h3v12H4zM9 2h3v12H9z" />
+            <path class="play" d="M4 2l9 6-9 6z" />
+          </svg>
+        </button>
+      </>
+    )
+  }
+</div>
+
+<script>
+  import '../scripts/vibes/covers';
+</script>
+
+<style>
+  .vibe-cover {
+    position: relative;
+  }
+
+  .vibe-cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+  }
+
+  .vibe-cover video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    /* The picture below is the first frame, so nothing jumps when the video is ready. */
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .vibe-cover video.ready {
+    opacity: 1;
+  }
+
+  .vibe-cover button {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: 50%;
+    background: rgb(20 18 16 / 0.72);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .vibe-cover button[hidden] {
+    display: none;
+  }
+
+  .vibe-cover button:hover {
+    background: rgb(20 18 16 / 0.95);
+  }
+
+  .vibe-cover button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .vibe-cover .play,
+  .vibe-cover .paused .pause {
+    display: none;
+  }
+
+  .vibe-cover .paused .play {
+    display: inline;
+  }
+</style>

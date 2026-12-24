@@ -6,8 +6,8 @@ date: 2026-09-22
 group: Tools
 url: https://pagepulse.risanb.com/
 repo: https://github.com/risan/pagepulse
-cover: ./dashboard.webp
-coverAlt: The dashboard, with made-up traffic for an example blog
+cover: ./cover.webp
+coverAlt: The homepage, with made-up traffic for an example blog
 features:
   - name: One script for each site
     text: A small script tag, about 2 KB to download. One install and one dashboard for all your sites.
@@ -33,6 +33,9 @@ stack:
   - name: d3-geo
     use: The globe with the countries of your visitors.
 ---
+
+![The dashboard, with made-up traffic for an example blog](dashboard.webp)
+
 ## Counting people without knowing them
 
 To count visitors you have to recognize a second visit, and that's what the cookie is normally for. Without a cookie, there are only two things to work with: the IP address and the name of the browser. Pagepulse doesn't want to keep those.

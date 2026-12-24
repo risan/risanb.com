@@ -6,8 +6,8 @@ date: 2026-12-20
 group: Tools
 url: https://dbfinch.risanb.com/
 repo: https://github.com/risan/dbfinch
-cover: ./query.webp
-coverAlt: A query and its result, on a made-up shop database
+cover: ./cover.webp
+coverAlt: The homepage, with a drawing of the app and a made-up shop database
 features:
   - name: Three databases, one window
     text: SQL Server, PostgreSQL and MySQL. Paste a connection URL and it fills in the form.
@@ -35,6 +35,9 @@ stack:
   - name: Windows Credential Manager
     use: Keeps the passwords.
 ---
+
+![A query and its result, on a made-up shop database](query.webp)
+
 ## What does read-only mean?
 
 Everybody has a story about the wrong window. You think it's the test database, and it isn't. So a production connection should refuse everything that writes.

@@ -6,8 +6,8 @@ date: 2026-12-16
 group: Tools
 url: https://aiusage.risanb.com/
 repo: https://github.com/risan/ai-usage
-cover: ./dashboard.webp
-coverAlt: The dashboard, with sample data
+cover: ./cover.webp
+coverAlt: The homepage, with sample data
 features:
   - name: Limits in one place
     text: Claude, Codex and Google Antigravity, with the time until each limit resets.
@@ -31,6 +31,9 @@ stack:
   - name: Python
     use: A small reader for the logs inside WSL.
 ---
+
+![The dashboard, with sample data](dashboard.webp)
+
 ## The part that stays, and the part that leaves
 
 A tray app is open all day and does nothing for most of it. So it should take as little memory as possible while it waits.
