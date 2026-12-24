@@ -63,7 +63,7 @@ The fingerprint has to survive a deploy, and this is where it gets tricky. Line 
 </div>
 <script type="module" src="/posts/building-an-error-tracker-on-cloudflares-free-plan/demos.js"></script>
 
-Without these two steps, every deploy would turn an old bug into a new issue, and email you about it again. But ignoring the names has a price. `_ index.js` can be almost any bug, so for minified code the error message becomes part of the fingerprint too, without its variable names, quoted text and numbers. It's not perfect though. If your own messages contain something like a user name without quotes, the issue still splits.
+Without these two steps, every deploy would turn an old bug into a new issue, and email you about it again. But ignoring the names has a price. `_ index.js` can be almost any bug, so for minified code the error message becomes part of the fingerprint too, without the short variable names, quoted values and numbers. It's not perfect though. If your own messages contain something like a user name without quotes, the issue still splits.
 
 ## The index I did not add
 
