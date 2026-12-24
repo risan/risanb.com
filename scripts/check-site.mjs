@@ -25,6 +25,7 @@ const REQUIRED = [
   'posts/index.html',
   'categories/index.html',
   'tags/index.html',
+  'vibes/index.html',
   'rss.xml',
   'sitemap-index.xml',
   'favicon.svg',
@@ -104,6 +105,13 @@ for (const file of files) {
     if (!button.includes('data-pagepulse-click="Copy code"')) {
       problems.push(`${page}: a copy button without a name for Pagepulse`);
     }
+  }
+
+  // Social images are absolute URLs in `content`, which the link check below does not read.
+  const socialImage = html.match(/<meta property="og:image" content="([^"]*)"/)?.[1];
+
+  if (!socialImage?.startsWith(`${SITE}/`) || !resolves(socialImage.slice(SITE.length))) {
+    problems.push(`${page}: broken social image -> ${socialImage ?? '(none)'}`);
   }
 
   for (const [, attr, rawValue] of html.matchAll(/\b(href|src)="([^"]*)"/g)) {

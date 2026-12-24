@@ -5,8 +5,10 @@ import GithubHeatmap from '../components/GithubHeatmap.astro';
 import Clippy from '../components/Clippy.astro';
 import PostList from '../components/PostList.astro';
 import TagCloud from '../components/TagCloud.astro';
+import VibeGrid from '../components/VibeGrid.astro';
 import risanPhoto from '../assets/risan.webp';
 import { getPosts, groupByTerm } from '../lib/posts';
+import { getVibes } from '../lib/vibes';
 
 const posts = await getPosts();
 const curiosityLetters = [...'curiosity'];
@@ -14,6 +16,11 @@ const featured = posts.filter((p) => p.data.featured).slice(0, 6);
 const recent = posts.slice(0, 6);
 
 const tags = groupByTerm(posts, 'tags');
+
+const vibes = await getVibes();
+const newestVibes = vibes
+  .toSorted((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
 ---
 
 <BaseLayout
@@ -102,6 +109,14 @@ const tags = groupByTerm(posts, 'tags');
 
     </section>
   </div>
+
+  <section class="section-block">
+    <h2>Vibes</h2>
+    <VibeGrid vibes={newestVibes} />
+    <p class="eyebrow" style="margin-top: 28px;">
+      <a href="/vibes/">All {vibes.length} projects →</a>
+    </p>
+  </section>
 
   <section class="section-block">
     <h2>Tag Cloud</h2>

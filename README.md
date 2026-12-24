@@ -55,16 +55,29 @@ site served are still served or redirected.
 
 ```
 content/posts/         the posts (markdown, page bundles and flat files)
+content/vibes/         the projects at /vibes/<folder>/ (see below)
 content/about/         the /about/ page
-src/content.config.ts  the `posts` and `about` collection schemas
+src/content.config.ts  the `posts`, `vibes` and `about` collection schemas
 src/layouts/           BaseLayout + PostLayout
-src/pages/             home, /posts/, tags, categories, about, rss.xml, search.json
+src/pages/             home, /posts/, /vibes/, tags, categories, about, rss.xml, search.json
 src/components/        PostList, TagCloud, counters, search modal, home widgets
 src/lib/               post and date helpers, stats API client, remark/rehype plugins, Shiki theme
 static/                favicon, robots.txt, img, _redirects
 scripts/               check-site.mjs (post-build verification), GitHub contributions fetcher
 wrangler.jsonc         Cloudflare Workers deploy config (static assets only)
 ```
+
+## Add a project to Vibes
+
+Make a folder in `content/vibes/`. Its name is the last part of the URL.
+
+- `index.md`: the frontmatter has the tagline, features, stack and cover (the
+  schema in `src/content.config.ts` explains each field), the body has the story.
+- Screenshots go next to it. The cards crop the cover to 16:10 from the top, and
+  the social image is made from it too.
+- `demo.ts` is optional and loads only on that page. Its HTML is a
+  `<div class="demo" id="…">` in the Markdown. The helpers are in
+  `src/scripts/vibes/kit.ts`, the styles in `src/styles/demo.css`.
 
 ## Notes on the migration
 
