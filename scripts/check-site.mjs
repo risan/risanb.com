@@ -93,6 +93,14 @@ for (const { name } of projects) {
     problems.push(`vibes/${name}/index.html: has a demo.ts, but no demo`);
   }
 
+  if (existsSync(join(ROOT, 'content/vibes', name, 'cover.mp4')) && existsSync(page)) {
+    const video = readFileSync(page, 'utf8').match(/<video data-src="([^"]+)"/)?.[1];
+
+    if (!video || !resolves(video)) {
+      problems.push(`vibes/${name}/index.html: has a cover.mp4, but no moving cover`);
+    }
+  }
+
   if (!entry) {
     problems.push(`search.json: no entry for vibes/${name}`);
   } else if (/#demo-|@font-face/.test(entry.text)) {
