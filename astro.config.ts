@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import expressiveCode from 'astro-expressive-code';
 import { unified } from '@astrojs/markdown-remark';
+import { countCopies } from './src/lib/count-copies.mjs';
 import { rehypeFigure } from './src/lib/rehype-figure.mjs';
 import { remarkHugoShortcodes } from './src/lib/remark-hugo-shortcodes.mjs';
 import { monographLight, monographDark } from './src/lib/shiki-monograph.mjs';
@@ -42,6 +43,7 @@ export default defineConfig({
         showCopyToClipboardButton: true,
         removeCommentsWhenCopyingTerminalFrames: false,
       },
+      plugins: [countCopies()],
     }),
   ],
 
