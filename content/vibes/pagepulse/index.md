@@ -2,6 +2,7 @@
 title: Pagepulse
 tagline: Web analytics without cookies, on a database that you own.
 intro: Pagepulse shows how many people visit a website, what they read and where they come from. There is no cookie, so there is no cookie banner. This site uses it too. Unless you block it, it has just counted your visit to this page, and it has no idea who you are.
+featured: 6
 date: 2026-09-22
 group: Tools
 url: https://pagepulse.risanb.com/

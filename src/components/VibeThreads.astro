@@ -1,0 +1,364 @@
+---
+import { Image } from 'astro:assets';
+import { THREADS } from '../lib/threads';
+import { vibeUrl, type Vibe } from '../lib/vibes';
+
+interface Props {
+  vibes: Vibe[];
+}
+
+const byId = new Map(Astro.props.vibes.map((vibe) => [vibe.id, vibe]));
+const project = (id: string): Vibe => {
+  const vibe = byId.get(id);
+
+  if (!vibe) {
+    throw new Error(`threads.ts names a project that does not exist: ${id}`);
+  }
+
+  return vibe;
+};
+const threads = THREADS.map((thread) => ({ ...thread, projects: thread.vibes.map(project) }));
+// Each project stands next to the first thread that names it, so the lines cross as little as possible.
+const projects = [...new Set(threads.flatMap((thread) => thread.projects))];
+---
+
+<div class="threads">
+  <svg aria-hidden="true"></svg>
+  <ol>
+    {
+      threads.map((thread, index) => (
+        <li data-thread={index} data-vibes={thread.vibes.join(' ')}>
+          <h3>{thread.title}</h3>
+          <p>{thread.text}</p>
+          {/* With pictures on a phone, where the lines have no room, and only the names next to the lines. */}
+          <div class="own">
+            {thread.projects.map((vibe) => (
+              <a href={vibeUrl(vibe)}>
+                <Image src={vibe.data.cover} alt="" widths={[240, 480]} sizes="33vw" />
+                {vibe.data.title}
+              </a>
+            ))}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  {/* The same links as in the list, so only for the eyes and the mouse. */}
+  <div class="projects" aria-hidden="true">
+    {
+      projects.map((vibe) => (
+        <a href={vibeUrl(vibe)} data-project={vibe.id} tabindex="-1">
+          <Image src={vibe.data.cover} alt="" widths={[200, 400]} sizes="184px" />
+          <span>{vibe.data.title}</span>
+        </a>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.threads')!;
+  const plot = root.querySelector('svg')!;
+  const threads = [...root.querySelectorAll<HTMLElement>('[data-thread]')];
+  const projects = [...root.querySelectorAll<HTMLElement>('[data-project]')];
+
+  // Each line is drawn twice: a quiet one that is always there, and one on top that fills up when it is chosen.
+  const line = (kind: string) => {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('class', kind);
+    // The length counts as 1, whatever it really is, so the styles can draw a part of it.
+    path.setAttribute('pathLength', '1');
+
+    return path;
+  };
+  const wires = threads.flatMap((thread) =>
+    thread.dataset.vibes!.split(' ').map((id) => ({
+      thread,
+      project: projects.find((project) => project.dataset.project === id)!,
+      quiet: line('quiet'),
+      bright: line('bright'),
+    })),
+  );
+  plot.append(...wires.map(({ quiet }) => quiet), ...wires.map(({ bright }) => bright));
+
+  function draw(): void {
+    const frame = root.getBoundingClientRect();
+    plot.setAttribute('viewBox', `0 0 ${frame.width} ${frame.height}`);
+
+    for (const { thread, project, quiet, bright } of wires) {
+      const from = thread.getBoundingClientRect();
+      const to = project.getBoundingClientRect();
+      const x1 = from.right - frame.left;
+      const y1 = from.top - frame.top + from.height / 2;
+      const x2 = to.left - frame.left;
+      const y2 = to.top - frame.top + to.height / 2;
+      const middle = (x1 + x2) / 2;
+
+      for (const path of [quiet, bright]) {
+        path.setAttribute('d', `M${x1} ${y1}C${middle} ${y1} ${middle} ${y2} ${x2} ${y2}`);
+      }
+    }
+  }
+
+  function highlight(element?: HTMLElement): void {
+    const chosen = wires.filter(({ thread, project }) => thread === element || project === element);
+    root.classList.toggle('chosen', chosen.length > 0);
+
+    for (const wire of wires) {
+      wire.bright.classList.toggle('on', chosen.includes(wire));
+    }
+
+    for (const item of [...threads, ...projects]) {
+      item.classList.toggle('on', chosen.some(({ thread, project }) => thread === item || project === item));
+    }
+  }
+
+  // Without a pointer on an item, the thread with the keyboard focus is the chosen one.
+  const rest = () => highlight(threads.find((thread) => thread.contains(document.activeElement)));
+
+  for (const item of [...threads, ...projects]) {
+    item.addEventListener('pointerenter', () => highlight(item));
+    item.addEventListener('pointerleave', ({ pointerType }) => {
+      // A finger always leaves right after the tap, so there the choice stays until the next tap.
+      if (pointerType === 'mouse') {
+        rest();
+      }
+    });
+  }
+
+  for (const thread of threads) {
+    thread.addEventListener('focusin', () => highlight(thread));
+    thread.addEventListener('focusout', () => highlight());
+  }
+
+  document.addEventListener('pointerdown', ({ target }) => {
+    if (!root.contains(target as Node)) {
+      highlight();
+    }
+  });
+
+  new ResizeObserver(draw).observe(root);
+
+  // The quiet lines of a thread grow the first time that the reader sees its title, which is where they start.
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) {
+          wires.filter(({ thread }) => thread.contains(target)).forEach(({ quiet }) => quiet.classList.add('seen'));
+          observer.unobserve(target);
+        }
+      }
+    },
+    { rootMargin: '0px 0px -15% 0px' },
+  );
+  threads.forEach((thread) => observer.observe(thread.querySelector('h3')!));
+</script>
+
+<style>
+  .threads {
+    position: relative;
+    margin-top: 32px;
+  }
+
+  .threads svg,
+  .threads .projects {
+    display: none;
+  }
+
+  .threads ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 44px;
+  }
+
+  .threads h3 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.625rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .threads p {
+    max-width: 46ch;
+    margin: 8px 0 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--ink-muted);
+  }
+
+  .threads a {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .threads a:hover {
+    color: var(--accent-text);
+  }
+
+  .threads :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+  }
+
+  .own {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .own :global(img) {
+    margin-bottom: 8px;
+  }
+
+  @media (min-width: 860px) {
+    .threads {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 0 clamp(120px, 17vw, 220px);
+    }
+
+    .own {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 18px;
+      margin-top: 12px;
+    }
+
+    .own :global(img) {
+      display: none;
+    }
+
+    .threads svg {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .threads ol {
+      grid-auto-rows: 1fr;
+      gap: 28px;
+    }
+
+    .threads li {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-right: 28px;
+      border-right: 2px solid var(--thread);
+    }
+
+    .threads {
+      --thread: color-mix(in srgb, var(--ink) 18%, var(--paper));
+      --fill: 0.55s;
+    }
+
+    /* The bright bar opens from its middle, where the lines start. */
+    .threads li::after {
+      content: '';
+      position: absolute;
+      inset: 0 -2px 0 auto;
+      width: 2px;
+      background: var(--accent);
+      transform: scaleY(0);
+      transition: transform 0.25s ease;
+    }
+
+    .threads li.on::after {
+      transform: none;
+    }
+
+    .threads :global(path) {
+      fill: none;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+
+    .threads :global(.quiet) {
+      stroke: var(--thread);
+      stroke-width: 1.5;
+      transition: stroke-dashoffset 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .threads :global(.quiet.seen) {
+      stroke-dashoffset: 0;
+    }
+
+    .threads :global(.bright) {
+      stroke: var(--accent);
+      stroke-width: 2.5;
+      opacity: 0;
+      /* On the way out it fades, and only then goes back to its start. */
+      transition:
+        opacity 0.2s ease,
+        stroke-dashoffset 0s 0.2s;
+    }
+
+    .threads :global(.bright.on) {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset var(--fill) cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .threads .projects {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .projects a {
+      display: grid;
+      grid-template-columns: 184px minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+      font-size: 1.0625rem;
+      transition: color 0.2s ease;
+    }
+
+    .projects :global(img) {
+      transition:
+        opacity 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    .threads.chosen .projects a:not(.on) :global(img) {
+      opacity: 0.35;
+    }
+
+    /* These light up when the line arrives. */
+    .projects a.on {
+      color: var(--accent-text);
+      transition-delay: calc(var(--fill) - 0.15s);
+    }
+
+    .projects a.on :global(img) {
+      border-color: var(--accent);
+      transition-delay: 0s, calc(var(--fill) - 0.15s);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .threads *,
+    .threads li::after,
+    .threads :global(path) {
+      transition: none !important;
+    }
+  }
+</style>

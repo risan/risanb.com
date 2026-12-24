@@ -18,9 +18,7 @@ const recent = posts.slice(0, 6);
 const tags = groupByTerm(posts, 'tags');
 
 const vibes = await getVibes();
-const newestVibes = vibes
-  .toSorted((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
+const featuredVibes = vibes.filter((vibe) => vibe.data.featured !== undefined);
 ---
 
 <BaseLayout
@@ -112,7 +110,7 @@ const newestVibes = vibes
 
   <section class="section-block">
     <h2>Vibes</h2>
-    <VibeGrid vibes={newestVibes} />
+    <VibeGrid vibes={featuredVibes} />
     <p class="eyebrow" style="margin-top: 28px;">
       <a href="/vibes/">All {vibes.length} projects →</a>
     </p>

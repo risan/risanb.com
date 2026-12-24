@@ -2,6 +2,7 @@
 title: AiUsage
 tagline: A small Windows tray app that shows how much Claude and Codex you have left.
 intro: You are in the middle of something good, and then the limit hits. I use a few AI coding tools every day, and each one hides its limits in another place. AiUsage puts them in one window next to the clock, together with what all those tokens would have cost.
+featured: 4
 date: 2026-12-16
 group: Tools
 url: https://aiusage.risanb.com/
@@ -23,11 +24,6 @@ features:
     text: Hover over the tray icon, or pin a small version on top.
   - name: One file
     text: 576 KB, without an installer.
-before:
-  when: Junior high
-  text: My first programs were made with Borland Delphi 6, one small .exe that just opens. I still think that a Windows tool should feel like that.
-  url: /about/
-  link: The whole story
 stack:
   - name: C and Win32
     use: The tray icon and the window.

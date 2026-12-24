@@ -2,7 +2,7 @@
 title: PicoGuard
 tagline: Blocks ads and trackers for every device at home, with about 16 MB of memory.
 intro: Point your router at PicoGuard once, and most ads disappear on every phone, TV and laptop in the house. It answers the question "where is this site?", and for ads, trackers and malware it just says no. I wanted it to run on an old board with 256 MB of memory, so I got a bit obsessed with bytes.
-featured: 2
+featured: 1
 date: 2026-10-24
 group: Tools
 url: https://picoguard.risanb.com/
@@ -28,9 +28,6 @@ features:
     text: It asks other servers over DoH or DoT.
   - name: Safe updates
     text: If the new version doesn't answer, the old one comes back.
-before:
-  when: College
-  text: We programmed an Intel 8085, a processor that sees 64 KB of memory and nothing more. After that, 24 extra bytes for each of 450,000 names look like a lot.
 stack:
   - name: Rust
     use: One binary, for x86_64 and ARM boards.

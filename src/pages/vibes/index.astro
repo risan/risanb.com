@@ -1,31 +1,23 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import BeforeAgents from '../../components/BeforeAgents.astro';
+import ToolboxIcon from '../../components/ToolboxIcon.astro';
 import VibeGrid from '../../components/VibeGrid.astro';
+import VibeThreads from '../../components/VibeThreads.astro';
 import { LIBRARIES, TOOLBOXES } from '../../lib/libraries';
 import { VIBE_GROUPS } from '../../lib/vibe-groups';
-import { getVibes, vibeUrl } from '../../lib/vibes';
+import { getVibes } from '../../lib/vibes';
 
 const vibes = await getVibes();
 const featured = vibes.filter((vibe) => vibe.data.featured !== undefined);
 const groups = VIBE_GROUPS.map((name) => ({
   name,
   vibes: vibes.filter((vibe) => vibe.data.group === name && vibe.data.featured === undefined),
-}));
-const link = (id: string) => {
-  const vibe = vibes.find((candidate) => candidate.id === id);
-
-  if (!vibe) {
-    throw new Error(`There is no project ${id}`);
-  }
-
-  return vibeUrl(vibe);
-};
+})).filter((group) => group.vibes.length > 0);
 ---
 
 <BaseLayout
   title="Vibes | Risan Bagja"
-  description="Small tools, web apps, open data and libraries that I build with AI agents, and what I learned before the agents came."
+  description="Small tools, web apps, open data and libraries that I build with AI agents."
 >
   <div class="page-head">
     <h1>Vibes</h1>
@@ -42,35 +34,30 @@ const link = (id: string) => {
   </section>
 
   <section class="section-block">
-    <h2>Before the agents</h2>
+    <h2>What they have in common</h2>
     <p class="section-intro">
-      An agent writes code much faster than I do. It doesn't know which question to ask, and it is
-      very sure of itself when it is wrong. What helps me there is old stuff.
+      They look like random projects, and mostly they are. But a few ideas keep coming back.
     </p>
-    <BeforeAgents vibes={vibes} />
+    <VibeThreads vibes={vibes} />
+  </section>
 
-    <h3 class="jobs-title">What is still my job</h3>
-    <ol class="jobs">
+  <section class="section-block">
+    <h2>How one gets made</h2>
+    <ol class="steps">
       <li>
-        <h4>Know what not to trust</h4>
+        <h3>I say what I want</h3>
+        <p>What it should do, and what must never happen. How to get there is up to the agents.</p>
+      </li>
+      <li>
+        <h3>The agents build it</h3>
         <p>
-          &ldquo;Only allow SELECT&rdquo; sounds safe. Then you remember that SQL Server reads{' '}
-          <code>SELECT 1 SHUTDOWN</code> as two commands. <a href={link('dbfinch')}>DBFinch</a> refuses it.
+          They write the code, test it and show me the result. I look at it like a visitor would: too small, too slow,
+          too boring. Then they do it again.
         </p>
       </li>
       <li>
-        <h4>Find the answer sheet</h4>
-        <p>
-          Agents are great when something can tell them that they are wrong. <a href={link('picoguard')}>PicoGuard</a>{' '}
-          answered 13.5 million queries next to AdGuard Home, and each difference needed a reason.
-        </p>
-      </li>
-      <li>
-        <h4>Say no</h4>
-        <p>
-          There is always a way to fill an empty cell. <a href={link('reksadana')}>Reksadana ID</a> refused 51
-          links between funds that looked right, because a wrong number is worse than a missing one.
-        </p>
+        <h3>Another AI looks for mistakes</h3>
+        <p>It comes from a different company and reads every change before it goes live. It usually finds something.</p>
       </li>
     </ol>
   </section>
@@ -102,7 +89,6 @@ const link = (id: string) => {
               {library.count && ` · ${library.count}`}
             </span>
             <p>{library.text}</p>
-            {library.install && <code>{library.install}</code>}
           </li>
         ))
       }
@@ -119,6 +105,7 @@ const link = (id: string) => {
       {
         TOOLBOXES.map((toolbox) => (
           <li>
+            <ToolboxIcon name={toolbox.icon} />
             <a href={toolbox.url}>{toolbox.name}</a>
             <span>{toolbox.text}</span>
           </li>
@@ -145,16 +132,8 @@ const link = (id: string) => {
     color: var(--ink-muted);
   }
 
-  .jobs-title {
-    margin: 56px 0 0;
-    font-family: var(--font-serif);
-    font-size: 1.75rem;
-    font-weight: 500;
-    letter-spacing: -0.015em;
-  }
-
-  .jobs {
-    counter-reset: job;
+  .steps {
+    counter-reset: step;
     list-style: none;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
@@ -163,31 +142,30 @@ const link = (id: string) => {
     padding: 0;
   }
 
-  .jobs li {
-    counter-increment: job;
+  .steps li {
+    counter-increment: step;
     padding-top: 14px;
     border-top: 2px solid var(--ink);
   }
 
-  .jobs h4 {
+  .steps h3 {
     margin: 0;
     font-size: 1.0625rem;
     font-weight: 600;
   }
 
-  .jobs h4::before {
-    content: counter(job) '. ';
+  .steps h3::before {
+    content: counter(step) '. ';
     color: var(--accent);
   }
 
-  .jobs p {
+  .steps p {
     margin: 6px 0 0;
     font-size: 0.9375rem;
     line-height: 1.65;
     color: var(--ink-muted);
   }
 
-  .jobs a,
   .libraries a,
   .toolboxes a {
     color: var(--ink);
@@ -195,16 +173,9 @@ const link = (id: string) => {
     text-underline-offset: 3px;
   }
 
-  .jobs a:hover,
   .libraries a:hover,
   .toolboxes a:hover {
     color: var(--accent);
-  }
-
-  .jobs code {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--ink);
   }
 
   .libraries,
@@ -244,28 +215,30 @@ const link = (id: string) => {
     color: var(--ink-muted);
   }
 
-  .libraries code {
-    display: block;
-    margin-top: 10px;
-    padding: 8px 12px;
-    overflow-x: auto;
-    border-radius: 4px;
-    background: var(--sunk);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    white-space: nowrap;
-  }
-
   .toolboxes {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
   }
 
+  .toolboxes li {
+    position: relative;
+  }
+
   .toolboxes a {
     display: block;
+    margin-top: 14px;
     font-weight: 600;
   }
 
+  /* The icon opens the site too. */
+  .toolboxes a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
   .toolboxes span {
+    display: block;
+    margin-top: 4px;
     font-size: 0.875rem;
     line-height: 1.55;
     color: var(--ink-muted);

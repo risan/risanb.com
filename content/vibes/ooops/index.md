@@ -2,6 +2,7 @@
 title: Ooops!
 tagline: An error tracker that you host yourself, on Cloudflare's free plan.
 intro: Your visitors don't tell you when the page breaks, they just leave. Ooops! catches the errors in your browser and Node.js apps, puts the repeats together and emails you when something new breaks. It's one Worker and one database in your own account, and it costs nothing.
+featured: 3
 date: 2026-12-20
 group: Tools
 url: https://ooops.risanb.com/
