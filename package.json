@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
-    "build:only": "astro build",
+    "build": "astro build --force",
+    "build:only": "astro build --force",
     "preview": "astro preview",
     "check": "astro check && vue-tsc --noEmit",
     "check:astro": "astro check",

@@ -29,18 +29,15 @@ jobs:
       - name: Type-check Astro and Vue
         run: npm run check
 
-      # Astro keeps its content store (rendered markdown) and optimized images
-      # here. Measured locally: a cold build takes ~14s, ~3s with this directory
-      # restored. The prefix fallback restores the previous cache after a
-      # content change, so only new or changed entries are processed again.
-      # The renderer inputs sit in the prefix too: Astro's config digest skips
-      # plugin function bodies, so a plugin edit must not restore stale HTML.
-      - name: Cache Astro content store and optimized images
+      # Optimized images only: the build renders every post again (--force), so
+      # the content store next to them is of no use. The prefix fallback restores
+      # the previous images, and only new or changed ones are processed again.
+      - name: Cache optimized images
         uses: actions/cache@v6
         with:
-          path: node_modules/.astro
-          key: astro-${{ runner.os }}-${{ hashFiles('astro.config.ts', 'src/lib/**', 'src/content.config.ts', 'package-lock.json') }}-${{ hashFiles('content/**', 'src/assets/**') }}
-          restore-keys: astro-${{ runner.os }}-${{ hashFiles('astro.config.ts', 'src/lib/**', 'src/content.config.ts', 'package-lock.json') }}-
+          path: node_modules/.astro/assets
+          key: astro-images-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('content/**', 'src/assets/**') }}
+          restore-keys: astro-images-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
       - name: Build
         run: npm run build:only
