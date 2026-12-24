@@ -20,7 +20,7 @@ search island — but own their content, builds and deploys independently.
 
 ## Requirements
 
-Node 20.3+ (see `.node-version`). npm.
+Node 22.23.4 or newer (`.node-version` picks 24). npm.
 
 `.tool-versions` is deliberately **absent**. Workers Builds detects that file and
 tries to install its contents, but the build image only supports `NODE_VERSION`,
