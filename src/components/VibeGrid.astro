@@ -4,7 +4,7 @@ import VibeCover from './VibeCover.astro';
 
 interface Props {
   vibes: Vibe[];
-  /** For the featured projects: the first one takes a whole row, the others half of it. */
+  /** Two in a row instead of three, for the featured projects. */
   large?: boolean;
 }
 
@@ -54,27 +54,6 @@ const { vibes, large = false } = Astro.props;
 
   .vibe-grid.large p {
     font-size: 1.0625rem;
-  }
-
-  @media (min-width: 860px) {
-    .vibe-grid.large li:first-child {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-      gap: 36px;
-      align-items: center;
-    }
-
-    .vibe-grid.large li:first-child h3 {
-      margin-top: 0;
-      font-size: 2.5rem;
-      line-height: 1.1;
-    }
-
-    .vibe-grid.large li:first-child p {
-      margin-top: 12px;
-      font-size: 1.1875rem;
-    }
   }
 
   .vibe-grid li {

@@ -2,7 +2,6 @@
 title: Stillroom
 tagline: A quiet room by the sea, with a radio that never plays the same song by accident.
 intro: Rain and lo-fi are great for working, but they usually come with ads, comments and a chat. Stillroom is one room, one desk, one sleeping cat. The radio on the desk writes its own songs in your browser, and the weather outside is up to you.
-featured: 4
 date: 2026-10-05
 group: Web apps
 url: https://stillroom.risanb.com/

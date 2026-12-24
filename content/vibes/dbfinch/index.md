@@ -2,7 +2,7 @@
 title: DBFinch
 tagline: A small SQL client for Windows that is careful with production.
 intro: Everybody has a story about the wrong window. You think it's the test database, and it isn't. DBFinch opens SQL Server, PostgreSQL and MySQL from one file of about 15 MB, and it is built around that story. On production it starts in a mode that can look, but not touch.
-featured: 1
+featured: 5
 date: 2026-12-20
 group: Tools
 url: https://dbfinch.risanb.com/
@@ -28,9 +28,6 @@ features:
     text: As TSV, CSV, JSON or INSERT statements.
   - name: Signed updates
     text: A new version must be signed with my key.
-before:
-  when: High school
-  text: Three of us built a CMS for our school website, and I explained to a jury how it stops SQL injection. The question from back then is the same one here. What can somebody type into this box?
 stack:
   - name: Rust
     use: The whole app, one .exe.

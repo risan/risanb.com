@@ -937,9 +937,7 @@ html.dark .expressive-code .frame .header {
   justify-content: center;
   width: 1em;
   height: 1em;
-  filter: grayscale(1);
-  opacity: 0.45;
-  transition: filter 0.18s ease, opacity 0.18s ease, transform 0.18s ease;
+  opacity: 0.75;
   flex-shrink: 0;
   vertical-align: -0.15em;
   margin-right: 6px;
@@ -951,11 +949,14 @@ html.dark .expressive-code .frame .header {
   display: block;
 }
 
-.entry-list a:hover .tech-icon,
-.tag-pill:hover .tech-icon,
-.tech-icon:hover {
-  filter: none !important;
-  opacity: 1 !important;
+/* One color for all, so that a dark logo is as visible as a light one. */
+.tag-pill:not(:hover) .tech-icon svg,
+.tag-pill:not(:hover) .tech-icon svg * {
+  fill: currentColor;
+}
+
+.tag-pill:hover .tech-icon {
+  opacity: 1;
 }
 
 .category-hook {

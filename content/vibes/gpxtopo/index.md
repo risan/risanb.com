@@ -26,11 +26,6 @@ features:
     text: A short video that flies along the route.
   - name: Any watch
     text: GPX, FIT, TCX, KML and GeoJSON.
-before:
-  when: My thesis
-  text: I calculated radio links between two towers, so I know that a hill in between can ruin your day. The hills are the best part this time.
-  url: /about/
-  link: More about that time
 stack:
   - name: Three.js
     use: The terrain, the route and the light.

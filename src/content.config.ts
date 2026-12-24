@@ -63,7 +63,7 @@ const vibes = defineCollection({
       tagline: z.string(),
       /** Two or three plain sentences: what it is for, or why I made it. */
       intro: z.string(),
-      /** Its place among the featured projects at the top of /vibes/. */
+      /** Its place among the featured projects, at the top of /vibes/ and on the homepage. */
       featured: z.number().int().positive().optional(),
       /** When the project started; the newest comes first. */
       date: z.coerce.date(),

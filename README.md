@@ -76,7 +76,7 @@ Make a folder in `content/vibes/`. Its name is the last part of the URL.
   schema in `src/content.config.ts` explains each field), the body has the story.
   Keep the body around 300 words. Whatever a picture or a demo can show needs no text.
 - A feature with a `shot` becomes a step of the picture tour, the others a short list.
-- `featured: <number>` puts the project at the top of `/vibes/`, in that order.
+- `featured: <number>` puts the project at the top of `/vibes/` and on the homepage, in that order.
 - The cover is a drawn or recorded scene that says one thing, not a screenshot of a table. It is
   `cover.webp` (1200 × 750) and `cover.mp4`, a silent loop of about 1.5 MB or less that starts with
   the same picture. The card is small, so text needs 40 px or more.
@@ -86,7 +86,7 @@ Make a folder in `content/vibes/`. Its name is the last part of the URL.
   `<div class="demo" id="demo-…">` in the Markdown, started with `demo()`. The helpers are in
   `src/scripts/vibes/kit.ts`, the styles in `src/styles/demo.css`.
 
-The lines between old lessons and new projects are in `src/lib/before-agents.ts`, the libraries and
+The ideas that several projects share are in `src/lib/threads.ts`, the libraries and
 toolboxes at the bottom of `/vibes/` in `src/lib/libraries.ts`. Those have no page of their own.
 
 ## Notes on the migration

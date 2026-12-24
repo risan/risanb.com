@@ -2,7 +2,7 @@
 title: Film Lab
 tagline: Turns phone photos into film photos, with the numbers the film makers published.
 intro: There are many apps with a filter called something like Portra. Most of them move the colours around until it looks nice. Film Lab simulates what happens to the light instead, from the film to the scanner. It runs in your browser, and the photo never leaves your device.
-featured: 3
+featured: 2
 date: 2026-12-23
 group: Web apps
 url: https://filmlab.risanb.com/
@@ -24,11 +24,6 @@ features:
     text: JPEG and HEIC, and also RAW files.
   - name: The whole roll
     text: Give many photos the same look at once.
-before:
-  when: My thesis
-  text: I built a web app that calculates the budget of a radio link. Power goes in, and every part on the way takes some of it or adds some. Light on its way through a film is the same kind of sum, only with more colours.
-  url: /about/
-  link: More about that time
 stack:
   - name: TypeScript
     use: The film model, as plain math that also runs in the tests.

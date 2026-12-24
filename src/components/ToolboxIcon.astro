@@ -1,0 +1,104 @@
+---
+import type { ToolboxIconName } from '../lib/libraries';
+
+interface Props {
+  name: ToolboxIconName;
+}
+
+const { name } = Astro.props;
+---
+
+{/* One set: ink for the thing itself, the accent for what the tool does to it. */}
+<svg class="toolbox-icon" viewBox="0 0 48 48" aria-hidden="true">
+  {
+    name === 'pdf' && (
+      <>
+        <path class="back" d="M18.5 5H31l9.5 9.5v19a2.5 2.5 0 0 1-2.5 2.5h-4" />
+        <path class="body" d="M10 11.5h13.5l9.5 9.5v19.5a2.5 2.5 0 0 1-2.5 2.5H10A2.5 2.5 0 0 1 7.5 40.5V14A2.5 2.5 0 0 1 10 11.5Z" />
+        <path d="M23.5 11.5v7A2.5 2.5 0 0 0 26 21h7M13 21h5M13 26.5h14" />
+        <path class="act" d="M13 36.5c1.5-5.5 4.5-6 4-2.2-.4 3.2 2.2 1.2 3.4-.5.9-1.3 1.7 2.6 3.2 1.7 1-.6 1.7-1 3.9-.8" />
+      </>
+    )
+  }
+  {
+    name === 'dev' && (
+      <>
+        <rect class="body" x="5" y="8" width="38" height="32" rx="4" />
+        <path d="M5 16.5h38" />
+        <path class="dots" d="M10.2 12.25h.01M14.7 12.25h.01M19.2 12.25h.01" />
+        <path class="act" d="m12.5 23 5.5 5-5.5 5" />
+        <path d="M23 33h10" />
+      </>
+    )
+  }
+  {
+    name === 'image' && (
+      <>
+        <path class="body" d="M12 12h24v24H12z" />
+        <circle class="fill" cx="29" cy="19" r="2.8" />
+        <path d="m12 31.5 6.8-7.6a1.5 1.5 0 0 1 2.2 0l4.6 5 2.5-2.6a1.5 1.5 0 0 1 2.2 0l5.7 6" />
+        <path class="act" d="M12 4v5.5M4 12h5.5M36 38.5V44M38.5 36H44" />
+      </>
+    )
+  }
+  {
+    name === 'video' && (
+      <>
+        <rect class="body" x="5" y="9" width="38" height="30" rx="4" />
+        <path d="M5 16h38M5 32h38M12.6 9v7M20.2 9v7M27.8 9v7M35.4 9v7M12.6 32v7M20.2 32v7M27.8 32v7M35.4 32v7" />
+        <path class="act fill" d="M21 20.2v7.6l6.6-3.8z" />
+      </>
+    )
+  }
+  {
+    name === 'audio' && (
+      <>
+        <path class="act" d="M6 21v6M11.5 15.5v17M17 19v10" />
+        <path d="M31 13v22M36.5 18.5v11M42 21.5v5" />
+        <path class="cut" d="M24 10v33" />
+        <path class="act fill" d="M20.5 4.5h7v4.2L24 12l-3.5-3.3z" />
+      </>
+    )
+  }
+</svg>
+
+<style>
+  .toolbox-icon {
+    display: block;
+    width: 56px;
+    height: 56px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .body {
+    fill: var(--sunk);
+  }
+
+  .back {
+    stroke: var(--ink-muted);
+  }
+
+  .dots {
+    stroke: var(--ink-muted);
+    stroke-width: 2.5;
+  }
+
+  .cut {
+    stroke: var(--ink-muted);
+    stroke-dasharray: 0.01 3.6;
+  }
+
+  .act {
+    stroke: var(--accent);
+    stroke-width: 2.25;
+  }
+
+  .fill {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
+</style>
