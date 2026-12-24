@@ -1,102 +1,53 @@
-import { find, html, number } from '../../../src/scripts/vibes/kit';
+import { demo, find, html, number } from '../../../src/scripts/vibes/kit';
 
-type Engine = 'SQL Server' | 'PostgreSQL' | 'MySQL';
+interface Example {
+  name: string;
+  engine: 'SQL Server' | 'PostgreSQL' | 'MySQL';
+  sql: string;
+  runs: boolean;
+  why: string;
+}
 
-// The word lists of src/guard.rs in DBFinch.
-const DENIED_KEYWORDS = ['INTO', 'ANALYZE', 'UPDLOCK', 'XLOCK', 'TABLOCKX', 'HOLDLOCK'];
-const TSQL_STATEMENT_WORDS =
-  'ALTER BACKUP BEGIN BULK CHECKPOINT COMMIT CREATE DBCC DECLARE DELETE DENY DROP EXEC EXECUTE GRANT INSERT KILL RECONFIGURE RESTORE REVERT REVOKE ROLLBACK SAVE SETUSER SHUTDOWN TRUNCATE UPDATE UPDATETEXT WAITFOR WRITETEXT'.split(' ');
-const DENIED_FUNCTIONS =
-  'OPENROWSET OPENQUERY OPENDATASOURCE NEXTVAL SETVAL PG_TERMINATE_BACKEND PG_CANCEL_BACKEND PG_RELOAD_CONF PG_ROTATE_LOGFILE PG_LOGICAL_EMIT_MESSAGE PG_CREATE_RESTORE_POINT PG_SWITCH_WAL SET_CONFIG LOWRITE DBLINK GET_LOCK RELEASE_LOCK RELEASE_ALL_LOCKS LOAD_FILE'.split(' ');
-const DENIED_FUNCTION_PREFIXES = ['LO_', 'DBLINK_', 'PG_ADVISORY_', 'PG_TRY_ADVISORY_'];
+// Each of these is in the tests of src/guard.rs in DBFinch, so the answers are the real ones.
+const EXAMPLES: Example[] = [
+  { name: 'No semicolon', engine: 'SQL Server', sql: 'SELECT 1 SHUTDOWN', runs: false, why: 'SHUTDOWN starts a second statement here.' },
+  { name: 'Delete in a WITH', engine: 'PostgreSQL', sql: 'WITH d AS (DELETE FROM t RETURNING *) SELECT * FROM d', runs: false, why: 'The query inside changes data.' },
+  { name: 'A comment that runs', engine: 'MySQL', sql: "SELECT 1 /*! INTO OUTFILE '/tmp/x' */", runs: false, why: 'MySQL runs what is inside /*! … */, so it is not a comment.' },
+  { name: 'A function', engine: 'PostgreSQL', sql: "SELECT setval('seq', 1)", runs: false, why: 'setval changes a sequence.' },
+  { name: 'A lock', engine: 'MySQL', sql: 'SELECT * FROM t LOCK IN SHARE MODE', runs: false, why: 'It locks the rows, so others have to wait.' },
+  { name: 'A new table', engine: 'SQL Server', sql: 'SELECT * INTO new_table FROM t', runs: false, why: 'SELECT … INTO creates a table.' },
+  { name: 'Only text', engine: 'SQL Server', sql: "SELECT a FROM t WHERE b = 'DELETE FROM t'", runs: true, why: 'The DELETE is only a text value.' },
+  { name: 'A strange name', engine: 'SQL Server', sql: 'SELECT [delete], a AS [commit] FROM t', runs: true, why: 'In brackets, these words are only names of columns.' },
+  { name: 'A query with WITH', engine: 'PostgreSQL', sql: 'WITH x AS (SELECT 1 AS a) SELECT a FROM x', runs: true, why: 'It only reads.' },
+];
 const READS = ['SELECT', 'WITH', 'SHOW', 'EXPLAIN'];
-const CHANGES = ['INSERT', 'UPDATE', 'DELETE', 'MERGE'];
-
-interface Token {
-  text: string;
-  word: string;
-  quoted: boolean;
-}
-
-/** Text values and comments are not SQL, so they are left out here. */
-function tokenize(sql: string): Token[] {
-  const pattern = /--.*|\/\*[\s\S]*?\*\/|'(?:[^']|'')*'|"([^"]*)"|\[([^\]]*)\]|`([^`]*)`|([A-Za-z_][\w$]*)|(\S)/g;
-
-  return Array.from(sql.matchAll(pattern)).flatMap(([text, double, bracket, back, word, other]) => {
-    const name = double ?? bracket ?? back;
-
-    if (name === undefined && word === undefined && other === undefined) {
-      return text.startsWith("'") ? [{ text, word: '', quoted: true }] : [];
-    }
-
-    return [{ text, word: (name ?? word ?? '').toUpperCase(), quoted: name !== undefined }];
-  });
-}
-
-/** Why the statement is refused, or null. The first check stands in for the real parser of DBFinch. */
-function refusal(engine: Engine, sql: string): string | null {
-  if (engine === 'MySQL' && /\/\*M?!/.test(sql)) {
-    return 'MySQL runs what is inside /*! … */, so it is not a comment.';
-  }
-
-  const tokens = tokenize(sql);
-
-  if (tokens.length === 0) {
-    return 'Nothing to run.';
-  }
-
-  for (const [index, { text, word, quoted }] of tokens.entries()) {
-    const before = tokens[index - 1];
-    const next = tokens[index + 1];
-    const starts = index === 0 || before?.text === ';';
-
-    if (starts && text !== ';' && (quoted || !READS.includes(word))) {
-      return `A statement cannot start with ${text}.`;
-    }
-
-    if (!quoted && before?.text === '(' && CHANGES.includes(word)) {
-      return `${word} inside a query changes data.`;
-    }
-
-    if (!quoted && word === 'FOR' && ['UPDATE', 'SHARE'].includes(next?.word ?? '')) {
-      return 'It locks the rows that it reads.';
-    }
-
-    if (!quoted && (DENIED_KEYWORDS.includes(word) || (engine === 'SQL Server' && TSQL_STATEMENT_WORDS.includes(word)))) {
-      return `${word} is not allowed here.`;
-    }
-
-    if (DENIED_FUNCTIONS.includes(word) || (next?.text === '(' && DENIED_FUNCTION_PREFIXES.some((prefix) => word.startsWith(prefix)))) {
-      return `${word} does more than read.`;
-    }
-  }
-
-  return null;
-}
 
 function guardDemo(root: HTMLElement) {
-  const input = find<HTMLInputElement>(root, 'input');
-  const engine = find<HTMLSelectElement>(root, 'select');
+  const bar = find(root, '[data-examples]');
 
-  const draw = () => {
-    const reason = refusal(engine.value as Engine, input.value);
-    const first = input.value.trim().split(/\s+/)[0]?.toUpperCase() ?? '';
+  const show = ({ name, engine, sql, runs, why }: Example) => {
+    const first = sql.split(' ')[0] ?? '';
+    find(root, '[data-engine]').textContent = engine;
+    find(root, '[data-sql]').textContent = sql;
     find(root, '[data-simple]').textContent = READS.includes(first) ? 'Runs' : 'Refused';
-    find(root, '[data-guard]').textContent = reason === null ? 'Runs' : 'Refused';
-    find(root, '[data-reason]').textContent = reason ?? 'It only reads.';
+    find(root, '[data-guard]').textContent = runs ? 'Runs' : 'Refused';
+    find(root, '[data-reason]').textContent = why;
+
+    for (const button of bar.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button.textContent === name));
+    }
   };
 
-  for (const button of root.querySelectorAll<HTMLButtonElement>('button')) {
-    button.addEventListener('click', () => {
-      input.value = button.dataset.sql ?? '';
-      engine.value = button.dataset.engine ?? engine.value;
-      draw();
-    });
-  }
+  bar.append(
+    ...EXAMPLES.map((example) => {
+      const button = html('button', '', example.name);
+      button.type = 'button';
+      button.addEventListener('click', () => show(example));
 
-  input.addEventListener('input', draw);
-  engine.addEventListener('change', draw);
-  draw();
+      return button;
+    }),
+  );
+  show(EXAMPLES[0]!);
 }
 
 function gridDemo(root: HTMLElement) {
@@ -130,5 +81,5 @@ function gridDemo(root: HTMLElement) {
   new ResizeObserver(draw).observe(view);
 }
 
-guardDemo(find(document, '#demo-guard'));
-gridDemo(find(document, '#demo-grid'));
+demo('#demo-guard', guardDemo);
+demo('#demo-grid', gridDemo);

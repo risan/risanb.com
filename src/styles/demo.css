@@ -142,6 +142,10 @@
     touch-action: pan-y;
   }
 
+  .demo-chart[tabindex] {
+    outline-offset: 4px;
+  }
+
   .demo-chart svg {
     display: block;
     width: 100%;

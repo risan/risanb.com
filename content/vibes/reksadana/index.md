@@ -46,7 +46,7 @@ So how do you know that they are the same fund? The names don't tell you. But a 
   <div class="demo-bar"><button type="button" data-fund="star">STAR MONEY MARKET KELAS UTAMA</button><button type="button" data-fund="maybank">SYARIAH MAYBANK MONEY MARKET FUND 2</button><button type="button" data-fund="bahana">Bahana Likuid Plus</button><button type="button" data-fund="demina">DEMINA MONEY MARKET FUND</button></div>
   <p aria-live="polite"><b data-result></b></p>
   <table><thead><tr><th>2026</th><th>Bareksa</th><th>Kontan</th><th>Equal?</th></tr></thead><tbody></tbody></table>
-  <p class="demo-note">Real prices in rupiah, from the data of 24 December 2026. Kontan keeps two decimals, so both sides are rounded to two.</p>
+  <p class="demo-note">Real prices in rupiah, from the data of 24 December 2026. Kontan keeps two decimals, so both sides are rounded to two. The site compares many more days than these eight.</p>
 </div>
 
 ![The result: one page, with the other names below the title](names.webp)
@@ -55,9 +55,9 @@ Most funds are easier. 3,468 links come from the name. The price made 489 more, 
 
 ## When the price lies
 
-One equal price proves nothing. The rules ask for at least three equal days, and values such as 1,000 don't count, because so many funds start there.
+One equal price proves nothing. Between two funds of the same company, the rules ask for at least three equal days. Values such as 1,000 don't count, because so many funds start there. When the company has another name, like here, it takes at least ten days and a second fund that moved in the same way. And when a new fund only has one or two days to compare, the site links it only if no other fund could be the match.
 
-There is also a trap. A fund can have several classes, and they often have exactly the same price from the day they start. Kelas A and Kelas B would look like perfect twins. So a different class letter, a different number at the end of the name or a different currency always blocks the link, even when every price is equal. The same goes for two equal names with prices that are too far apart. In the last run, 51 links were refused.
+There is also a trap. A fund can have several classes, and they often have exactly the same price from the day they start. Kelas A and Kelas B would look like perfect twins. So a different class letter, a different number at the end of the name or a different currency blocks the link, even when every price is equal. Only a link that I wrote down by hand can skip these rules. The same goes for two equal names with prices that are too far apart. In the last run, 51 links were refused.
 
 I prefer it that way around. Two pages for one fund is a bit ugly. One page that mixes the prices of two funds is wrong.
 

@@ -1,4 +1,4 @@
-import { chart, fillTable, find, number, svg } from '../../../src/scripts/vibes/kit';
+import { chart, demo, fillTable, find, number, svg } from '../../../src/scripts/vibes/kit';
 
 const DAYS = ['8 Dec', '9 Dec', '10 Dec', '11 Dec', '14 Dec', '15 Dec', '16 Dec', '17 Dec'];
 const BAREKSA = [1584.9496, 1585.2309, 1585.5124, 1585.7891, 1586.5847, 1586.8682, 1587.1333, 1587.4397];
@@ -35,7 +35,7 @@ function twinDemo(root: HTMLElement) {
     );
     find(root, '[data-result]').textContent =
       equal === DAYS.length
-        ? `${equal} of ${DAYS.length} days are the same: one fund, two names`
+        ? `${equal} of ${DAYS.length} days are the same: this is the twin`
         : `${equal} of ${DAYS.length} days are the same: another fund`;
   };
 
@@ -86,5 +86,5 @@ function filesDemo(root: HTMLElement) {
   }
 }
 
-twinDemo(find(document, '#demo-twin'));
-filesDemo(find(document, '#demo-files'));
+demo('#demo-twin', twinDemo);
+demo('#demo-files', filesDemo);

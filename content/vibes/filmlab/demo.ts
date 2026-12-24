@@ -1,4 +1,4 @@
-import { find, svg, chart, fillTable } from '../../../src/scripts/vibes/kit';
+import { chart, demo, fillTable, find, svg } from '../../../src/scripts/vibes/kit';
 import original from './desert-original.webp?url';
 import portra from './desert-portra-400.webp?url';
 import trix from './desert-tri-x-400.webp?url';
@@ -62,8 +62,8 @@ const VELVIA_50 = [
 ];
 const GRAY = 0.184;
 const GRAY_INDEX = 12;
-/** Two steps of an 8-bit picture. With less than that between them, two patches look the same. */
-const VISIBLE = 2 / 255;
+/** Steps of an 8-bit picture. With less than that between them, two patches look the same. */
+const VISIBLE = 2;
 
 const encode = (light: number) => (light <= 0.0031308 ? light * 12.92 : 1.055 * light ** (1 / 2.4) - 0.055);
 
@@ -76,10 +76,10 @@ function sensor(extra: number): number[] {
 }
 
 /** Stops above the gray card that still differ from the next darker patch. */
-function detail(values: number[]): number {
+function detail(levels: number[]): number {
   let index = GRAY_INDEX;
 
-  while (index + 1 < values.length && values[index + 1]! - values[index]! >= VISIBLE) {
+  while (index + 1 < levels.length && levels[index + 1]! - levels[index]! >= VISIBLE) {
     index += 1;
   }
 
@@ -103,13 +103,13 @@ function lightDemo(root: HTMLElement) {
 
     rows.forEach(({ name, values }, index) => {
       const y = index * 62;
-      const stops = detail(values);
+      const levels = values.map((value) => Math.round(value * 255));
+      const stops = detail(levels);
       const text = stops === 0 ? 'no detail above gray' : `detail to +${stops} stops`;
       summary.push(`${name}: ${text}`);
       plot.append(svg('text', { x: 0, y: y + 11 }, name), svg('text', { x: box.right, y: y + 11, 'text-anchor': 'end', style: 'fill: var(--ink)' }, text));
 
-      values.forEach((value, patch) => {
-        const level = Math.round(value * 255);
+      levels.forEach((level, patch) => {
         plot.append(svg('rect', { x: patch * step, y: y + 18, width: step + 0.5, height: 32, fill: `rgb(${level} ${level} ${level})` }));
       });
       plot.append(svg('rect', { x: 0.5, y: y + 18, width: box.right - 1, height: 32, fill: 'none', stroke: 'var(--rule)' }));
@@ -135,5 +135,5 @@ function lightDemo(root: HTMLElement) {
   input.addEventListener('input', draw);
 }
 
-compareDemo(find(document, '#demo-film'));
-lightDemo(find(document, '#demo-light'));
+demo('#demo-film', compareDemo);
+demo('#demo-light', lightDemo);

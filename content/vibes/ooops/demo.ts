@@ -1,4 +1,4 @@
-import { find, html } from '../../../src/scripts/vibes/kit';
+import { demo, find, html } from '../../../src/scripts/vibes/kit';
 
 // The output of `esbuild recipe.ts --minify --format=esm --sourcemap=external --sources-content=false`.
 const SOURCE = `type Ingredient = { name: string; quantity: number };
@@ -12,8 +12,9 @@ export function scaleIngredient(item: Ingredient, servings: number) {
 export function shoppingList(items: Ingredient[], servings: number) {
   return items.map((item) => scaleIngredient(item, servings));
 }`;
+// Without the `export{…}` at the end of the file, which has no place in the source map.
 const MINIFIED =
-  'function r(n,t){return`${n.quantity*t} ${n.name}`}function i(n,t){return n.map(e=>r(e,t))}export{r as scaleIngredient,i as shoppingList};';
+  'function r(n,t){return`${n.quantity*t} ${n.name}`}function i(n,t){return n.map(e=>r(e,t))}';
 const MAPPINGS =
   'AAEO,SAASA,EAAgBC,EAAkBC,EAAkB,CAGlE,MAAO,GAFUD,EAAK,SAAWC,CAEf,IAAID,EAAK,IAAI,EACjC,CAEO,SAASE,EAAaC,EAAqBF,EAAkB,CAClE,OAAOE,EAAM,IAAKH,GAASD,EAAgBC,EAAMC,CAAQ,CAAC,CAC5D';
 
@@ -115,14 +116,16 @@ function mapDemo(root: HTMLElement) {
     const before = document.createRange();
     before.setStart(code, 0);
     before.setEnd(caret.offsetNode, caret.offset);
-    input.value = String(before.toString().length);
+    // The caret goes to the nearest gap, so on the right half of a character it is already behind it.
+    const isBehind = event.clientX < (caret.getClientRect()?.left ?? 0);
+    input.value = String(before.toString().length - (isBehind ? 1 : 0));
     draw();
   });
-  input.max = String(MINIFIED.indexOf('export') - 1);
+  input.max = String(MINIFIED.length - 1);
   input.value = String(MINIFIED.indexOf('quantity'));
   input.addEventListener('input', draw);
   own.addEventListener('change', draw);
   draw();
 }
 
-mapDemo(find(document, '#demo-map'));
+demo('#demo-map', mapDemo);

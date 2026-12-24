@@ -38,7 +38,7 @@ The first idea is simple. Add up all the bills, divide by the number of months, 
 
 That number is wrong in two ways. The savings earn something while they wait, so you need less. But the bills don't come evenly either. Fees rise every year and the entrance fees come in big lumps, so an average can be fine at the end and still leave you with nothing in the middle.
 
-So the calculator plays the whole plan, month by month. There is one pot. Money goes in, it grows a bit, bills go out. The answer is the smallest amount with which the pot never runs dry. Here it is 3,370,000 rupiah. Try to save a bit less:
+So the calculator plays the whole plan, month by month. There is one pot. Money goes in, bills go out, and what is left grows a bit. The answer is the smallest amount with which the pot never runs dry. Here it is 3,370,000 rupiah. Try to save a bit less:
 
 <div class="demo" id="demo-pot">
   <p class="demo-title">Find the smallest amount that works</p>
@@ -60,7 +60,7 @@ So the calculator plays the whole plan, month by month. There is one pot. Money 
 
 Then move the growth to 2%, about what a bank deposit gives now after tax, and the pot is empty too early. You would need 4.24 million instead. The 8% is an assumption, not a promise, so you can change it, and the site explains where each rate comes from.
 
-Sometimes the hard part comes early. Choose public schools, and the amount is set by playgroup and kindergarten, because primary school is free. After that the pot is so far ahead that you can stop in November 2039, eight years before the last bill. The site tells you that month too.
+Sometimes the hard part comes early. Set the growth back to 8% and choose public schools. Now the amount is set by playgroup and kindergarten, because primary school is free. After that the pot is so far ahead that you can stop in November 2039, eight years before the last bill. The site tells you that month too.
 
 ## The bill that comes too soon
 

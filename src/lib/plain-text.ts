@@ -19,8 +19,6 @@ export function toPlainText(markdown: string): string {
       // Fenced-code fences and their language tags. The code itself stays: on a
       // code blog, searching for an identifier is a primary use case.
       .replace(/^\s*```.*$/gm, ' ')
-      // The styles of a demo, with their content.
-      .replace(/<style>[\s\S]*?<\/style>/g, ' ')
       // Raw HTML — mostly <figure>/<figcaption> that rehype will rebuild.
       .replace(/<[^>]+>/g, ' ')
       // Images: the alt text is what a reader sees.

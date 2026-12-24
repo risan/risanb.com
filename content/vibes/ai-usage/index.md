@@ -59,12 +59,12 @@ Not quite. Read these logs line by line:
   <ul class="demo-list"></ul>
   <div class="demo-bar"><button type="button" data-next>Read the next line</button><span data-result aria-live="polite"></span></div>
   <div class="demo-chart"></div>
-  <p class="demo-note">Made-up numbers in short lines, but the logs repeat themselves in this way and the rules are the ones in AiUsage.</p>
+  <p class="demo-note">Made-up numbers in short lines, but the logs repeat themselves in this way and the rules are the ones in AiUsage. The Codex lines are the older kind, without an ID.</p>
 </div>
 
 Claude Code writes one answer as several lines, one for the thinking, one for the text, one for each tool call. They all carry the usage of the same answer. The first ones don't know the final output yet, so AiUsage keeps one record for each message ID, the one with the most output.
 
-Codex does it differently. It writes the total of the whole session again and again, sometimes twice in a row. So there it skips a total that didn't change and counts only the last call. And when you resume a session, both tools can copy old lines into a new file.
+Codex does it differently. It writes the total of the whole session again and again, sometimes twice in a row. So there it skips a total that didn't change and counts only the last call. Newer versions also write a record with an ID for each answer, and then the ID decides. And when you resume a session, both tools can copy old lines into a new file.
 
 ## Only the new lines
 

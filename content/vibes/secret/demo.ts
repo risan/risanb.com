@@ -1,4 +1,4 @@
-import { find, html, number } from '../../../src/scripts/vibes/kit';
+import { demo, find, html, number } from '../../../src/scripts/vibes/kit';
 
 type Bytes = Uint8Array<ArrayBuffer>;
 
@@ -90,23 +90,24 @@ function sealDemo(root: HTMLElement) {
     }
   }
 
-  async function create() {
+  async function create(secret: string, phrase: string) {
     const key = random(32);
     const salt = random(16);
     const iv = random(12);
-    const { aes, openProof, linkProof } = await keysFor(key, salt, passphrase.value);
-    const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, encoder.encode(text.value));
+    const { aes, openProof, linkProof } = await keysFor(key, salt, phrase);
+    const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, encoder.encode(secret));
+    const [openHash, linkHash] = [await sha256(openProof), await sha256(linkProof)];
     row = {
       id: base64url(random(16)),
       ciphertext: new Uint8Array(ciphertext),
       iv,
       salt,
-      openHash: await sha256(openProof),
-      linkHash: await sha256(linkProof),
-      passphrase: passphrase.value !== '',
+      openHash,
+      linkHash,
+      passphrase: phrase !== '',
       attempts: 0,
     };
-    link = { key, passphrase: passphrase.value };
+    link = { key, passphrase: phrase };
     find(root, '[data-link]').replaceChildren(`…/s/${row.id}#`, html('mark', '', base64url(key)));
     log.replaceChildren();
     draw();
@@ -152,19 +153,33 @@ function sealDemo(root: HTMLElement) {
     draw();
   }
 
-  // One action at a time: a second click waits until the keys of the first are ready.
-  let queue: Promise<void> = Promise.resolve();
-  const run = (action: () => Promise<void>) => {
-    queue = queue.then(action);
-  };
+  // One action at a time. The keys take a moment, and until then a click would be about the old link.
+  let isBusy = false;
+  const run = async (action: () => Promise<void>) => {
+    if (isBusy) {
+      return;
+    }
 
-  find(root, '[data-create]').addEventListener('click', () => run(create));
+    isBusy = true;
+
+    try {
+      await action();
+    } catch (error) {
+      say('That did not work.', 'try again');
+      reportError(error);
+    } finally {
+      isBusy = false;
+    }
+  };
+  const createFromFields = () => run(() => create(text.value, passphrase.value));
+
+  find(root, '[data-create]').addEventListener('click', createFromFields);
 
   for (const opener of openers) {
     opener.addEventListener('click', () => run(() => open(opener.dataset.open ?? '')));
   }
 
-  run(create);
+  createFromFields();
 }
 
 function duration(seconds: number): string {
@@ -217,16 +232,23 @@ function guessDemo(root: HTMLElement) {
 
   button.addEventListener('click', async () => {
     button.disabled = true;
-    const start = performance.now();
-    await stretch('one guess', random(16));
-    secondsPerGuess = (performance.now() - start) / 1000;
-    find(root, '[data-guess]').textContent = `${number(secondsPerGuess * 1000)} ms, measured on this device`;
-    button.disabled = false;
-    draw();
+
+    try {
+      const start = performance.now();
+      await stretch('one guess', random(16));
+      secondsPerGuess = (performance.now() - start) / 1000;
+      find(root, '[data-guess]').textContent = `${number(secondsPerGuess * 1000)} ms, measured on this device`;
+      draw();
+    } catch (error) {
+      find(root, '[data-guess]').textContent = 'this browser could not measure it';
+      reportError(error);
+    } finally {
+      button.disabled = false;
+    }
   });
   speed.addEventListener('input', draw);
   draw();
 }
 
-sealDemo(find(document, '#demo-seal'));
-guessDemo(find(document, '#demo-guess'));
+demo('#demo-seal', sealDemo);
+demo('#demo-guess', guessDemo);

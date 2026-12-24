@@ -1,4 +1,4 @@
-import { find, html, number } from '../../../src/scripts/vibes/kit';
+import { demo, find, html, number } from '../../../src/scripts/vibes/kit';
 import burpee1 from './burpee-1.webp';
 import burpee2 from './burpee-2.webp';
 import burpee3 from './burpee-3.webp';
@@ -199,5 +199,5 @@ function framesDemo(root: HTMLElement) {
   draw();
 }
 
-gearDemo(find(document, '#demo-gear'));
-framesDemo(find(document, '#demo-frames'));
+demo('#demo-gear', gearDemo);
+demo('#demo-frames', framesDemo);

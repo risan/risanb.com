@@ -86,10 +86,10 @@ Nobody wants to check a dashboard every day. An email on the day when something 
     <div><span>With the average</span><strong data-average></strong><span data-average-note></span></div>
   </div>
   <div class="demo-chart"></div>
-  <p class="demo-note">Made-up traffic, with the real rule: 28 days before, at least 50 views, at least 3 times the usual day.</p>
+  <p class="demo-note">Made-up traffic of a site that is older than two weeks, with the real rule: 28 days before, at least 50 views, at least 3 times the usual day.</p>
 </div>
 
-With an average, one good day hides the next one for a whole month. The median is the day in the middle after you sort them, so a single peak doesn't move it. After an email the site stays silent for 48 hours, because the second day of a peak isn't news.
+With an average, one good day hides the next one for a whole month. The median is the day in the middle after you sort them, so a single peak doesn't move it. A new site gets no such email in its first two weeks, because there is no usual day yet. After an email the site stays silent for 48 hours, because the second day of a peak isn't news.
 
 ## What it costs
 

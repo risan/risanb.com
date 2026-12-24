@@ -29,6 +29,9 @@ export const GET: APIRoute = async () => {
     text: toPlainText(post.body ?? ''),
   }));
 
+  // The styles of a demo stand on lines of their own. A post can have the same tag in an example, so posts keep theirs.
+  const withoutStyles = (markdown: string) => markdown.replace(/^<style>$[\s\S]*?^<\/style>$/gm, '');
+
   const vibeEntries = vibes.map((vibe) => ({
     id: `vibes/${vibe.id}`,
     url: vibeUrl(vibe),
@@ -41,7 +44,9 @@ export const GET: APIRoute = async () => {
       [
         vibe.data.intro,
         ...vibe.data.features.map(({ name, text }) => `${name}. ${text}`),
-        vibe.body ?? '',
+        vibe.data.coverAlt,
+        withoutStyles(vibe.body ?? ''),
+        ...vibe.data.stack.map(({ name, use }) => `${name}. ${use}`),
       ].join('\n\n'),
     ),
   }));

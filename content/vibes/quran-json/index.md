@@ -67,11 +67,14 @@ You can already see it in Al-Fatihah, the first chapter. These buttons load the 
   <p class="demo-sub" data-path>GET /text/uthmani/chapters/1.json</p>
   <p aria-live="polite" data-status></p>
   <ul class="demo-list"></ul>
+  <p class="demo-note" data-source></p>
 </div>
 
 All four have 7 verses, but they are not the same 7. Hafs counts the opening line as verse 1. The other three don't, and they split the last verse in two. So if you join by position, almost every translation lands on the wrong verse.
 
-That's why each verse in these readings has a `number_in_hafs` field. The translations and the audio follow Hafs, and this field tells you which one belongs to the verse. The reader uses the same field.
+That's why each verse in these readings has a `number_in_hafs` field. The translations follow Hafs, and this field tells you which one belongs to the verse. The reader uses the same field.
+
+For audio that is not enough, because a recording is one reading too. So the reader only plays a recording of the reading that you see, and verse by verse only when the text uses the Hafs numbers.
 
 ## 148 editions, 20,000 files
 
@@ -86,7 +89,7 @@ There is no database behind this. Every answer is a file that already exists, an
     <thead><tr><th>Layout</th><th>Files</th><th>Fits the free plan</th><th>To show chapter 1</th></tr></thead>
     <tbody></tbody>
   </table>
-  <p class="demo-note">148 is the number today. The sizes are from the Uthmani script, before compression. The site itself needs a few more files.</p>
+  <p class="demo-note">148 is the number today. One file per verse is counted with the 6,236 verses of Hafs, and some readings have a few less. The sizes are from the Uthmani script, before compression. The site itself needs a few more files.</p>
 </div>
 
 One file per verse looks nice in a URL. An older version did have verse files, and they were 39% of everything I uploaded. But they only had some of the translations, because all of them would never fit. So now there are no verse files. A chapter file answers the same question, and even the longest chapter is only 23 KB after compression.
@@ -103,7 +106,7 @@ In the new pipeline every edition has a licence status, and the build stops when
 
 ## Never edit the text
 
-The Arabic text comes from publishers like Tanzil, and most of the time it is copied as it is. When a source has a clear mistake, like a missing space, the fix goes into a public [list of corrections](https://quran-json.risanb.com/meta/qa.json) with the evidence. The letters are never touched.
+The Arabic text comes from publishers like [Tanzil](https://tanzil.net) and [Qur'anpedia](https://quranpedia.net), and most of the time it is copied as it is. When a source has a clear mistake, like a missing space, the fix goes into a public [list of corrections](https://quran-json.risanb.com/meta/qa.json) with the evidence. The letters are never touched.
 
 The transliterations are different. I couldn't find one that I was allowed to share, so the pipeline makes its own from the Arabic text, with the rules of connected reading. The Indonesian one is the same as the ministry's own version in 87% of the verses, and most of the other differences are only spelling.
 

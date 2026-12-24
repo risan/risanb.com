@@ -9,6 +9,13 @@ export interface Box {
   bottom: number;
 }
 
+interface Margins {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
 export type Attributes = Record<string, string | number>;
 
 export const number = (value: number): string => Math.round(value).toLocaleString('en');
@@ -22,6 +29,24 @@ export function find<T extends Element = HTMLElement>(root: ParentNode, selector
   }
 
   return element;
+}
+
+/** Says that a demo does not work, instead of leaving buttons that do nothing. */
+export function giveUp(root: Element): void {
+  const title = root.querySelector('.demo-title');
+  root.replaceChildren(...(title ? [title] : []), html('p', 'demo-note', 'This demo could not start here. The text around it does not need it.'));
+}
+
+/** Starts one demo. When it fails, the other demos of the page still start. */
+export function demo(selector: string, start: (root: HTMLElement) => void): void {
+  const root = find(document, selector);
+
+  try {
+    start(root);
+  } catch (error) {
+    giveUp(root);
+    reportError(error);
+  }
 }
 
 export function svg(name: string, attributes: Attributes = {}, text = ''): SVGElement {
@@ -55,7 +80,7 @@ export function html<K extends keyof HTMLElementTagNameMap>(
 export function chart(
   holder: HTMLElement,
   height: number,
-  margins: { left: number; right: number; top: number; bottom: number },
+  margins: Margins,
   draw: (plot: SVGElement, box: Box) => void,
 ): () => void {
   const redraw = () => {
@@ -115,6 +140,92 @@ export function tooltip(holder: HTMLElement): {
     hide() {
       tip.hidden = true;
     },
+  };
+}
+
+/**
+ * Lets the reader pick one point of a line chart with a mouse, a finger or the arrow keys. For a screen reader the
+ * chart is a slider, and `describe` is what it says. Call the returned function after the data has changed.
+ */
+export function scrub(
+  holder: HTMLElement,
+  { label, margins, points, last = () => points() - 1, describe, pick }: {
+    label: string;
+    margins: Margins;
+    /** How many points the x axis has. */
+    points: () => number;
+    /** The last point that can be picked, when the line stops before the axis does. */
+    last?: () => number;
+    describe: (index: number) => string;
+    pick: (index: number | null) => void;
+  },
+): () => void {
+  let index: number | null = null;
+
+  const announce = () => {
+    const now = index ?? last();
+    holder.setAttribute('aria-valuemax', String(last()));
+    holder.setAttribute('aria-valuenow', String(now));
+    holder.setAttribute('aria-valuetext', describe(now));
+  };
+
+  const select = (next: number | null) => {
+    index = next === null ? null : Math.min(last(), Math.max(0, next));
+    announce();
+    pick(index);
+  };
+
+  const selectAt = (event: PointerEvent) => {
+    const { left, width } = holder.getBoundingClientRect();
+    const share = (event.clientX - left - margins.left) / (width - margins.left - margins.right);
+    select(Math.round(share * (points() - 1)));
+  };
+
+  holder.tabIndex = 0;
+  holder.setAttribute('role', 'slider');
+  holder.setAttribute('aria-label', label);
+  holder.setAttribute('aria-valuemin', '0');
+  announce();
+
+  holder.addEventListener('pointerdown', (event) => {
+    // The chart is drawn again on each move, so the pointer belongs to the holder and not to a part of the drawing.
+    holder.setPointerCapture(event.pointerId);
+    selectAt(event);
+  });
+  holder.addEventListener('pointermove', selectAt);
+  holder.addEventListener('pointerleave', (event) => {
+    // A finger always leaves when it is lifted, and the reader still wants to see the value then.
+    if (event.pointerType === 'mouse' && document.activeElement !== holder) {
+      select(null);
+    }
+  });
+  holder.addEventListener('focus', () => select(index ?? last()));
+  holder.addEventListener('blur', () => select(null));
+  holder.addEventListener('keydown', (event) => {
+    const now = index ?? last();
+    const target = {
+      ArrowLeft: now - 1,
+      ArrowDown: now - 1,
+      ArrowRight: now + 1,
+      ArrowUp: now + 1,
+      PageDown: now - 12,
+      PageUp: now + 12,
+      Home: 0,
+      End: last(),
+    }[event.key];
+
+    if (target !== undefined) {
+      event.preventDefault();
+      select(target);
+    }
+  });
+
+  return () => {
+    if (index !== null && index > last()) {
+      select(last());
+    } else {
+      announce();
+    }
   };
 }
 

@@ -74,7 +74,7 @@ And there is a seam. The prices from the exchange start in January 2020. Everyth
 
 ## A year is not four quarters
 
-The P/E ratio is the price divided by the profit of one year. But the reports count from January. The report of September has nine months in it, the one of March only three. Use the latest report as it is, and every stock looks very expensive in spring:
+The P/E ratio is the price of a share divided by the profit per share of one year. But the reports count from January. The report of September has nine months in it, the one of March only three. Use the latest report as it is, and every stock looks very expensive in spring:
 
 <div class="demo" id="demo-year">
   <p class="demo-title">Profit of BBCA, in trillion rupiah</p>
@@ -87,7 +87,7 @@ The P/E ratio is the price divided by the profit of one year. But the reports co
   <p class="demo-note">From the reports of the bank, with the price of 23 December 2026.</p>
 </div>
 
-The trick is to borrow the missing months from last year. When last year's report is not there, the site uses the last full year. And when a number makes no sense, for example a profit per share that is 10 times off, the ratio stays empty. An empty cell is better than a wrong one.
+The trick is to borrow the missing months from last year. When last year's report is not there, the site uses the last full year. And when a number makes no sense, for example a profit per share that is more than 10 times off, the ratio stays empty. An empty cell is better than a wrong one.
 
 The files themselves have their own surprises. A report "in millions" sometimes also divides the profit per share by a million, so 271 rupiah arrives as 0.000271.
 

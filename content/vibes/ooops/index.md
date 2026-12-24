@@ -67,7 +67,7 @@ The price is that Ooops! can't show the lines around the error like other tracke
 
 A map from another build looks fine, but it points to the wrong line. That's worse than no map, because you will believe it. So there is no "use the latest one": a map belongs to one project, one release and one exact file. Uploading a different map for the same file is an error, and a frame without a match just stays minified.
 
-They also need space, so a daily cleanup keeps the maps of the newest 20 releases of each project.
+They also need space, so a daily cleanup keeps the maps of up to 20 releases of each project. When the maps are big it keeps fewer, but never less than the newest one.
 
 ## Who watches the tracker?
 

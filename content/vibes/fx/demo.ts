@@ -1,4 +1,4 @@
-import { chart, fillTable, find, html, svg, tooltip } from '../../../src/scripts/vibes/kit';
+import { chart, demo, fillTable, find, html, scrub, svg, tooltip } from '../../../src/scripts/vibes/kit';
 import DATA from './rates.json';
 
 // Units per 1 US dollar, the mean of each month since January 1992.
@@ -25,6 +25,7 @@ function crossDemo(root: HTMLElement) {
   const baseSelect = find<HTMLSelectElement>(root, '[data-base]');
   const quoteSelect = find<HTMLSelectElement>(root, '[data-quote]');
   const tip = tooltip(holder);
+  const margins = { left: 46, right: 10, top: 14, bottom: 26 };
   let hover: number | null = null;
 
   const series = () => {
@@ -34,7 +35,7 @@ function crossDemo(root: HTMLElement) {
     return quote.map((value, index) => value / (base[index] ?? 1));
   };
 
-  const draw = chart(holder, 240, { left: 46, right: 10, top: 14, bottom: 26 }, (plot, box) => {
+  const draw = chart(holder, 240, margins, (plot, box) => {
     const values = series();
     const step = niceStep(Math.max(...values));
     const top = Math.ceil(Math.max(...values) / step) * step;
@@ -74,6 +75,17 @@ function crossDemo(root: HTMLElement) {
     }
   });
 
+  const refresh = scrub(holder, {
+    label: 'Exchange rate by month. The arrow keys move one month, Page Up and Page Down one year.',
+    margins,
+    points: () => COUNT,
+    describe: (index) => `${monthName(index)}: ${show(series()[index] ?? 0)} ${quoteSelect.value} per ${baseSelect.value}`,
+    pick: (index) => {
+      hover = index;
+      draw();
+    },
+  });
+
   const update = () => {
     const values = series();
     const last = COUNT - 1;
@@ -85,6 +97,7 @@ function crossDemo(root: HTMLElement) {
       find(root, 'tbody'),
       Array.from({ length: Math.ceil(COUNT / 12) }, (_, year) => [FIRST_YEAR + year, show(values[year * 12 + 11] ?? 0)]),
     );
+    refresh();
     draw();
   };
 
@@ -94,16 +107,6 @@ function crossDemo(root: HTMLElement) {
   });
   baseSelect.addEventListener('change', update);
   quoteSelect.addEventListener('change', update);
-  holder.addEventListener('pointermove', (event) => {
-    const { left, width } = holder.getBoundingClientRect();
-    const share = (event.clientX - left - 46) / (width - 56);
-    hover = Math.round(Math.min(1, Math.max(0, share)) * (COUNT - 1));
-    draw();
-  });
-  holder.addEventListener('pointerleave', () => {
-    hover = null;
-    draw();
-  });
   update();
 }
 
@@ -199,5 +202,5 @@ function jumpDemo(root: HTMLElement) {
   ask();
 }
 
-crossDemo(find(document, '#demo-cross'));
-jumpDemo(find(document, '#demo-jump'));
+demo('#demo-cross', crossDemo);
+demo('#demo-jump', jumpDemo);

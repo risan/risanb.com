@@ -1,4 +1,4 @@
-import { chart, find, html, number, svg } from '../../../src/scripts/vibes/kit';
+import { chart, demo, find, html, number, svg } from '../../../src/scripts/vibes/kit';
 
 interface Line {
   text: string;
@@ -52,16 +52,23 @@ const CODEX_LOG = [codex(14_200, 14_200), codex(14_200, 14_200), codex(31_900, 1
 
 /** The rule of HistoryLogs.cs and History.cs: one record for each ID, the one with the most output. */
 function readClaude(): Step[] {
-  const best = new Map<string, number>();
+  const kept = new Map<string, ClaudeLine>();
 
   return CLAUDE_LOG.map((line) => {
-    const before = best.get(line.id);
-    const tokens = line.output + line.other;
-    const counted = Math.max(0, tokens - (before ?? 0));
-    best.set(line.id, Math.max(before ?? 0, tokens));
-    const again = counted > 0 ? 'same answer, longer now' : 'already counted';
+    const before = kept.get(line.id);
 
-    return { text: line.text, naive: line.naive, counted, why: before === undefined ? 'new answer' : again };
+    if (before && line.output <= before.output) {
+      return { text: line.text, naive: line.naive, counted: 0, why: 'already counted' };
+    }
+
+    kept.set(line.id, line);
+
+    return {
+      text: line.text,
+      naive: line.naive,
+      counted: line.naive - (before?.naive ?? 0),
+      why: before ? 'same answer, longer now' : 'new answer',
+    };
   });
 }
 
@@ -139,4 +146,4 @@ function logDemo(root: HTMLElement) {
   draw();
 }
 
-logDemo(find(document, '#demo-log'));
+demo('#demo-log', logDemo);

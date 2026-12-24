@@ -130,11 +130,16 @@ const socialImage = await getImage({
 </BaseLayout>
 
 <script>
+  import { giveUp } from '../../scripts/vibes/kit';
+
   // Each project's demos are their own chunk, so a page only loads its own.
   const demos = import.meta.glob('../../../content/vibes/*/demo.ts');
   const slug = document.querySelector<HTMLElement>('[data-vibe]')?.dataset.vibe;
 
-  demos[`../../../content/vibes/${slug}/demo.ts`]?.();
+  demos[`../../../content/vibes/${slug}/demo.ts`]?.().catch((error: unknown) => {
+    document.querySelectorAll('.demo').forEach(giveUp);
+    reportError(error);
+  });
 </script>
 
 <style>

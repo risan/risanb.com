@@ -36,12 +36,12 @@ stack:
 
 GPS gives you a dot. To say "4 minutes", you need to know which way that dot is going, and that is harder than it sounds. Both directions of a route often use the same street. A bus that just passed your stop and a bus that is about to arrive can be at the same place on the map.
 
-There are two clues. A bus can say where it goes, like the sign above the windshield. When it doesn't, there is still the heading, the direction in which it drives. This is corridor 4 with the same rules as the site. Drag the bus around, or turn it:
+There are two clues. A bus can say where it goes, like the sign above the windshield. When it doesn't, there is still the heading, the direction in which it drives. This is corridor 4 with the same rules as the site. Drag the bus around, or turn it. The arrow keys work too:
 
 <div class="demo" id="demo-direction">
   <p class="demo-title">Which way is this bus going?</p>
   <div class="demo-split" style="margin-top: 12px; align-items: center">
-    <div class="demo-chart" style="margin: 0"></div>
+    <div class="demo-chart" style="margin: 0" tabindex="0" role="application" aria-label="Map of corridor 4. The arrow keys move the bus."></div>
     <div>
       <div class="demo-controls" style="display: grid; margin-top: 0">
         <label><span>Place on the street</span><input type="range" min="0" max="100" value="78" data-place></label>
@@ -58,7 +58,7 @@ There are two clues. A bus can say where it goes, like the sign above the windsh
   <p class="demo-note">The lines and stops are real, the bus is not. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
 </div>
 
-The bus has to be within 150 meters of a line, and its heading may differ up to 60 degrees from the street. That looks generous. But GPS between buildings is not exact, and a bus on a roundabout points everywhere for a moment. A bus that fits no line isn't put on the route at all. I'd rather miss a bus than promise one that drives away from you.
+The bus has to be within 150 meters of a line. When the sign says nothing, its heading may differ up to 60 degrees from the street. That looks generous. But GPS between buildings is not exact, and a bus on a roundabout points everywhere for a moment. A bus that fits no line isn't put on the route at all. I'd rather miss a bus than promise one that drives away from you.
 
 ## The minutes are simple on purpose
 

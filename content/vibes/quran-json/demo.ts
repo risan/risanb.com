@@ -1,4 +1,4 @@
-import { fillTable, find, html, number } from '../../../src/scripts/vibes/kit';
+import { demo, fillTable, find, html, number } from '../../../src/scripts/vibes/kit';
 
 const API = 'https://quran-json.risanb.com';
 
@@ -8,36 +8,63 @@ interface Verse {
   number_in_hafs?: number[];
 }
 
+interface Script {
+  id: string;
+  license: { attribution: string; url: string; version?: string; notice?: string };
+}
+
+async function load<T>(path: string): Promise<T> {
+  const response = await fetch(`${API}${path}`);
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  return (await response.json()) as T;
+}
+
+/** The credit that the publisher of a text asks for, with the links and the notice that belong to it. */
+function creditOf({ attribution, url, version, notice }: Script['license']): (Node | string)[] {
+  const link = (text: string, href: string) => {
+    const anchor = html('a', '', text);
+    anchor.href = href;
+
+    return anchor;
+  };
+  const [, name = attribution, site = url] = attribution.match(/^(.*?) \((https:[^)]+)\)/) ?? [];
+  const parts = ['Text: ', link(name, site), version ? `, version ${version}, ` : ', ', link('licence', url), '.'];
+
+  return notice ? [...parts, html('details', '', html('summary', '', 'Copyright notice'), notice)] : parts;
+}
+
 /** Shows chapter 1 exactly as the dataset serves it. The text is never typed, cut or changed here. */
 function readingsDemo(root: HTMLElement) {
   const buttons = [...root.querySelectorAll('button')];
   const list = find(root, '.demo-list');
   const status = find(root, '[data-status]');
-  let current = '';
+  let request = 0;
 
   const show = async (button: HTMLButtonElement) => {
     const script = button.value;
     const path = `/text/${script}/chapters/1.json`;
-    current = script;
-
-    for (const each of buttons) {
-      each.setAttribute('aria-pressed', String(each === button));
-    }
-
-    find(root, '[data-path]').textContent = `GET ${path}`;
-    status.textContent = 'Loading';
+    request += 1;
+    const mine = request;
+    status.textContent = `Loading ${button.textContent}`;
 
     try {
-      const response = await fetch(`${API}${path}`);
+      const [{ scripts }, { verses }] = await Promise.all([
+        load<{ scripts: Script[] }>('/manifest.json'),
+        load<{ verses: Verse[] }>(path),
+      ]);
+      const license = scripts.find(({ id }) => id === script)?.license;
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+      // Without its credit a text may not be shown, and without the numbers the comparison would be a guess.
+      if (!license || (script !== 'uthmani' && verses.some((verse) => !verse.number_in_hafs?.length))) {
+        throw new Error(`${script} is not complete`);
       }
 
-      const { verses } = (await response.json()) as { verses: Verse[] };
-
       // Another button was pressed while this one was loading.
-      if (current !== script) {
+      if (mine !== request) {
         return;
       }
 
@@ -53,11 +80,16 @@ function readingsDemo(root: HTMLElement) {
           return html('li', '', html('span', '', `Verse ${verse.id} · `, same ? inHafs : html('mark', '', inHafs)), text);
         }),
       );
+      find(root, '[data-source]').replaceChildren(...creditOf(license));
+      find(root, '[data-path]').textContent = `GET ${path}`;
       status.textContent = button.dataset.about ?? '';
+
+      for (const each of buttons) {
+        each.setAttribute('aria-pressed', String(each === button));
+      }
     } catch {
-      if (current === script) {
-        list.replaceChildren();
-        status.textContent = 'The dataset did not answer. Try again in a moment.';
+      if (mine === request) {
+        status.textContent = `${button.textContent} did not load. Try again in a moment.`;
       }
     }
   };
@@ -72,7 +104,7 @@ function readingsDemo(root: HTMLElement) {
       if (entries.some((entry) => entry.isIntersecting)) {
         observer.disconnect();
 
-        if (!current) {
+        if (request === 0) {
           void show(buttons[0]!);
         }
       }
@@ -114,5 +146,5 @@ function filesDemo(root: HTMLElement) {
   draw();
 }
 
-readingsDemo(find(document, '#demo-readings'));
-filesDemo(find(document, '#demo-files'));
+demo('#demo-readings', readingsDemo);
+demo('#demo-files', filesDemo);

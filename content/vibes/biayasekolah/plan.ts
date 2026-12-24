@@ -36,6 +36,8 @@ export interface Pot {
   /** What is in the pot after the bills of each month. It ends in the month that it runs out. */
   balances: number[];
   emptyAt: number | null;
+  /** What is missing for the bills of that month. */
+  short: number;
 }
 
 /** The costs of a child born in December, who starts primary school in the July after turning 7. */
@@ -98,13 +100,13 @@ export function run(bills: number[], growth: number, monthly: number, lastSaving
     balances.push(balance);
 
     if (balance < -0.01) {
-      return { balances, emptyAt: month };
+      return { balances, emptyAt: month, short: -balance };
     }
 
     balance *= perMonth;
   }
 
-  return { balances, emptyAt: null };
+  return { balances, emptyAt: null, short: 0 };
 }
 
 /** The smallest amount that pays every bill on time, rounded up to something you can type. */

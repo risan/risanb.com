@@ -43,22 +43,13 @@ The simple way is to look at the first word: `SELECT` is fine, `DELETE` is not. 
 
 <div class="demo" id="demo-guard">
   <p class="demo-title">Would this run on production?</p>
-  <div class="demo-controls">
-    <label style="flex: 3 1 260px"><span>SQL</span><input type="text" value="SELECT 1 SHUTDOWN" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
-    <label style="flex: 1 1 130px"><span>Database</span><select><option>SQL Server</option><option>PostgreSQL</option><option>MySQL</option></select></label>
-  </div>
-  <div class="demo-bar">
-    <button type="button" data-engine="SQL Server" data-sql="SELECT 1 SHUTDOWN">No semicolon</button>
-    <button type="button" data-engine="PostgreSQL" data-sql="WITH d AS (DELETE FROM orders RETURNING *) SELECT * FROM d">Delete in a WITH</button>
-    <button type="button" data-engine="MySQL" data-sql="SELECT 1 /*!50000 INTO OUTFILE '/tmp/x' */">A comment that runs</button>
-    <button type="button" data-engine="PostgreSQL" data-sql="SELECT setval('orders_id_seq', 1)">A function</button>
-    <button type="button" data-engine="SQL Server" data-sql="SELECT note FROM log WHERE note = 'DELETE FROM orders'">Only text</button>
-  </div>
+  <div class="demo-bar" data-examples></div>
+  <div class="demo-box"><p class="demo-sub" data-engine></p><pre data-sql></pre></div>
   <div class="demo-stats" aria-live="polite">
     <div><span>Only the first word</span><strong data-simple></strong></div>
     <div><span>DBFinch</span><strong data-guard></strong><span data-reason></span></div>
   </div>
-  <p class="demo-note">The demo has the word lists of DBFinch, but only a small part of its parser. It never runs anything.</p>
+  <p class="demo-note">Each example is one of the tests of DBFinch, so these are its real answers. Nothing runs here.</p>
 </div>
 
 The first example is my favourite. SQL Server doesn't need a semicolon between two statements. So a parser reads `SELECT 1 SHUTDOWN` as a column with the name "SHUTDOWN", and the server reads it as "select 1, then turn yourself off".
@@ -96,7 +87,8 @@ All those rows are in memory, but the window only draws the ones that you can se
 <style>
   #demo-grid [data-view] { height: 220px; overflow-y: auto; border: 1px solid var(--rule); border-radius: 5px; background: var(--sunk); }
   #demo-grid [data-content] { position: relative; }
-  #demo-grid [data-content] div { position: absolute; left: 0; right: 0; display: grid; grid-template-columns: 5rem 1fr auto; gap: 12px; height: 26px; padding: 0 12px; font: 12px/26px var(--font-mono); border-bottom: 1px solid var(--rule); }
+  #demo-grid [data-content] div { position: absolute; left: 0; right: 0; display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: 12px; height: 26px; padding: 0 12px; font: 12px/26px var(--font-mono); border-bottom: 1px solid var(--rule); }
+  #demo-grid [data-content] span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   #demo-grid [data-content] span:first-child { color: var(--ink-muted); }
 </style>
 

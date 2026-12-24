@@ -1,4 +1,4 @@
-import { chart, find, html, number, svg } from '../../../src/scripts/vibes/kit';
+import { chart, demo, find, giveUp, html, number, svg } from '../../../src/scripts/vibes/kit';
 
 const VISITORS: Record<string, { ip: string; agent: string }> = {
   Ana: { ip: '203.0.113.7', agent: 'Firefox on Linux' },
@@ -49,7 +49,10 @@ function visitorsDemo(root: HTMLElement) {
 
   // One step after the other, so two quick clicks cannot mix their days.
   const run = (step: () => Promise<void> | void) => {
-    busy = busy.then(step).then(draw);
+    busy = busy.then(step).then(draw).catch((error: unknown) => {
+      giveUp(root);
+      reportError(error);
+    });
   };
 
   for (const button of root.querySelectorAll<HTMLButtonElement>('[data-visitor]')) {
@@ -165,5 +168,5 @@ function spikeDemo(root: HTMLElement) {
   busy.addEventListener('change', draw);
 }
 
-visitorsDemo(find(document, '#demo-visitors'));
-spikeDemo(find(document, '#demo-spike'));
+demo('#demo-visitors', visitorsDemo);
+demo('#demo-spike', spikeDemo);

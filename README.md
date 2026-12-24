@@ -76,7 +76,7 @@ Make a folder in `content/vibes/`. Its name is the last part of the URL.
 - Screenshots go next to it. The cards crop the cover to 16:10 from the top, and
   the social image is made from it too.
 - `demo.ts` is optional and loads only on that page. Its HTML is a
-  `<div class="demo" id="…">` in the Markdown. The helpers are in
+  `<div class="demo" id="demo-…">` in the Markdown, started with `demo()`. The helpers are in
   `src/scripts/vibes/kit.ts`, the styles in `src/styles/demo.css`.
 
 ## Notes on the migration

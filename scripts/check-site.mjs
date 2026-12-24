@@ -79,6 +79,34 @@ for (const required of REQUIRED) {
   }
 }
 
+// Every project has its page and is in the search, with its text but without the styles of its demos.
+const searchEntries = existsSync(join(DIST, 'search.json')) ? JSON.parse(readFileSync(join(DIST, 'search.json'), 'utf8')) : [];
+const projects = (await readdir(join(ROOT, 'content/vibes'), { withFileTypes: true })).filter((entry) => entry.isDirectory());
+
+for (const { name } of projects) {
+  const page = join(DIST, 'vibes', name, 'index.html');
+  const entry = searchEntries.find(({ url }) => url === `/vibes/${name}/`);
+
+  if (!existsSync(page)) {
+    problems.push(`content/vibes/${name}: no page`);
+  } else if (existsSync(join(ROOT, 'content/vibes', name, 'demo.ts')) && !/class="demo" id="demo-/.test(readFileSync(page, 'utf8'))) {
+    problems.push(`vibes/${name}/index.html: has a demo.ts, but no demo`);
+  }
+
+  if (!entry) {
+    problems.push(`search.json: no entry for vibes/${name}`);
+  } else if (/#demo-|@font-face/.test(entry.text)) {
+    problems.push(`search.json: the styles of a demo are in the text of vibes/${name}`);
+  }
+}
+
+// This tutorial writes about <style> tags. A filter for them once removed everything between two of them.
+const styleTutorial = searchEntries.find(({ url }) => url.includes('vue-tutorial-building-real-apps'));
+
+if (!styleTutorial?.text.includes('Scoped Style')) {
+  problems.push('search.json: the text between two <style> tags of the Vue tutorial is missing');
+}
+
 const files = (await walk(DIST)).filter((f) => f.endsWith('.html'));
 
 // ---------------------------------------------------------------- links -----

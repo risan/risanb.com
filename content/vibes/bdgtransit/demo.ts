@@ -1,4 +1,4 @@
-import { chart, find, svg } from '../../../src/scripts/vibes/kit';
+import { chart, demo, find, svg } from '../../../src/scripts/vibes/kit';
 import { LINES, type Line } from './k4';
 
 // The same limits, projection and order of rules as BDG Transit.
@@ -7,6 +7,11 @@ const MAX_HEADING_DIFFERENCE_DEG = 60;
 const METERS_PER_MINUTE = 20_000 / 60;
 const METERS_PER_DEGREE_LATITUDE = 111_320;
 const METERS_PER_DEGREE_LONGITUDE = METERS_PER_DEGREE_LATITUDE * Math.cos((-6.9 * Math.PI) / 180);
+
+/** How far an arrow key moves the bus. */
+const STEP_M = 50;
+/** How far the bus can go past the ends of the lines. */
+const EDGE_M = 100;
 
 type Point = [x: number, y: number];
 
@@ -39,6 +44,9 @@ function segmentsOf(line: Line): Segment[] {
 }
 
 const ROADS = LINES.map((line) => ({ ...line, segments: segmentsOf(line) }));
+
+const distanceText = (meters: number) =>
+  meters < 1000 ? `${Math.max(10, Math.round(meters / 10) * 10)} m` : `${(meters / 1000).toFixed(1)} km`;
 
 function angleBetween(a: number, b: number): number {
   const difference = Math.abs(a - b) % 360;
@@ -89,6 +97,25 @@ function directionDemo(root: HTMLElement) {
     const { from, to, startM, lengthM } = segments.findLast((segment) => segment.startM <= alongM) ?? last;
     const t = lengthM === 0 ? 0 : (alongM - startM) / lengthM;
     bus = [from[0] + t * (to[0] - from[0]), from[1] + t * (to[1] - from[1])];
+    place.setAttribute('aria-valuetext', `${place.value}% of the way to UNPAD`);
+  };
+
+  /** The slider only knows the line to UNPAD, so it shows the nearest place on it and says how far the bus is from there. */
+  const syncPlace = () => {
+    const { segments } = ROADS[0]!;
+    const last = segments.at(-1)!;
+    const { alongM, offsetM } = project(segments, bus)!;
+    place.value = String(Math.round((alongM / (last.startM + last.lengthM)) * 100));
+    const beside = offsetM >= 10 ? `, ${distanceText(offsetM)} beside that line` : '';
+    place.setAttribute('aria-valuetext', `${place.value}% of the way to UNPAD${beside}`);
+  };
+
+  /** Moves the bus, but not out of the drawing. */
+  const moveBus = (x: number, y: number) => {
+    const inside = (value: number, low: number, high: number) => Math.min(high + EDGE_M, Math.max(low - EDGE_M, value));
+    bus = [inside(x, west, east), inside(y, south, north)];
+    syncPlace();
+    draw();
   };
 
   const decide = () => {
@@ -146,9 +173,10 @@ function directionDemo(root: HTMLElement) {
 
       const next = stops.find(([, alongM]) => alongM > result.alongM);
       const remainingM = next ? next[1] - result.alongM : 0;
+      const minutes = remainingM / METERS_PER_MINUTE;
       find(root, '[data-result]').textContent = `To ${to}`;
       find(root, '[data-next]').textContent = next
-        ? remainingM < 30 ? `Arriving at ${next[0]}` : `Next stop: ${next[0]}, ${remainingM < 1000 ? `${Math.round(remainingM / 10) * 10} m` : `${(remainingM / 1000).toFixed(1)} km`}, about ${Math.max(1, Math.round(remainingM / METERS_PER_MINUTE))} min`
+        ? `${minutes < 1 ? 'Arriving at' : 'Next stop:'} ${next[0]}, ${distanceText(remainingM)}${minutes < 1 ? '' : `, about ${Math.round(minutes)} min`}`
         : 'This is the last stop.';
       find(root, '[data-reason]').textContent = result.reason;
     } else {
@@ -175,38 +203,47 @@ function directionDemo(root: HTMLElement) {
     );
     plot.append(marker);
     find(root, '[data-degrees]').textContent = `${heading.value}°`;
-    place.setAttribute('aria-valuetext', `${place.value}% of the way to UNPAD`);
     heading.setAttribute('aria-valuetext', `${heading.value} degrees, 0 is north`);
   });
 
   const moveTo = (event: PointerEvent) => {
     const bounds = holder.getBoundingClientRect();
-    bus = unproject(event.clientX - bounds.left, event.clientY - bounds.top);
-    draw();
+    moveBus(...unproject(event.clientX - bounds.left, event.clientY - bounds.top));
   };
 
   // The chart is drawn again on each move, so the pointer belongs to the holder and not to the marker.
-  let dragging = false;
+  let dragging: number | null = null;
   holder.addEventListener('pointerdown', (event) => {
-    dragging = true;
-
-    if (event.pointerType === 'mouse') {
-      holder.setPointerCapture(event.pointerId);
+    if (dragging !== null) {
+      return;
     }
 
+    dragging = event.pointerId;
+    holder.setPointerCapture(event.pointerId);
     moveTo(event);
   });
   holder.addEventListener('pointermove', (event) => {
-    if (dragging) {
+    if (event.pointerId === dragging) {
       moveTo(event);
     }
   });
 
-  for (const type of ['pointerup', 'pointercancel']) {
-    holder.addEventListener(type, () => {
-      dragging = false;
+  for (const type of ['pointerup', 'pointercancel'] as const) {
+    holder.addEventListener(type, (event) => {
+      if (event.pointerId === dragging) {
+        dragging = null;
+      }
     });
   }
+
+  holder.addEventListener('keydown', (event) => {
+    const step = { ArrowLeft: [-STEP_M, 0], ArrowRight: [STEP_M, 0], ArrowUp: [0, STEP_M], ArrowDown: [0, -STEP_M] }[event.key];
+
+    if (step) {
+      event.preventDefault();
+      moveBus(bus[0] + step[0]!, bus[1] + step[1]!);
+    }
+  });
 
   place.addEventListener('input', () => {
     follow();
@@ -277,5 +314,5 @@ function relayDemo(root: HTMLElement) {
   }
 }
 
-directionDemo(find(document, '#demo-direction'));
-relayDemo(find(document, '#demo-relay'));
+demo('#demo-direction', directionDemo);
+demo('#demo-relay', relayDemo);

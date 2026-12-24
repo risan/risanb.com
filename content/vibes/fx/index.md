@@ -44,10 +44,10 @@ Every other pair is one division in your browser:
     <label><span>for 1 of this</span><select data-base><option value="IDR">IDR, Indonesian rupiah</option><option value="SGD" selected>SGD, Singapore dollar</option><option value="MYR">MYR, Malaysian ringgit</option><option value="JPY">JPY, Japanese yen</option><option value="EUR">EUR, euro</option><option value="GBP">GBP, British pound</option><option value="AUD">AUD, Australian dollar</option><option value="USD">USD, US dollar</option><option value="XAU">XAU, ounce of gold</option></select></label>
   </div>
   <div class="demo-bar"><button type="button">Swap</button></div>
-  <div class="demo-stats"><div aria-live="polite"><span data-formula></span><strong data-answer></strong><span>average of December 2026 so far</span></div></div>
+  <div class="demo-stats"><div aria-live="polite"><span data-formula></span><strong data-answer></strong><span>from the averages of December 2026 so far</span></div></div>
   <div class="demo-chart"></div>
   <details><summary>Show December of each year</summary><table><thead><tr><th>Year</th><th>Rate</th></tr></thead><tbody></tbody></table></details>
-  <p class="demo-note">Monthly averages from the data of 24 December 2026. Before 1999 the euro is a calculated value.</p>
+  <p class="demo-note">This demo divides the monthly averages of two files, from the data of 24 December 2026. The site divides day by day, so its own monthly average can be slightly different. Before 1999 the euro is a calculated value.</p>
 </div>
 
 Put gold in there too. For the site it's just another currency, only a very expensive one.

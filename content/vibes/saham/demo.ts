@@ -1,4 +1,4 @@
-import { chart, fillTable, find, svg, tooltip } from '../../../src/scripts/vibes/kit';
+import { chart, demo, fillTable, find, scrub, svg, tooltip } from '../../../src/scripts/vibes/kit';
 import PRICES from './bbca.json';
 
 // Each row: the month, the price as traded, without the splits, and without the splits and dividends.
@@ -12,9 +12,10 @@ function adjustDemo(root: HTMLElement) {
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('button')];
   const tip = tooltip(holder);
   let view: 1 | 2 | 3 = 1;
+  const margins = { left: 46, right: 10, top: 14, bottom: 26 };
   let hover: number | null = null;
 
-  const draw = chart(holder, 250, { left: 46, right: 10, top: 14, bottom: 26 }, (plot, box) => {
+  const draw = chart(holder, 250, margins, (plot, box) => {
     const values = ROWS.map((row) => row[view]);
     const step = view === 1 ? 10_000 : 3_000;
     const top = Math.ceil(Math.max(...values) / step) * step;
@@ -56,6 +57,17 @@ function adjustDemo(root: HTMLElement) {
     }
   });
 
+  const refresh = scrub(holder, {
+    label: 'Price of BBCA by month. The arrow keys move one month, Page Up and Page Down one year.',
+    margins,
+    points: () => ROWS.length,
+    describe: (index) => `${ROWS[index]?.[0]}: ${rupiah(ROWS[index]?.[view] ?? 0)} rupiah`,
+    pick: (index) => {
+      hover = index;
+      draw();
+    },
+  });
+
   const show = (next: 1 | 2 | 3) => {
     view = next;
     const first = ROWS[0]?.[view] ?? 1;
@@ -68,23 +80,13 @@ function adjustDemo(root: HTMLElement) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.view) === view));
     }
 
+    refresh();
     draw();
   };
 
   for (const button of buttons) {
     button.addEventListener('click', () => show(Number(button.dataset.view) as 1 | 2 | 3));
   }
-
-  holder.addEventListener('pointermove', (event) => {
-    const { left, width } = holder.getBoundingClientRect();
-    const share = (event.clientX - left - 46) / (width - 56);
-    hover = Math.round(Math.min(1, Math.max(0, share)) * (ROWS.length - 1));
-    draw();
-  });
-  holder.addEventListener('pointerleave', () => {
-    hover = null;
-    draw();
-  });
 
   fillTable(
     find(root, 'tbody'),
@@ -150,5 +152,5 @@ function yearDemo(root: HTMLElement) {
   }
 }
 
-adjustDemo(find(document, '#demo-adjust'));
-yearDemo(find(document, '#demo-year'));
+demo('#demo-adjust', adjustDemo);
+demo('#demo-year', yearDemo);

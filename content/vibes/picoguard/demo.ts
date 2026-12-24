@@ -1,4 +1,4 @@
-import { chart, find, html, number, svg } from '../../../src/scripts/vibes/kit';
+import { chart, demo, find, html, number, svg } from '../../../src/scripts/vibes/kit';
 
 // The same bucket rule as src/filter/hash_set.rs in PicoGuard.
 const HASHES_PER_BUCKET = 16;
@@ -61,22 +61,27 @@ function hash(name: string): bigint {
 function lookupDemo(root: HTMLElement) {
   const RULES = ['doubleclick.net', 'app-measurement.com', 'scorecardresearch.com', 'adnxs.com', 'google-analytics.com'];
   const BITS = BigInt(bucketBits(450_000));
-  const blocked = new Set(RULES.map(hash));
+
+  /** The first bits only choose the bucket, and the next 48 are stored in it. The last two are thrown away. */
+  const place = (name: string) => {
+    const value = hash(name);
+
+    return `bucket ${value >> (64n - BITS)} · ${((value >> (16n - BITS)) & 0xffffffffffffn).toString(16).padStart(12, '0')}`;
+  };
+
+  const blocked = new Set(RULES.map(place));
   const input = find<HTMLInputElement>(root, 'input');
 
   const draw = () => {
     const name = input.value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[/:?#].*$/, '');
     const parts = name.split('.').filter(Boolean);
     const candidates = parts.map((_, index) => parts.slice(index).join('.'));
-    const match = candidates.find((candidate) => blocked.has(hash(candidate)));
+    const match = candidates.find((candidate) => blocked.has(place(candidate)));
 
     find(root, '.demo-list').replaceChildren(
       ...candidates.map((candidate) => {
-        const value = hash(candidate);
-        const bucket = Number(value >> (64n - BITS));
-        const residual = ((value >> (16n - BITS)) & 0xffffffffffffn).toString(16).padStart(12, '0');
-        const found = blocked.has(value);
-        const result = html('span', '', `bucket ${bucket} · ${residual} · ${found ? 'found' : 'no'}`);
+        const found = blocked.has(place(candidate));
+        const result = html('span', '', `${place(candidate)} · ${found ? 'found' : 'no'}`);
 
         return html('li', '', found ? html('mark', '', candidate) : html('span', '', candidate), result);
       }),
@@ -101,5 +106,5 @@ function lookupDemo(root: HTMLElement) {
   draw();
 }
 
-memoryDemo(find(document, '#demo-memory'));
-lookupDemo(find(document, '#demo-lookup'));
+demo('#demo-memory', memoryDemo);
+demo('#demo-lookup', lookupDemo);
