@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VibeGrid from '../../components/VibeGrid.astro';
+import { VIBE_GROUPS } from '../../lib/vibe-groups';
+import { getVibes } from '../../lib/vibes';
+
+const vibes = await getVibes();
+const groups = VIBE_GROUPS.map((name) => ({
+  name,
+  vibes: vibes.filter((vibe) => vibe.data.group === name),
+}));
+---
+
+<BaseLayout
+  title="Vibes | Risan Bagja"
+  description="Small tools, web apps and open datasets that I build with AI agents, and how each one works inside."
+>
+  <div class="page-head">
+    <h1>Vibes</h1>
+    <p class="lede">
+      Everyone else would call this page &ldquo;Projects&rdquo;. But I barely type the code anymore: I
+      describe what I want, a few agents build it, and we argue about the details. Here are{' '}
+      {vibes.length} things that came out of it, and the interesting part of how each one works.
+    </p>
+  </div>
+
+  {
+    groups.map((group) => (
+      <section class="section-block">
+        <h2>{group.name}</h2>
+        <VibeGrid vibes={group.vibes} />
+      </section>
+    ))
+  }
+</BaseLayout>

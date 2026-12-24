@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
+import { VIBE_GROUPS } from './lib/vibe-groups';
 
 // A post's slug maps to its URL:
 //
@@ -49,4 +50,30 @@ const about = defineCollection({
   }),
 });
 
-export const collections = { posts, about };
+/** The projects at /vibes/<folder>/. Screenshots and the optional demo.ts live next to index.md. */
+const vibes = defineCollection({
+  loader: glob({
+    pattern: '*/index.md',
+    base: './content/vibes',
+  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      /** One sentence: the dek, the meta description and the card text. */
+      tagline: z.string(),
+      /** Two or three plain sentences: what it is for, or why I made it. */
+      intro: z.string(),
+      /** When the project started; the newest comes first. */
+      date: z.coerce.date(),
+      group: z.enum(VIBE_GROUPS),
+      url: z.url(),
+      /** Only for public repositories. */
+      repo: z.url().optional(),
+      cover: image(),
+      coverAlt: z.string(),
+      features: z.array(z.object({ name: z.string(), text: z.string() })).min(3),
+      stack: z.array(z.object({ name: z.string(), use: z.string() })).min(2),
+    }),
+});
+
+export const collections = { posts, about, vibes };

@@ -25,6 +25,7 @@ const REQUIRED = [
   'posts/index.html',
   'categories/index.html',
   'tags/index.html',
+  'vibes/index.html',
   'rss.xml',
   'sitemap-index.xml',
   'favicon.svg',
@@ -78,6 +79,34 @@ for (const required of REQUIRED) {
   }
 }
 
+// Every project has its page and is in the search, with its text but without the styles of its demos.
+const searchEntries = existsSync(join(DIST, 'search.json')) ? JSON.parse(readFileSync(join(DIST, 'search.json'), 'utf8')) : [];
+const projects = (await readdir(join(ROOT, 'content/vibes'), { withFileTypes: true })).filter((entry) => entry.isDirectory());
+
+for (const { name } of projects) {
+  const page = join(DIST, 'vibes', name, 'index.html');
+  const entry = searchEntries.find(({ url }) => url === `/vibes/${name}/`);
+
+  if (!existsSync(page)) {
+    problems.push(`content/vibes/${name}: no page`);
+  } else if (existsSync(join(ROOT, 'content/vibes', name, 'demo.ts')) && !/class="demo" id="demo-/.test(readFileSync(page, 'utf8'))) {
+    problems.push(`vibes/${name}/index.html: has a demo.ts, but no demo`);
+  }
+
+  if (!entry) {
+    problems.push(`search.json: no entry for vibes/${name}`);
+  } else if (/#demo-|@font-face/.test(entry.text)) {
+    problems.push(`search.json: the styles of a demo are in the text of vibes/${name}`);
+  }
+}
+
+// This tutorial writes about <style> tags. A filter for them once removed everything between two of them.
+const styleTutorial = searchEntries.find(({ url }) => url.includes('vue-tutorial-building-real-apps'));
+
+if (!styleTutorial?.text.includes('Scoped Style')) {
+  problems.push('search.json: the text between two <style> tags of the Vue tutorial is missing');
+}
+
 const files = (await walk(DIST)).filter((f) => f.endsWith('.html'));
 
 // ---------------------------------------------------------------- links -----
@@ -104,6 +133,17 @@ for (const file of files) {
     if (!button.includes('data-pagepulse-click="Copy code"')) {
       problems.push(`${page}: a copy button without a name for Pagepulse`);
     }
+  }
+
+  // Social images are absolute URLs in `content`, which the link check below does not read.
+  // Only for the projects: some old posts name an image that was lost in the move from Hugo.
+  const socialImage = html.match(/<meta property="og:image" content="([^"]*)"/)?.[1];
+
+  if (
+    page.startsWith('vibes/') &&
+    (!socialImage?.startsWith(`${SITE}/`) || !resolves(socialImage.slice(SITE.length)))
+  ) {
+    problems.push(`${page}: broken social image -> ${socialImage ?? '(none)'}`);
   }
 
   for (const [, attr, rawValue] of html.matchAll(/\b(href|src)="([^"]*)"/g)) {

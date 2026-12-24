@@ -1,0 +1,61 @@
+---
+interface Props {
+  items: { slug: string; text: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<aside class:list={['rail', items.length > 4 && 'rail--multi']} aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    {
+      items.map((item) => (
+        <li>
+          <a href={`#${item.slug}`} data-toc-link={item.slug}>
+            {item.text}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</aside>
+
+<script>
+  // Highlight the section currently in view. Plain DOM — no framework needed,
+  // and it keeps this page zero-JS apart from these few lines.
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')].map((a) => [
+      a.dataset.tocLink!,
+      a,
+    ]),
+  );
+  const headings = [...document.querySelectorAll<HTMLElement>('.prose h2[id]')];
+
+  if (links.size && headings.length) {
+    const visible = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visible.add(entry.target.id);
+          } else {
+            visible.delete(entry.target.id);
+          }
+        }
+
+        // Mark the topmost heading currently on screen.
+        const active = headings.find((h) => visible.has(h.id))?.id;
+
+        for (const [id, link] of links) {
+          link.classList.toggle('active', id === active);
+        }
+      },
+      { rootMargin: '-96px 0px -70% 0px', threshold: 0 },
+    );
+
+    for (const heading of headings) {
+      observer.observe(heading);
+    }
+  }
+</script>

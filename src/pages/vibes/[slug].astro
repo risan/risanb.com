@@ -1,0 +1,219 @@
+---
+import { render } from 'astro:content';
+import { getImage, Image } from 'astro:assets';
+import '../../styles/demo.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Toc from '../../components/Toc.astro';
+import { getVibes, vibeUrl } from '../../lib/vibes';
+
+export async function getStaticPaths() {
+  const vibes = await getVibes();
+
+  return vibes.map((vibe, i) => ({
+    params: { slug: vibe.id },
+    props: { vibe, prev: vibes[i - 1], next: vibes[i + 1] },
+  }));
+}
+
+const { vibe, prev, next } = Astro.props;
+const { title, tagline, intro, date, group, url, repo, cover, coverAlt, features, stack } = vibe.data;
+const { Content, headings } = await render(vibe);
+
+const toc = [
+  { slug: 'features', text: 'What it does' },
+  ...headings.filter((heading) => heading.depth === 2),
+  { slug: 'stack', text: 'Built with' },
+];
+const started = date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const socialImage = await getImage({
+  src: cover,
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  position: 'left top',
+  format: 'jpg',
+  layout: 'none',
+});
+---
+
+<BaseLayout
+  title={`${title} | Risan Bagja`}
+  description={tagline}
+  ogType="article"
+  ogImage={socialImage.src}
+  activeNav="/vibes/"
+>
+  <div class="grid">
+    <Toc items={toc} />
+
+    <article class="prose" data-vibe={vibe.id}>
+      <p class="eyebrow">
+        <a href="/vibes/">Vibes</a>
+        <span class="dot">·</span>
+        <span>{group}</span>
+        <span class="dot">·</span>
+        <span>Started in {started}</span>
+      </p>
+
+      <h1>{title}</h1>
+      <p class="dek">{tagline}</p>
+
+      <p class="vibe-links">
+        <a class="primary" href={url}>Open {title}</a>
+        {repo && <a href={repo}>Source on GitHub</a>}
+      </p>
+
+      <figure>
+        <Image
+          src={cover}
+          alt={coverAlt}
+          loading="eager"
+          fetchpriority="high"
+          widths={[480, 760, 1200, 1520]}
+          sizes="(max-width: 940px) 100vw, 760px"
+        />
+        <figcaption>{coverAlt}</figcaption>
+      </figure>
+
+      <p>{intro}</p>
+
+      <h2 id="features">What it does</h2>
+      <dl class="vibe-features">
+        {
+          features.map((feature) => (
+            <div>
+              <dt>{feature.name}</dt>
+              <dd>{feature.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <Content />
+
+      <h2 id="stack">Built with</h2>
+      <table class="vibe-stack">
+        <tbody>
+          {
+            stack.map((item) => (
+              <tr>
+                <th scope="row">{item.name}</th>
+                <td>{item.use}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+
+      <nav class="nextprev" aria-label="More projects">
+        {
+          prev ? (
+            <div class="item prev">
+              <span class="label">← Previous</span>
+              <a href={vibeUrl(prev)}>{prev.data.title}</a>
+            </div>
+          ) : (
+            <div class="item placeholder" />
+          )
+        }
+        {
+          next && (
+            <div class="item next">
+              <span class="label">Next →</span>
+              <a href={vibeUrl(next)}>{next.data.title}</a>
+            </div>
+          )
+        }
+      </nav>
+    </article>
+  </div>
+</BaseLayout>
+
+<script>
+  import { giveUp } from '../../scripts/vibes/kit';
+
+  // Each project's demos are their own chunk, so a page only loads its own.
+  const demos = import.meta.glob('../../../content/vibes/*/demo.ts');
+  const slug = document.querySelector<HTMLElement>('[data-vibe]')?.dataset.vibe;
+
+  demos[`../../../content/vibes/${slug}/demo.ts`]?.().catch((error: unknown) => {
+    document.querySelectorAll('.demo').forEach(giveUp);
+    reportError(error);
+  });
+</script>
+
+<style>
+  .vibe-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .vibe-links a {
+    padding: 9px 16px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .vibe-links a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .vibe-links .primary,
+  .vibe-links .primary:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .vibe-links .primary:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  .vibe-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+    gap: 24px 32px;
+    margin: 28px 0 0;
+  }
+
+  .vibe-features dt {
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  .vibe-features dd {
+    margin: 4px 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--ink-muted);
+  }
+
+  .nextprev {
+    margin-top: 72px;
+  }
+
+  .vibe-stack th {
+    width: 32%;
+    vertical-align: top;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink);
+  }
+
+  .vibe-stack td {
+    font-size: 0.9375rem;
+    color: var(--ink-muted);
+  }
+</style>
