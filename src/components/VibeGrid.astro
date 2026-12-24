@@ -1,6 +1,6 @@
 ---
-import { Image } from 'astro:assets';
 import { vibeUrl, type Vibe } from '../lib/vibes';
+import VibeCover from './VibeCover.astro';
 
 interface Props {
   vibes: Vibe[];
@@ -13,25 +13,17 @@ const { vibes } = Astro.props;
   {
     vibes.map((vibe) => (
       <li>
-        <a href={vibeUrl(vibe)}>
-          <Image
-            src={vibe.data.cover}
-            alt=""
-            width={720}
-            height={450}
-            fit="cover"
-            position="left top"
-            sizes="(max-width: 640px) 100vw, 360px"
-          />
-          <h3>{vibe.data.title}</h3>
-          <p>{vibe.data.tagline}</p>
-          <span class="vibe-stack">
-            {vibe.data.stack
-              .slice(0, 3)
-              .map(({ name }) => name)
-              .join(' · ')}
-          </span>
-        </a>
+        <VibeCover vibe={vibe} />
+        <h3>
+          <a href={vibeUrl(vibe)}>{vibe.data.title}</a>
+        </h3>
+        <p>{vibe.data.tagline}</p>
+        <span class="vibe-stack">
+          {vibe.data.stack
+            .slice(0, 3)
+            .map(({ name }) => name)
+            .join(' · ')}
+        </span>
       </li>
     ))
   }
@@ -47,16 +39,33 @@ const { vibes } = Astro.props;
     gap: 40px 28px;
   }
 
+  .vibe-grid li {
+    position: relative;
+  }
+
   .vibe-grid a {
-    display: block;
     color: var(--ink);
     text-decoration: none;
   }
 
-  .vibe-grid img {
-    display: block;
-    width: 100%;
-    height: auto;
+  /* The whole card opens the page. The link is not around it, because the cover has a button. */
+  .vibe-grid a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .vibe-grid a:focus-visible {
+    outline: none;
+  }
+
+  .vibe-grid a:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: 6px;
+    border-radius: 2px;
+  }
+
+  .vibe-grid :global(img) {
     aspect-ratio: 16 / 10;
     object-fit: cover;
     object-position: left top;
@@ -82,11 +91,11 @@ const { vibes } = Astro.props;
     color: var(--ink-muted);
   }
 
-  .vibe-grid a:hover h3 {
+  .vibe-grid li:hover a {
     color: var(--accent);
   }
 
-  .vibe-grid a:hover img {
+  .vibe-grid li:hover :global(img) {
     border-color: var(--accent);
   }
 

@@ -1,9 +1,10 @@
 ---
 import { render } from 'astro:content';
-import { getImage, Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import '../../styles/demo.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Toc from '../../components/Toc.astro';
+import VibeCover from '../../components/VibeCover.astro';
 import { getVibes, vibeUrl } from '../../lib/vibes';
 
 export async function getStaticPaths() {
@@ -64,14 +65,7 @@ const socialImage = await getImage({
       </p>
 
       <figure>
-        <Image
-          src={cover}
-          alt={coverAlt}
-          loading="eager"
-          fetchpriority="high"
-          widths={[480, 760, 1200, 1520]}
-          sizes="(max-width: 940px) 100vw, 760px"
-        />
+        <VibeCover vibe={vibe} large />
         <figcaption>{coverAlt}</figcaption>
       </figure>
 

@@ -6,8 +6,8 @@ date: 2026-10-24
 group: Tools
 url: https://picoguard.risanb.com/
 repo: https://github.com/risan/picoguard
-cover: ./dashboard.webp
-coverAlt: The dashboard, with the last 24 hours of queries
+cover: ./cover.webp
+coverAlt: The homepage, where Pico stops the ads at the door
 features:
   - name: Covers the whole house
     text: You point the router at it once. There is nothing to install on the phones, TVs or consoles.
@@ -33,6 +33,9 @@ stack:
   - name: Plain HTML and JavaScript
     use: The status page is built into the binary, without a framework.
 ---
+
+![The dashboard, with the last 24 hours of queries](dashboard.webp)
+
 ## A list without the names
 
 A good blocklist has around 450,000 names. A normal list of strings is an expensive way to keep them: the text is 19 characters on average, and Rust needs 24 bytes more for each string just to know where the text is.

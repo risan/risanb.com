@@ -18,3 +18,10 @@ export async function getVibes(): Promise<Vibe[]> {
 export function vibeUrl(vibe: Vibe): string {
   return `/vibes/${vibe.id}/`;
 }
+
+const videos = import.meta.glob<string>('../../content/vibes/*/cover.mp4', { query: '?url', import: 'default', eager: true });
+
+/** The moving version of the cover, for projects that have a cover.mp4. */
+export function vibeVideo(vibe: Vibe): string | undefined {
+  return videos[`../../content/vibes/${vibe.id}/cover.mp4`];
+}

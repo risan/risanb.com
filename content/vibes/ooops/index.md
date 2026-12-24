@@ -6,8 +6,8 @@ date: 2026-12-20
 group: Tools
 url: https://ooops.risanb.com/
 repo: https://github.com/risan/ooops
-cover: ./issues.webp
-coverAlt: The issue list, with made-up errors from three apps
+cover: ./cover.webp
+coverAlt: The homepage, with made-up errors
 features:
   - name: One issue, not 10,000 errors
     text: Repeats are counted inside your app first. The same bug stays the same issue after a new build.
@@ -33,6 +33,9 @@ stack:
   - name: trace-mapping
     use: Finds the original position of a stack frame, in the browser.
 ---
+
+![The issue list, with made-up errors from three apps](issues.webp)
+
 ## The part I already wrote about
 
 Most of the design comes from one limit: the free plan of D1 allows 100,000 written rows per day, and one bad loop can use that up in minutes. How Ooops! stays far below it is a story of its own, with two demos: [Building an Error Tracker on Cloudflare's Free Plan](/posts/building-an-error-tracker-on-cloudflares-free-plan/).
