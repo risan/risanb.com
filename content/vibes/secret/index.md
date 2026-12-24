@@ -1,7 +1,7 @@
 ---
 title: Secret
 tagline: Send a password with a link that opens once and then deletes itself.
-intro: It's easy to paste a password into a chat. It works, and then the password stays there for years. With Secret you paste it into a page, get a link, and send that. After the other person opens it, the link is dead.
+intro: It's easy to paste a password into a chat. It works, and then the password stays there for years. With Secret you paste it into a page, get a link, and send that. By default it opens once, and then the link is dead.
 date: 2026-11-11
 group: Web apps
 url: https://secret.risanb.com/
@@ -66,7 +66,7 @@ This demo runs the same steps inside this page. Create a link, look at what the 
 
 When you paste a link into a chat, the app often opens it first to show a preview. With a page that shows the secret right away, the preview would be the one and only view.
 
-So opening the link doesn't open the secret. That only happens when somebody clicks the button. And if two people click at the same moment, only one of them gets it.
+So opening the link doesn't open the secret. That only happens when somebody clicks the button. And if two people click at the same moment and only one view is left, only one of them gets it.
 
 ## Is a short passphrase useful?
 

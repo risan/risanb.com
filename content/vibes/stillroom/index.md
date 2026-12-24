@@ -48,8 +48,8 @@ call: Free, without an account or ads. Put on your headphones and stay for one s
 There is no playlist. You give the composer a word, and it writes a song: the chords, the tune, the bass, the drums and even a title. The same word always gives the same song. Press play, then jump between the parts:
 
 <style>
-  #demo-song .sections { display: flex; gap: 3px; margin-top: 14px; }
-  #demo-song .sections button { flex: 1 1 0; min-width: 0; padding: 8px 2px; border-radius: 4px; font-size: 12px; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+  #demo-song .sections { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 14px; }
+  #demo-song .sections button { flex: 1 1 44px; padding: 8px 4px; border-radius: 4px; font-size: 12px; white-space: nowrap; }
   #demo-song .key { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; }
   #demo-song .key i { width: 14px; height: 8px; border-radius: 2px; }
   #demo-song [data-play] { min-width: 86px; border-color: var(--ink); background: var(--ink); color: var(--paper); }
@@ -62,6 +62,7 @@ There is no playlist. You give the composer a word, and it writes a song: the ch
   <div class="demo-chart"></div>
   <p class="demo-sub" style="margin-top: 8px"><span class="key"><i style="background: var(--two)"></i>tune</span><span class="key"><i style="background: var(--one)"></i>chords</span><span class="key"><i style="background: var(--ink)"></i>bass</span></p>
   <p class="demo-sub" style="margin-top: 6px" data-same aria-live="polite"></p>
+  <p class="demo-sub" data-problem role="alert"></p>
   <p class="demo-note">Real songs from the composer of Stillroom. The sound here is only three simple beeps and some noise. The room plays them with recorded instruments.</p>
 </div>
 

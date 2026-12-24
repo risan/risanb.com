@@ -1,7 +1,7 @@
 ---
 title: DBFinch
 tagline: A small SQL client for Windows that is careful with production.
-intro: Everybody has a story about the wrong window. You think it's the test database, and it isn't. DBFinch opens SQL Server, PostgreSQL and MySQL from one file of about 15 MB, and it is built around that story. On production it can look, but it can't touch.
+intro: Everybody has a story about the wrong window. You think it's the test database, and it isn't. DBFinch opens SQL Server, PostgreSQL and MySQL from one file of about 15 MB, and it is built around that story. On production it starts in a mode that can look, but not touch.
 featured: 1
 date: 2026-12-20
 group: Tools

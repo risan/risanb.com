@@ -20,6 +20,9 @@
   --rule: #e4ded3;
   --accent: #c8502e;
   --accent-soft: #e0a48f;
+  /* For small text, and behind white text. */
+  --accent-text: #a63f20;
+  --accent-fill: #b4451f;
   --measure: 74ch;
   --font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -34,6 +37,7 @@ html.dark {
   --rule: #2a2b2f;
   --accent: #e06b47;
   --accent-soft: #783c2a;
+  --accent-text: #ea7f5e;
 }
 
 /* ------------------------------------------------------------------ base -- */

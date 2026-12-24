@@ -281,3 +281,17 @@ html.dark .prose .demo {
     font-size: 17px;
   }
 }
+
+/* A demo is empty until its script fills it. */
+@media (scripting: none) {
+  .prose .demo > :not(.demo-title) {
+    /* A demo can have its own styles, by its id. */
+    display: none !important;
+  }
+
+  .prose .demo::after {
+    content: 'This part is interactive, so it needs JavaScript. The text around it does not.';
+    color: var(--ink-muted);
+    font-size: 13px;
+  }
+}

@@ -4,6 +4,8 @@ import songs from './songs.json';
 type Song = (typeof songs)[number];
 
 const [CHORDS, BASS, LEAD, KICK, SNARE] = [0, 1, 2, 3, 4];
+/** Nobody plays exactly on time, so the first notes of a part can come a little before it. */
+const EARLY = 0.1;
 const COLORS = ['var(--one)', 'var(--ink)', 'var(--two)'];
 
 /** Three oscillators and some noise. It plays from a beat of the song until `stop`. */
@@ -12,6 +14,8 @@ class Player {
   private output?: GainNode;
   private noise?: AudioBuffer;
   private timer = 0;
+  /** Counts the starts and stops. */
+  private run = 0;
   private started = 0;
   private from = 0;
   private song?: Song;
@@ -24,11 +28,19 @@ class Player {
     return this.from + (Math.max(0, this.context.currentTime - this.started) * this.song.bpm) / 60;
   }
 
-  start(song: Song, from: number, ended: () => void): void {
+  /** False when something else was pressed before the sound could start. */
+  async start(song: Song, from: number, ended: () => void): Promise<boolean> {
     this.stop();
+    const { run } = this;
     this.context ??= new AudioContext();
     const { context } = this;
-    void context.resume();
+    // Without a sound card this promise can wait forever.
+    await Promise.race([context.resume(), new Promise((_, reject) => window.setTimeout(() => reject(new Error('No sound')), 3000))]);
+
+    if (run !== this.run) {
+      return false;
+    }
+
     this.noise ??= this.makeNoise(context);
     const output = context.createGain();
     output.gain.value = 0.5;
@@ -36,9 +48,9 @@ class Player {
     this.output = output;
     this.song = song;
     this.from = from;
-    this.started = context.currentTime + 0.08;
+    this.started = context.currentTime + 0.15;
 
-    const notes = song.notes.filter(([beat = 0]) => beat >= from);
+    const notes = song.notes.filter(([beat = 0]) => beat >= from - EARLY);
     let next = 0;
     const schedule = () => {
       const soon = (this.beat ?? 0) + song.bpm / 60;
@@ -56,9 +68,12 @@ class Player {
 
     schedule();
     this.timer = window.setInterval(schedule, 200);
+
+    return true;
   }
 
   stop(): void {
+    this.run += 1;
     window.clearInterval(this.timer);
     this.output?.disconnect();
     this.output = undefined;
@@ -137,15 +152,14 @@ demo('#demo-song', (root) => {
   let song = songs[0]!;
   let section = 1;
   let playing = false;
+  let sections: HTMLButtonElement[] = [];
 
   const choices = songs.map((candidate) => {
     const button = html('button', '', `“${candidate.seed}”`);
     button.type = 'button';
     button.addEventListener('click', () => {
       stop();
-      song = candidate;
-      section = 1;
-      show();
+      choose(candidate);
     });
 
     return button;
@@ -166,7 +180,7 @@ demo('#demo-song', (root) => {
 
     for (const part of [CHORDS, BASS, LEAD]) {
       for (const [beat = 0, length = 0, own, , ...notes] of song.notes) {
-        if (own !== part || beat < start - 0.1 || beat >= start + beats - 0.1) {
+        if (own !== part || beat < start - EARLY || beat >= start + beats - EARLY) {
           continue;
         }
 
@@ -191,30 +205,36 @@ demo('#demo-song', (root) => {
   });
 
   const parts = find(root, '.sections');
+  let frame = 0;
 
-  function show(): void {
+  function choose(next: Song): void {
+    song = next;
+    section = 1;
     choices.forEach((button, index) => button.setAttribute('aria-pressed', String(songs[index] === song)));
     find(root, '[data-title]').textContent = song.title;
     find(root, '[data-about]').textContent = `${song.style}, ${song.key}, ${song.bpm} beats per minute`;
-    parts.replaceChildren(
-      ...song.sections.map(([name, , beats], index) => {
-        const button = html('button', '', String(name));
-        button.type = 'button';
-        button.style.flexGrow = String(beats);
-        button.setAttribute('aria-pressed', String(index === section));
-        button.addEventListener('click', () => {
-          section = index;
+    sections = song.sections.map(([name, , beats], index) => {
+      const button = html('button', '', String(name));
+      button.type = 'button';
+      button.style.flexGrow = String(beats);
+      button.setAttribute('aria-label', `${name}, part ${index + 1} of ${song.sections.length}`);
+      button.addEventListener('click', () => {
+        section = index;
+        show();
 
-          if (playing) {
-            begin();
-          }
+        if (playing) {
+          void begin();
+        }
+      });
 
-          show();
-        });
+      return button;
+    });
+    parts.replaceChildren(...sections);
+    show();
+  }
 
-        return button;
-      }),
-    );
+  function show(): void {
+    sections.forEach((button, index) => button.setAttribute('aria-pressed', String(index === section)));
     const [name] = song.sections[section]!;
     const twins = song.sections.filter(([other]) => other === name).length;
     find(root, '[data-same]').textContent =
@@ -222,24 +242,35 @@ demo('#demo-song', (root) => {
     redraw();
   }
 
-  function begin(): void {
+  async function begin(): Promise<void> {
     playing = true;
     play.textContent = 'Stop';
-    player.start(song, Number(song.sections[section]![1]), stop);
+    find(root, '[data-problem]').textContent = '';
+
+    try {
+      if (await player.start(song, Number(song.sections[section]![1]), stop)) {
+        cancelAnimationFrame(frame);
+        follow();
+      }
+    } catch {
+      if (!playing) {
+        return;
+      }
+
+      stop();
+      find(root, '[data-problem]').textContent = 'Your browser could not start the sound.';
+    }
   }
 
   function stop(): void {
     playing = false;
+    cancelAnimationFrame(frame);
     play.textContent = 'Play';
     player.stop();
     holder.querySelector('.head')?.setAttribute('visibility', 'hidden');
   }
 
   function follow(): void {
-    if (!playing) {
-      return;
-    }
-
     const beat = player.beat ?? 0;
     const now = song.sections.findLastIndex(([, start]) => Number(start) <= beat);
 
@@ -250,11 +281,11 @@ demo('#demo-song', (root) => {
 
     const [, start, beats] = song.sections[section] as [string, number, number];
     const head = holder.querySelector('.head');
-    const place = ((beat - start) / beats) * holder.clientWidth;
+    const place = Math.max(0, (beat - start) / beats) * holder.clientWidth;
     head?.setAttribute('x1', String(place));
     head?.setAttribute('x2', String(place));
     head?.setAttribute('visibility', 'visible');
-    requestAnimationFrame(follow);
+    frame = requestAnimationFrame(follow);
   }
 
   play.addEventListener('click', () => {
@@ -264,9 +295,8 @@ demo('#demo-song', (root) => {
       return;
     }
 
-    begin();
-    follow();
+    void begin();
   });
 
-  show();
+  choose(song);
 });

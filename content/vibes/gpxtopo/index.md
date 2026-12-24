@@ -75,7 +75,7 @@ The number on a poster stays there for years, so it should be right. For the cli
     <div><span>The route without noise</span><strong data-real></strong></div>
   </div>
   <div class="demo-chart"></div>
-  <p class="demo-note">Example routes with simulated noise, and a point every 30 to 70 metres.</p>
+  <p class="demo-note">Example routes with simulated noise, and on average a point every 35 to 59 metres.</p>
 </div>
 
 Central Park has some small hills, but it's not the Alps. All the small mistakes go up and down, and only the ups are counted. So GPXTopo first takes the average of a few points, and then ignores each climb that is smaller than 3 metres.

@@ -42,7 +42,7 @@ A train can't climb like a car. Steel wheels on steel rails start to slip, so th
   <div class="demo-chart" data-plan></div>
   <div class="demo-controls"><label><span>Position of the train</span><input type="range" min="0" max="660" value="90"></label></div>
   <div class="demo-stats">
-    <div><span>Height above the lower track</span><strong data-height></strong></div>
+    <div><span>Compared to the lower track</span><strong data-height></strong></div>
     <div><span>On the rails so far</span><strong data-distance></strong></div>
     <div><span>Turned to the right</span><strong data-turn></strong></div>
   </div>

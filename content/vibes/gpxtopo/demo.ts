@@ -44,7 +44,8 @@ demo('#demo-poster', (root) => {
     const length = own
       ? own.slice(1).reduce((sum, [x = 0, y = 0], index) => sum + Math.hypot(x - own![index]![0]!, y - own![index]![1]!), 0) / 40
       : chosen.km;
-    const poster = svg('svg', { viewBox: '0 0 400 500', role: 'img', 'aria-label': own ? 'A poster of your own line' : `A poster of ${chosen.name}` });
+    const label = `${own ? 'A poster of your own line' : `A poster of ${chosen.name}, ${chosen.place}`}, ${length.toFixed(1)} km`;
+    const poster = svg('svg', { viewBox: '0 0 400 500', role: 'img', 'aria-label': label });
     poster.append(svg('rect', { width: 400, height: 500, fill: look.paper }));
 
     // Hills around the route, only for the picture.
@@ -90,29 +91,32 @@ demo('#demo-poster', (root) => {
     draw();
   });
 
-  let drawing = false;
+  /** The pointer that draws, and what was on the poster before it. */
+  let pointer: number | null = null;
+  let before: number[][] | null = null;
   const place = (event: PointerEvent) => {
     const { left, top, width } = stage.firstElementChild!.getBoundingClientRect();
     const zoom = 400 / width;
 
-    return [Math.round((event.clientX - left) * zoom), Math.min(372, Math.round((event.clientY - top) * zoom))];
+    const inside = (value: number, end: number) => Math.min(end, Math.max(0, Math.round(value * zoom)));
+
+    return [inside(event.clientX - left, 400), inside(event.clientY - top, 372)];
   };
 
   // The poster is drawn again on each move, so its frame listens.
   stage.addEventListener('pointerdown', (event) => {
-    if (!(event.target as Element).closest('svg')) {
+    if (pointer !== null || !(event.target as Element).closest('svg')) {
       return;
     }
 
     event.preventDefault();
     stage.setPointerCapture(event.pointerId);
-    drawing = true;
+    pointer = event.pointerId;
+    before = own;
     own = [place(event)];
-    pressRoute(null);
-    draw();
   });
   stage.addEventListener('pointermove', (event) => {
-    if (!drawing || !own) {
+    if (event.pointerId !== pointer || !own) {
       return;
     }
 
@@ -121,18 +125,23 @@ demo('#demo-poster', (root) => {
 
     if (Math.hypot(x - lastX, y - lastY) > 4) {
       own.push([x, y]);
+      pressRoute(null);
       draw();
     }
   });
 
-  for (const name of ['pointerup', 'pointercancel']) {
-    stage.addEventListener(name, () => {
-      drawing = false;
+  for (const name of ['pointerup', 'pointercancel'] as const) {
+    stage.addEventListener(name, (event) => {
+      if (event.pointerId !== pointer) {
+        return;
+      }
 
-      // A click without a line would leave an empty poster.
-      if (own && own.length < 3) {
-        own = null;
-        pressRoute(route);
+      pointer = null;
+
+      // A click or an interrupted line brings back what was there.
+      if (name === 'pointercancel' || !own || own.length < 3) {
+        own = before;
+        pressRoute(own ? null : route);
         draw();
       }
     });

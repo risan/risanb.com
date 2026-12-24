@@ -66,7 +66,7 @@ The calculation starts at today's price and works backwards. The price for this 
 
 ## Why every stock looks expensive in spring
 
-The P/E ratio is the price of a share divided by the profit of one year. But the reports count from January. The one of September has nine months in it, the one of March only three:
+The P/E ratio is the price of a share divided by the profit that belongs to that one share, for a year. But the reports count from January. The one of September has nine months in it, the one of March only three:
 
 <div class="demo" id="demo-year">
   <p class="demo-title">Profit of BBCA, in trillion rupiah</p>

@@ -57,7 +57,7 @@ That source is gone now, and there is a gate before each update. When a calculat
 
 ## 34,782 pairs in 186 files
 
-With 187 currencies there are 34,782 ways to ask "how much is this in that". Storing them all would be silly. So there is one file per currency, against the US dollar, and every other pair is one division in your browser:
+With 187 currencies there are 34,782 ways to ask "how much is this in that". Storing them all would be silly. So there is one file per currency, against the US dollar. The dollar itself needs none. Every other pair is one division in your browser:
 
 <div class="demo" id="demo-cross">
   <p class="demo-title">Two files, one division</p>

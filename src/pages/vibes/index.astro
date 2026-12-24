@@ -7,10 +7,10 @@ import { VIBE_GROUPS } from '../../lib/vibe-groups';
 import { getVibes, vibeUrl } from '../../lib/vibes';
 
 const vibes = await getVibes();
-const featured = vibes.filter((vibe) => vibe.data.featured);
+const featured = vibes.filter((vibe) => vibe.data.featured !== undefined);
 const groups = VIBE_GROUPS.map((name) => ({
   name,
-  vibes: vibes.filter((vibe) => vibe.data.group === name && !vibe.data.featured),
+  vibes: vibes.filter((vibe) => vibe.data.group === name && vibe.data.featured === undefined),
 }));
 const link = (id: string) => {
   const vibe = vibes.find((candidate) => candidate.id === id);
@@ -62,7 +62,7 @@ const link = (id: string) => {
         <h4>Find the answer sheet</h4>
         <p>
           Agents are great when something can tell them that they are wrong. <a href={link('picoguard')}>PicoGuard</a>{' '}
-          had to give the same answers as AdGuard Home for 13.5 million queries.
+          answered 13.5 million queries next to AdGuard Home, and each difference needed a reason.
         </p>
       </li>
       <li>

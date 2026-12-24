@@ -26,7 +26,7 @@ features:
     text: A job compares my copies with the originals.
 before:
   when: '2018'
-  text: The first version was a small npm package. It was still downloaded 257,458 times in the last 12 months, so a mistake in here ends up in a lot of apps. That makes you careful.
+  text: The first version was a small npm package. It was still downloaded about 257,000 times in 2026, so a mistake in here ends up in a lot of apps. That makes you careful.
   url: https://www.npmjs.com/package/quran-json
   link: The old package
 stack:

@@ -1,16 +1,19 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Quran JSON: the opening line in three typefaces, inside a JSON file</title>
+<title>Quran JSON: the opening line in two typefaces, inside a JSON file</title>
 <link rel="stylesheet" href="scene.css">
 <style>
   body { background: #0d3b3a; color: #f6efdc; font-family: 'JetBrains Mono'; }
   .key { font-size: 46px; font-weight: 500; color: #7fb8a8; white-space: pre; }
   .key b { font-weight: 700; color: #f2c66d; }
-  .verse { inset: 214px 40px auto; height: 220px; display: grid; place-items: center; direction: rtl; font-size: 124px; line-height: 1; white-space: nowrap; }
+  .quote { color: #f6efdc; }
+  .verse { inset: 214px 150px auto; height: 220px; display: grid; place-items: center; direction: rtl; font-size: 112px; line-height: 1; white-space: nowrap; }
 </style>
 <canvas></canvas>
 <p class="at key" style="left: 64px; top: 56px">{ <b>"id"</b>: 1,</p>
-<p class="at key" style="left: 119px; top: 120px"><b>"text"</b>: </p>
+<p class="at key" style="left: 119px; top: 120px"><b>"text"</b>:</p>
+<p class="at key quote" style="left: 119px; top: 292px">"</p>
+<p class="at key quote" style="right: 64px; top: 292px">",</p>
 <p class="at verse" lang="ar" style="font-family: Amiri"></p>
 <p class="at verse" lang="ar" style="font-family: Scheherazade"></p>
 <p class="at key" style="left: 119px; top: 500px"><b>"scripts"</b>: 15,</p>

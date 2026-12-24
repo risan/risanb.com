@@ -11,7 +11,7 @@ const shots = features.filter((feature) => feature.shot);
 const rest = features.filter((feature) => !feature.shot);
 ---
 
-{/* One picture at a time, without a script: the radio buttons decide which one is on top. On a phone all are shown. */}
+{/* One picture at a time, without a script: the radio buttons decide which one is on top. On a phone and in an old browser all are shown, without the buttons. */}
 {
   shots.length > 0 && (
     <fieldset class="tour" style={`--steps: ${shots.length}`}>
@@ -50,8 +50,11 @@ const rest = features.filter((feature) => !feature.shot);
     border: 0;
   }
 
-  .tour legend,
   .tour input {
+    display: none;
+  }
+
+  .tour legend {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -84,56 +87,67 @@ const rest = features.filter((feature) => !feature.shot);
     background: var(--sunk);
   }
 
-  @media (min-width: 640px) {
-    .tour {
-      grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
-      gap: 0 20px;
-      /* The place of the picture. The labels sit below it. */
-      padding-top: calc(62.5cqw + 14px);
-    }
+  @supports selector(:has(*)) and (width: 1cqw) {
+    @media (min-width: 640px) {
+      .tour input {
+        position: absolute;
+        display: block;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
 
-    .tour label {
-      padding-top: 14px;
-      border-top: 2px solid var(--rule);
-      cursor: pointer;
-      transition: border-color 0.2s ease;
-    }
+      .tour {
+        grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+        gap: 0 20px;
+        /* The place of the picture. The labels sit below it. */
+        padding-top: calc(62.5cqw + 14px);
+      }
 
-    .tour label:hover {
-      border-color: var(--accent-soft);
-    }
+      .tour label {
+        padding-top: 14px;
+        border-top: 2px solid var(--rule);
+        cursor: pointer;
+        transition: border-color 0.2s ease;
+      }
 
-    .tour label:has(:checked) {
-      border-color: var(--accent);
-    }
+      .tour label:hover {
+        border-color: var(--accent-soft);
+      }
 
-    .tour label:has(:focus-visible) {
-      outline: 2px solid var(--accent);
-      outline-offset: 6px;
-      border-radius: 2px;
-    }
+      .tour label:has(:checked) {
+        border-color: var(--accent);
+      }
 
-    .tour label:not(:has(:checked)) strong {
-      color: var(--ink-muted);
-    }
+      .tour label:has(:focus-visible) {
+        outline: 2px solid var(--accent);
+        outline-offset: 6px;
+        border-radius: 2px;
+      }
 
-    .tour :global(img) {
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: 62.5cqw;
-      margin: 0;
-      object-fit: contain;
-      opacity: 0;
-      visibility: hidden;
-      transition:
-        opacity 0.3s ease,
-        visibility 0.3s;
-    }
+      .tour label:not(:has(:checked)) strong {
+        color: var(--ink-muted);
+      }
 
-    .tour label:has(:checked) :global(img) {
-      opacity: 1;
-      visibility: visible;
+      .tour :global(img) {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 62.5cqw;
+        margin: 0;
+        object-fit: contain;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.3s ease,
+          visibility 0.3s;
+      }
+
+      .tour label:has(:checked) :global(img) {
+        opacity: 1;
+        visibility: visible;
+      }
     }
   }
 

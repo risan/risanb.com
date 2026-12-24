@@ -66,7 +66,7 @@ So the calculator plays the whole plan, month by month, and looks for the smalle
 
 Now move the growth to 2%, about what a bank deposit gives after tax, and you need 4.24 million instead. The 8% is an assumption and not a promise, so you can change it.
 
-Then try the public schools. Primary school is free there, so you can stop saving in November 2039, eight years before the last bill.
+Then go back to 8% and try the public schools. Primary school is free there, so you can stop saving in November 2039, eight years before the last bill.
 
 ## The bill that comes next month
 

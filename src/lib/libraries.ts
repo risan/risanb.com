@@ -27,7 +27,7 @@ export const LIBRARIES: Library[] = [
     year: 2018,
     text: 'All 262 flag emoji with their code, name and picture, in one file.',
     install: 'npm install country-flag-emoji-json',
-    count: '45,729 downloads this year',
+    count: '45,000 downloads in 2026',
   },
   {
     name: 'sentiment-analysis',

@@ -17,7 +17,9 @@
 
   const months = await (await fetch('../content/vibes/saham/bbca.json')).json();
   const pen = canvas('canvas');
-  const cliff = months.findIndex(([month]) => month === '2021-10');
+  // The other points are months. These two are the days before and after the split, as in the story.
+  const cliff = months.findIndex(([month]) => month === '2021-10') + 1;
+  months.splice(cliff - 1, 0, ['2021-10-12', 36_600, 36_600 / 5], ['2021-10-13', 7_525, 7_525]);
   const x = (index) => mix(64, 1136, index / (months.length - 1));
 
   scene(13, (time) => {

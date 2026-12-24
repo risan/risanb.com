@@ -45,9 +45,13 @@ export const GET: APIRoute = async () => {
         vibe.data.intro,
         ...vibe.data.features.map(({ name, text }) => `${name}. ${text}`),
         vibe.data.coverAlt,
+        vibe.data.before && `${vibe.data.before.when}. ${vibe.data.before.text}`,
         withoutStyles(vibe.body ?? ''),
         ...vibe.data.stack.map(({ name, use }) => `${name}. ${use}`),
-      ].join('\n\n'),
+        vibe.data.call,
+      ]
+        .filter(Boolean)
+        .join('\n\n'),
     ),
   }));
 

@@ -28,7 +28,7 @@ before:
   text: This started as a tiny API for fund prices, and I typed every line of it. I rebuilt it in October 2026, and this time the question was a harder one. Are these two the same fund?
 stack:
   - name: Astro
-    use: Builds every page and every API file ahead of time.
+    use: Builds every page and the JSON API ahead of time.
   - name: Node.js
     use: The scrapers use only what is built in, except for reading PDFs.
   - name: GitHub Actions
@@ -74,7 +74,7 @@ There is no database. Every morning at about 5, the scrapers write CSV files to 
   <p class="demo-note">Only the files per fund. The home page, fonts and the rest are not counted.</p>
 </div>
 
-So the two CSV files are not files anymore. A small Worker makes them from the JSON when someone asks. [Saham ID](/vibes/saham/) and [FX](/vibes/fx/) work the same way.
+So the two CSV files are not files anymore. A small Worker makes them from the JSON when someone asks. [Saham ID](/vibes/saham/) does the same.
 
 ## What it is not
 

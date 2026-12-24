@@ -11,6 +11,12 @@ const VIADUCT = [645, 755] as const;
 const CROSSING = [688, 1105] as const;
 // Two locomotives and six panorama coaches.
 const CARS = [16.9, 16.9, 16.5, 16.5, 16.5, 16.5, 16.5, 16.5];
+const TRAIN = CARS.reduce((sum, length) => sum + length, 0);
+const [EAST, SOUTH] = [0, 1].map((axis) => track.map((point) => point[axis]!)) as [number[], number[]];
+const LEFT = Math.min(...EAST);
+const WIDE = Math.max(...EAST) - LEFT;
+const TOP = Math.min(...SOUTH);
+const TALL = Math.max(...SOUTH) - TOP;
 
 function at(distance: number): { x: number; z: number; height: number } {
   const position = Math.min(track.length - 1.001, Math.max(0, (distance - FIRST) / STEP));
@@ -44,11 +50,14 @@ demo('#demo-spiral', (root) => {
   const slider = find<HTMLInputElement>(root, 'input');
 
   const redraw = chart(find(root, '[data-plan]'), 330, { left: 0, right: 0, top: 0, bottom: 0 }, (plot, box) => {
-    const scale = Math.min(box.width / 330, 1.45);
+    // The widest line needs some room at the edges.
+    const scale = Math.min((box.width - 16) / WIDE, (box.height - 16) / TALL);
+    const left = (box.width - WIDE * scale) / 2;
+    const top = (box.height - TALL * scale) / 2;
     const point = (distance: number) => {
       const { x, z } = at(distance);
 
-      return `${(box.width / 2 + x * scale).toFixed(1)} ${(box.height / 2 - 6 + z * scale).toFixed(1)}`;
+      return `${(left + (x - LEFT) * scale).toFixed(1)} ${(top + (z - TOP) * scale).toFixed(1)}`;
     };
     const line = (from: number, to: number) => {
       const points = [];
@@ -96,12 +105,16 @@ demo('#demo-spiral', (root) => {
   const update = () => {
     const head = START + Number(slider.value);
     const { height } = at(head);
-    find(root, '[data-height]').textContent = `${Math.max(0, height - at(CROSSING[1]).height).toFixed(1)} m`;
+    const above = height - at(CROSSING[1]).height;
+    const level = `${Math.abs(above).toFixed(1)} m ${above < -0.05 ? 'lower' : 'higher'}`;
+    const turn = `${number(Math.max(0, turned(START, head)))}°`;
+    find(root, '[data-height]').textContent = level;
     find(root, '[data-distance]').textContent = `${number(head - START)} m`;
-    find(root, '[data-turn]').textContent = `${number(Math.max(0, turned(START, head)))}°`;
-    const below = head - 132 < CROSSING[1] && head > CROSSING[1];
+    find(root, '[data-turn]').textContent = turn;
+    slider.setAttribute('aria-valuetext', `${number(head - START)} metres on the rails, ${level} than the lower track, turned ${turn} to the right`);
+    const below = head - TRAIN < CROSSING[1] && head > CROSSING[1];
     find(root, '[data-where]').textContent =
-      head > VIADUCT[0] && head - 132 < VIADUCT[1]
+      head > VIADUCT[0] && head - TRAIN < VIADUCT[1]
         ? 'On the viaduct, nine arches in a curve.'
         : below
           ? `Under the viaduct. ${number(CROSSING[1] - CROSSING[0])} m of rails later, the train is ${(at(CROSSING[0]).height - at(CROSSING[1]).height).toFixed(1)} m lower at the same place.`

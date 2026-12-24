@@ -36,7 +36,7 @@ call: Free and open source. The free plan of Cloudflare is enough for around 7,0
 ---
 ## Counting people without knowing them
 
-To count visitors you have to recognize a second visit, and that's what the cookie is normally for. Pagepulse mixes the IP address and the browser name with a random value instead, and only keeps a short code. The same person gets the same code all day. At midnight the random value is thrown away.
+To count visitors you have to recognize a second visit, and that's what the cookie is normally for. Pagepulse mixes the IP address and the browser name with a random value instead, and only keeps a short code. The same browser on the same network gets the same code all day. At midnight UTC the random value is thrown away.
 
 Let Ana and Budi open a few pages, then go to the next day:
 
@@ -53,7 +53,7 @@ Let Ana and Budi open a few pages, then go to the next day:
   <p class="demo-note">This is the real calculation, SHA-256 cut to 16 characters. It runs in your browser with two made-up visitors.</p>
 </div>
 
-Once the random value is gone, nobody can make the old codes again, not even me. The price is that Ana on Monday and Ana on Tuesday are two different visitors. I think that's fair.
+Once the random value is gone, nobody can make the old codes again, not even me. The price is that Ana on Monday and Ana on Tuesday are two different visitors, and two people with the same browser in one office look like one. I think that's fair.
 
 ## The page you closed too early
 
