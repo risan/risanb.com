@@ -98,7 +98,7 @@ for (const file of files) {
   }
 
   // An update of expressive-code can change its markup, and then Pagepulse would stop counting without an error.
-  for (const [button] of html.matchAll(/<button title="Copy to clipboard"[^>]*>/g)) {
+  for (const [button] of html.matchAll(/<button title="Copy to clipboard"(?:[^>"]|"[^"]*")*>/g)) {
     copyButtonCount += 1;
 
     if (!button.includes('data-pagepulse-click="Copy code"')) {
