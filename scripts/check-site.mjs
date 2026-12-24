@@ -82,6 +82,7 @@ const files = (await walk(DIST)).filter((f) => f.endsWith('.html'));
 
 // ---------------------------------------------------------------- links -----
 let linkCount = 0;
+let copyButtonCount = 0;
 
 for (const file of files) {
   const html = readFileSync(file, 'utf8');
@@ -94,6 +95,15 @@ for (const file of files) {
 
   if (trackers.join('\n') !== expected) {
     problems.push(`${page}: expected the analytics script ${expected}, got: ${trackers.join(' ') || '(none)'}`);
+  }
+
+  // An update of expressive-code can change its markup, and then Pagepulse would stop counting without an error.
+  for (const [button] of html.matchAll(/<button title="Copy to clipboard"[^>]*>/g)) {
+    copyButtonCount += 1;
+
+    if (!button.includes('data-pagepulse-click="Copy code"')) {
+      problems.push(`${page}: a copy button without a name for Pagepulse`);
+    }
   }
 
   for (const [, attr, rawValue] of html.matchAll(/\b(href|src)="([^"]*)"/g)) {
@@ -123,6 +133,10 @@ for (const file of files) {
       problems.push(`${page}: broken ${attr} -> ${value}`);
     }
   }
+}
+
+if (copyButtonCount === 0) {
+  problems.push('no copy button found: the check for the Pagepulse names no longer fits the markup');
 }
 
 // ----------------------------------------------------------------- feeds ----
