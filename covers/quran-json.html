@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Quran JSON: the opening line in three typefaces, inside a JSON file</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+  body { background: #0d3b3a; color: #f6efdc; font-family: 'JetBrains Mono'; }
+  .key { font-size: 46px; font-weight: 500; color: #7fb8a8; white-space: pre; }
+  .key b { font-weight: 700; color: #f2c66d; }
+  .verse { inset: 214px 40px auto; height: 220px; display: grid; place-items: center; direction: rtl; font-size: 124px; line-height: 1; white-space: nowrap; }
+</style>
+<canvas></canvas>
+<p class="at key" style="left: 64px; top: 56px">{ <b>"id"</b>: 1,</p>
+<p class="at key" style="left: 119px; top: 120px"><b>"text"</b>: </p>
+<p class="at verse" lang="ar" style="font-family: Amiri"></p>
+<p class="at verse" lang="ar" style="font-family: Scheherazade"></p>
+<p class="at key" style="left: 119px; top: 500px"><b>"scripts"</b>: 15,</p>
+<p class="at key" style="left: 119px; top: 564px"><b>"translations"</b>: 130,</p>
+<p class="at key" style="left: 119px; top: 628px"><b>"language"</b>: <span data-language></span> }</p>
+<script type="module">
+  import { $, canvas, during, scene } from './scene.js';
+
+  const [verse] = (await (await fetch('data/verses.json')).json()).uthmani;
+  const verses = document.querySelectorAll('.verse');
+  const LANGUAGES = ['English', 'Indonesia', 'Türkçe', 'Français', 'Kiswahili', 'Español', 'Bosanski', 'Deutsch', 'Svenska', 'Italiano'];
+  const SECONDS = 12;
+  const pen = canvas('canvas');
+
+  for (const element of verses) {
+    element.textContent = verse;
+  }
+
+  /** The eight-pointed star of tile work, as two squares. */
+  function star(cx, cy, size, turn) {
+    for (const angle of [0, Math.PI / 4]) {
+      pen.beginPath();
+
+      for (let corner = 0; corner < 4; corner += 1) {
+        const at = angle + turn + (corner * Math.PI) / 2;
+        pen.lineTo(cx + Math.cos(at) * size, cy + Math.sin(at) * size);
+      }
+
+      pen.closePath();
+      pen.stroke();
+    }
+  }
+
+  scene(SECONDS, (time) => {
+    pen.clearRect(0, 0, 1200, 750);
+    pen.lineWidth = 1.6;
+
+    for (let row = 0; row < 6; row += 1) {
+      for (let column = 0; column < 9; column += 1) {
+        const glow = 0.1 + 0.09 * Math.sin((time / SECONDS) * Math.PI * 2 + column * 0.7 + row * 0.9);
+        pen.strokeStyle = `rgb(127 184 168 / ${glow})`;
+        star(column * 150, row * 150, 75, ((time / SECONDS) * Math.PI) / 2);
+      }
+    }
+
+    const second = during(time, 5.6, 11.6, 0.9);
+    verses[0].style.opacity = 1 - second;
+    verses[1].style.opacity = second;
+    $('[data-language]').textContent = `"${LANGUAGES[Math.floor((time / SECONDS) * LANGUAGES.length)]}"`;
+  });
+</script>

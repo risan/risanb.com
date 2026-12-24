@@ -5,6 +5,7 @@ import '../../styles/demo.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Toc from '../../components/Toc.astro';
 import VibeCover from '../../components/VibeCover.astro';
+import VibeTour from '../../components/VibeTour.astro';
 import { getVibes, vibeUrl } from '../../lib/vibes';
 
 export async function getStaticPaths() {
@@ -17,11 +18,11 @@ export async function getStaticPaths() {
 }
 
 const { vibe, prev, next } = Astro.props;
-const { title, tagline, intro, date, group, url, repo, cover, coverAlt, features, stack } = vibe.data;
+const { title, tagline, intro, date, group, url, repo, cover, coverAlt, before, call, stack } = vibe.data;
 const { Content, headings } = await render(vibe);
 
 const toc = [
-  { slug: 'features', text: 'What it does' },
+  ...(before ? [{ slug: 'before', text: 'Before the agents' }] : []),
   ...headings.filter((heading) => heading.depth === 2),
   { slug: 'stack', text: 'Built with' },
 ];
@@ -71,33 +72,48 @@ const socialImage = await getImage({
 
       <p>{intro}</p>
 
-      <h2 id="features">What it does</h2>
-      <dl class="vibe-features">
+      <div class="tour-frame">
+        <VibeTour vibe={vibe} />
+      </div>
+
+      {
+        before && (
+          <aside class="before">
+            <h2 id="before">Before the agents</h2>
+            <p>
+              <b>{before.when}.</b> {before.text}
+              {before.url && (
+                <>
+                  {' '}
+                  <a href={before.url}>{before.link}</a>
+                </>
+              )}
+            </p>
+          </aside>
+        )
+      }
+
+      <Content />
+
+      <h2 id="stack">Built with</h2>
+      <dl class="vibe-stack">
         {
-          features.map((feature) => (
+          stack.map((item) => (
             <div>
-              <dt>{feature.name}</dt>
-              <dd>{feature.text}</dd>
+              <dt>{item.name}</dt>
+              <dd>{item.use}</dd>
             </div>
           ))
         }
       </dl>
 
-      <Content />
-
-      <h2 id="stack">Built with</h2>
-      <table class="vibe-stack">
-        <tbody>
-          {
-            stack.map((item) => (
-              <tr>
-                <th scope="row">{item.name}</th>
-                <td>{item.use}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <div class="call">
+        <div>
+          <p class="call-title">Try {title.replace(/!$/, '')}</p>
+          <p>{call}</p>
+        </div>
+        <a href={url}>{url.replace(/^https:\/\/|\/.*$/g, '')}</a>
+      </div>
 
       <nav class="nextprev" aria-label="More projects">
         {
@@ -172,42 +188,110 @@ const socialImage = await getImage({
     background: var(--accent);
   }
 
-  .vibe-features {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
-    gap: 24px 32px;
-    margin: 28px 0 0;
+  /* The tour measures its picture by the width of the article. */
+  .tour-frame {
+    container-type: inline-size;
   }
 
-  .vibe-features dt {
-    font-weight: 600;
-    font-size: 1rem;
+  .before {
+    margin: 48px 0 0;
+    padding: 20px 24px 22px;
+    border-left: 3px solid var(--accent);
+    background: var(--sunk);
   }
 
-  .vibe-features dd {
-    margin: 4px 0 0;
-    font-size: 0.9375rem;
-    line-height: 1.65;
-    color: var(--ink-muted);
+  .before h2 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .before p {
+    margin: 10px 0 0;
   }
 
   .nextprev {
     margin-top: 72px;
   }
 
-  .vibe-stack th {
-    width: 32%;
-    vertical-align: top;
-    font-family: var(--font-sans);
+  .vibe-stack {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 0 28px;
+    margin: 20px 0 0;
+  }
+
+  .vibe-stack div {
+    padding: 12px 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .vibe-stack dt {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .vibe-stack dd {
+    margin: 4px 0 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+
+  .call {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px 32px;
+    margin-top: 56px;
+    padding: 28px 30px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .call > div {
+    flex: 1 1 260px;
+  }
+
+  .call p {
+    margin: 6px 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    opacity: 0.8;
+  }
+
+  .call .call-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.75rem;
+    line-height: 1.15;
+    opacity: 1;
+  }
+
+  .call a {
+    padding: 11px 20px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #fff;
     font-size: 0.9375rem;
     font-weight: 600;
-    letter-spacing: 0;
-    text-transform: none;
+    text-decoration: none;
+  }
+
+  .call a:hover {
+    background: var(--paper);
     color: var(--ink);
   }
 
-  .vibe-stack td {
-    font-size: 0.9375rem;
-    color: var(--ink-muted);
+  .call a:focus-visible {
+    outline: 2px solid var(--paper);
+    outline-offset: 3px;
   }
 </style>

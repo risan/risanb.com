@@ -6,9 +6,11 @@ interface Props {
   vibe: Vibe;
   /** The big picture at the top of the project's own page, not a card. */
   large?: boolean;
+  /** A card that takes half of the page. */
+  wide?: boolean;
 }
 
-const { vibe, large = false } = Astro.props;
+const { vibe, large = false, wide = false } = Astro.props;
 const { cover, coverAlt } = vibe.data;
 const video = vibeVideo(vibe);
 ---
@@ -28,11 +30,8 @@ const video = vibeVideo(vibe);
       <Image
         src={cover}
         alt=""
-        width={720}
-        height={450}
-        fit="cover"
-        position="left top"
-        sizes="(max-width: 640px) 100vw, 360px"
+        widths={[360, 540, 720, 1080]}
+        sizes={wide ? '(max-width: 860px) 100vw, 540px' : '(max-width: 640px) 100vw, 360px'}
       />
     )
   }

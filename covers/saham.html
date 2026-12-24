@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Saham ID: the crash that was not one</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+  body { background: #fbdcc6; color: #1f1410; font-family: 'Schibsted Grotesk'; }
+  h1 { left: 64px; top: 48px; font-size: 104px; font-weight: 800; line-height: .98; letter-spacing: -.045em; }
+  .tag { font-size: 42px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+</style>
+<canvas></canvas>
+<h1 class="at" data-ask>Down 79%<br>in one night?</h1>
+<h1 class="at" data-answer>No. Each share<br>became five.</h1>
+<p class="at tag" data-high>Rp 36,600</p>
+<p class="at tag" data-low style="color: #b3122a">Rp 7,525</p>
+<script type="module">
+  import { $, canvas, during, ease, between, mix, scene } from './scene.js';
+
+  const months = await (await fetch('../content/vibes/saham/bbca.json')).json();
+  const pen = canvas('canvas');
+  const cliff = months.findIndex(([month]) => month === '2021-10');
+  const x = (index) => mix(64, 1136, index / (months.length - 1));
+
+  scene(13, (time) => {
+    // 0: as it was traded. 1: without the splits.
+    const part = ease(between(time, 4, 5.6)) * (1 - ease(between(time, 11, 12.6)));
+    const top = mix(41_500, 13_600, part);
+    const values = months.map(([, traded, whole]) => mix(traded, whole, part));
+    const y = (value) => 700 - (value / top) * 430;
+
+    pen.clearRect(0, 0, 1200, 750);
+    pen.fillStyle = '#f4c5a6';
+    pen.beginPath();
+    pen.moveTo(x(0), 750);
+    values.forEach((value, index) => pen.lineTo(x(index), y(value)));
+    pen.lineTo(1136, 750);
+    pen.fill();
+    pen.fillRect(1136, y(values.at(-1)), 64, 750);
+    pen.fillRect(0, y(values[0]), 64, 750);
+
+    pen.lineWidth = 9;
+    pen.lineJoin = 'round';
+    pen.lineCap = 'round';
+    pen.strokeStyle = '#1f1410';
+    pen.beginPath();
+    values.forEach((value, index) => (index === cliff ? pen.moveTo(x(index), y(value)) : pen.lineTo(x(index), y(value))));
+    pen.stroke();
+    // The fall gets its own colour until it turns out that there was none.
+    pen.strokeStyle = `rgb(${mix(179, 31, part)} ${mix(18, 20, part)} ${mix(42, 16, part)})`;
+    pen.lineWidth = mix(14, 9, part);
+    pen.beginPath();
+    pen.moveTo(x(cliff - 1), y(values[cliff - 1]));
+    pen.lineTo(x(cliff), y(values[cliff]));
+    pen.stroke();
+
+    $('[data-ask]').style.opacity = 1 - during(time, 3.9, 12.4, 0.5);
+    $('[data-answer]').style.opacity = during(time, 4.6, 11.7, 0.5);
+    const tags = 1 - during(time, 3.7, 12.8, 0.4);
+
+    for (const [name, index, side] of [['high', cliff - 1, -1], ['low', cliff, 1]]) {
+      const tag = $(`[data-${name}]`);
+      tag.style.opacity = tags;
+      tag.style.left = `${side < 0 ? x(index) - tag.offsetWidth + 36 : x(index) - 8}px`;
+      tag.style.top = `${side < 0 ? y(values[index]) - 72 : y(values[index]) + 14}px`;
+    }
+  });
+</script>

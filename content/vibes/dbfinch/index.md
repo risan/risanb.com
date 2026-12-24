@@ -1,7 +1,8 @@
 ---
 title: DBFinch
 tagline: A small SQL client for Windows that is careful with production.
-intro: DBFinch opens SQL Server, PostgreSQL and MySQL databases from one file of about 15 MB, without an installer. You can browse tables, run queries and edit rows. Most database clients do that too, so the interesting part is everything that it refuses to do.
+intro: Everybody has a story about the wrong window. You think it's the test database, and it isn't. DBFinch opens SQL Server, PostgreSQL and MySQL from one file of about 15 MB, and it is built around that story. On production it can look, but it can't touch.
+featured: 1
 date: 2026-12-20
 group: Tools
 url: https://dbfinch.risanb.com/
@@ -9,40 +10,41 @@ repo: https://github.com/risan/dbfinch
 cover: ./cover.webp
 coverAlt: The homepage, with a drawing of the app and a made-up shop database
 features:
-  - name: Three databases, one window
-    text: SQL Server, PostgreSQL and MySQL. Paste a connection URL and it fills in the form.
-  - name: Queries in tabs
-    text: Completion that knows your tables, a history you can search, and Esc to stop a slow query.
-  - name: Edit rows like a spreadsheet
-    text: You see the exact SQL before it runs, and all changes go in one transaction.
-  - name: Production is read-only
-    text: A connection tagged Prod gets a red bar and starts without the right to write.
+  - name: Ask
+    text: Tabs, completion that knows your tables, and Esc to stop a slow query.
+    shot: ./query.webp
+    alt: A query and its result, on a made-up shop database
+  - name: Edit
+    text: Like a spreadsheet, but you see the exact SQL before it runs.
+    shot: ./edit.webp
+    alt: The SQL of two changed cells, shown before it runs. From the website of DBFinch
+  - name: Stay safe
+    text: Production has a red bar and starts without the right to write.
+    shot: ./production.webp
+    alt: A blocked DELETE on production. From the website of DBFinch
+  - name: Paste a URL
+    text: It fills in the connection form for you.
   - name: Copy it anywhere
-    text: Results as TSV, CSV, JSON or INSERT statements.
+    text: As TSV, CSV, JSON or INSERT statements.
   - name: Signed updates
-    text: It checks for a new version once a day and only installs one that is signed with my key.
+    text: A new version must be signed with my key.
+before:
+  when: High school
+  text: Three of us built a CMS for our school website, and I explained to a jury how it stops SQL injection. The question from back then is the same one here. What can somebody type into this box?
 stack:
   - name: Rust
-    use: The whole app, one .exe without a runtime to install next to it.
+    use: The whole app, one .exe.
   - name: egui
     use: Draws the window with the graphics card. There is no browser inside.
-  - name: Tokio
-    use: Runs the database work away from the window, so a slow query never freezes it.
-  - name: tiberius, tokio-postgres, mysql_async
-    use: The drivers for the three databases.
   - name: sqlparser
-    use: Reads the SQL before the server does, for the read-only check.
+    use: Reads the SQL before the server does.
   - name: Windows Credential Manager
     use: Keeps the passwords.
+call: Free and open source, one file for Windows. It isn't code signed yet, so Windows shows a warning the first time.
 ---
+## Would this run on production?
 
-![A query and its result, on a made-up shop database](query.webp)
-
-## What does read-only mean?
-
-Everybody has a story about the wrong window. You think it's the test database, and it isn't. So a production connection should refuse everything that writes.
-
-The simple way is to look at the first word: `SELECT` is fine, `DELETE` is not. Try it:
+The simple way to protect a database is to look at the first word. `SELECT` is fine, `DELETE` is not. Try it:
 
 <div class="demo" id="demo-guard">
   <p class="demo-title">Would this run on production?</p>
@@ -57,25 +59,17 @@ The simple way is to look at the first word: `SELECT` is fine, `DELETE` is not. 
 
 The first example is my favourite. SQL Server doesn't need a semicolon between two statements. So a parser reads `SELECT 1 SHUTDOWN` as a column with the name "SHUTDOWN", and the server reads it as "select 1, then turn yourself off".
 
-DBFinch parses the SQL and only accepts statements that are known to read. Then it goes through the words again to find the things that hide inside a query. If it can't understand the text, it doesn't run it. This means that a valid but unusual query is sometimes refused, and I think that's the right side to be wrong on.
+DBFinch only accepts statements that are known to read, then goes through the words again to find what hides inside. If it can't understand the text, it doesn't run it. Sometimes it refuses a query that was fine, and I think that's the right side to be wrong on.
 
-On PostgreSQL and MySQL the query also runs inside a read-only transaction, so the server checks too. SQL Server doesn't have those. That's why the guard is still not a guarantee: for that, use a database account that can only read.
-
-![A blocked DELETE on production. This picture is the drawing of the app from its website](production.webp)
+It's a seat belt, not a guarantee. For that, use a database account that can only read.
 
 ## One change, one row
 
-When you edit a cell, DBFinch writes an `UPDATE` with the primary key of that row. But the table on your screen can be old, and somebody else may have deleted the row in the meantime.
+The table on your screen can be old, and somebody else may have deleted the row in the meantime. So after each edit DBFinch checks how many rows were changed. If the answer is not exactly 1, it rolls back everything and tells you to load the table again.
 
-So after each statement it checks how many rows were changed. If the answer is not exactly 1, it rolls back everything and tells you to load the table again. A table without a primary key can't be edited at all, because there is no safe way to say which row you mean.
+## 50,000 rows, a few on the screen
 
-![The SQL before it runs, also from the website](edit.webp)
-
-## 50,000 rows in a small window
-
-A query without a limit on a big table is an easy way to fill the memory of your PC. DBFinch stops reading after 1,000 rows, or up to 50,000 if you change the setting, and always at 40 MB. Then it tells the server to stop as well.
-
-All those rows are in memory, but the window only draws the ones that you can see:
+Big results are fast because of a small lie. All the rows are in memory, but the window only draws the ones that you can see:
 
 <div class="demo" id="demo-grid">
   <p class="demo-title">A result with 50,000 rows</p>
@@ -87,6 +81,13 @@ All those rows are in memory, but the window only draws the ones that you can se
   <div class="demo-bar" style="margin-bottom: 0"><button type="button" data-top>First row</button><button type="button" data-end>Last row</button></div>
   <p class="demo-note">The same idea in HTML, with made-up rows. Scroll, or use the arrow keys.</p>
 </div>
+
+It also stops reading at 1,000 rows, or up to 50,000 if you ask for it. A query without a limit is an easy way to fill the memory of your PC.
+
+## What it doesn't have
+
+No charts, no diagrams, no import, and only Windows. There are bigger clients that do all of that well.
+
 <style>
   #demo-grid [data-view] { height: 220px; overflow-y: auto; border: 1px solid var(--rule); border-radius: 5px; background: var(--sunk); }
   #demo-grid [data-content] { position: relative; }
@@ -94,9 +95,3 @@ All those rows are in memory, but the window only draws the ones that you can se
   #demo-grid [data-content] span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   #demo-grid [data-content] span:first-child { color: var(--ink-muted); }
 </style>
-
-The rows themselves are not stored cell by cell. Each column is one long piece of text, with a list of where each value ends. That's 4 bytes per cell on top of the text, instead of 24 bytes for a normal Rust string.
-
-## What to know before you try it
-
-It's only for Windows, and the file isn't code signed yet, so Windows shows a warning the first time. It's also young, and it has no charts, no diagrams and no import. If you need those, there are bigger clients that do it well.

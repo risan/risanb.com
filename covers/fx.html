@@ -1,0 +1,121 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>FX: one pound in dollars, engraved like a banknote</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+  body { background: radial-gradient(circle at 74% 34%, #f7f4e2, #dbe6d2 75%); color: #17392f; font-family: Fraunces; }
+  .label { left: 78px; top: 70px; font-size: 50px; font-weight: 500; letter-spacing: -.01em; }
+  .value { left: 70px; top: 112px; font-size: 190px; font-weight: 600; line-height: 1; letter-spacing: -.045em; font-variant-numeric: lining-nums tabular-nums; font-variation-settings: 'opsz' 144; }
+  .year { left: 730px; width: 400px; top: 158px; text-align: center; font-size: 132px; font-weight: 700; line-height: 1; letter-spacing: -.03em; color: #8d3b27; font-variant-numeric: lining-nums tabular-nums; font-variation-settings: 'opsz' 144; }
+</style>
+<canvas></canvas>
+<p class="at label">One pound was</p>
+<p class="at value"></p>
+<p class="at year"></p>
+<script type="module">
+  import { $, between, canvas, clamp, ease, mix, scene } from './scene.js';
+
+  const years = await (await fetch('data/gbp.json')).json();
+  const pen = canvas('canvas');
+  const SECONDS = 15;
+  const LEFT = 62;
+  const RIGHT = 1138;
+  const FLOOR = 684;
+  const x = (index) => mix(LEFT, RIGHT, index / (years.length - 1));
+  const y = (value) => FLOOR - (value / 10.4) * 330;
+  const at = (position) => {
+    const index = Math.min(years.length - 2, Math.floor(position));
+
+    return mix(years[index][1], years[index + 1][1], position - index);
+  };
+
+  /** One closed curve of a guilloche, the lace pattern that is hard to copy. */
+  function lace(cx, cy, radius, depth, petals, color) {
+    pen.strokeStyle = color;
+    pen.lineWidth = 0.9;
+
+    for (let line = 0; line < 12; line += 1) {
+      pen.beginPath();
+
+      for (let step = 0; step <= 720; step += 1) {
+        const angle = (step / 720) * Math.PI * 2;
+        const distance = radius + depth * Math.sin(petals * angle + (line / 12) * Math.PI * 2) * (0.72 + 0.28 * Math.cos(petals * 2 * angle));
+        pen.lineTo(cx + Math.cos(angle) * distance, cy + Math.sin(angle) * distance);
+      }
+
+      pen.stroke();
+    }
+  }
+
+  function wave() {
+    pen.strokeStyle = 'rgb(47 107 87 / .2)';
+    pen.lineWidth = 0.9;
+
+    for (let line = 0; line < 26; line += 1) {
+      pen.beginPath();
+
+      for (let px = 30; px <= 1170; px += 6) {
+        pen.lineTo(px, 190 + Math.sin(px / 92 + (line / 26) * Math.PI * 2) * 74 * Math.sin(px / 310 + 0.6) + (line - 13) * 2.5);
+      }
+
+      pen.stroke();
+    }
+  }
+
+  scene(SECONDS, (time) => {
+    // The first second and a half shows the whole story, then it is written again.
+    const wipe = ease(between(time, 1.6, 2.4));
+    const position = time < 2.4 ? years.length - 1 : clamp(between(time, 2.6, 13.6)) * (years.length - 1);
+    const shown = time < 2.4 ? 1 - wipe : 1;
+
+    pen.clearRect(0, 0, 1200, 750);
+    pen.strokeStyle = '#2f6b57';
+    pen.lineWidth = 2.5;
+    pen.strokeRect(22, 22, 1156, 706);
+    pen.lineWidth = 0.8;
+    pen.strokeRect(30, 30, 1140, 690);
+    wave();
+    lace(930, 226, 176, 26, 14, 'rgb(141 59 39 / .5)');
+    lace(930, 226, 124, 38, 9, 'rgb(47 107 87 / .42)');
+    pen.fillStyle = '#f5f3e0';
+    pen.beginPath();
+    pen.ellipse(930, 226, 176, 78, 0, 0, Math.PI * 2);
+    pen.fill();
+
+    pen.globalAlpha = shown;
+    // The area under the line is shaded with thin strokes, as an engraver would do it.
+    pen.strokeStyle = '#2f6b57';
+    pen.lineWidth = 1.5;
+
+    for (let index = 0; index <= position; index += 0.8) {
+      const top = y(at(index));
+      pen.beginPath();
+      pen.moveTo(x(index), FLOOR);
+      pen.lineTo(x(index), top);
+      pen.stroke();
+    }
+
+    pen.strokeStyle = '#17392f';
+    pen.lineWidth = 7;
+    pen.lineJoin = 'round';
+    pen.beginPath();
+
+    for (let index = 0; index < position; index += 1) {
+      pen.lineTo(x(index), y(years[index][1]));
+    }
+
+    pen.lineTo(x(position), y(at(Math.min(position, years.length - 1.0001))));
+    pen.stroke();
+    const value = at(Math.min(position, years.length - 1.0001));
+    pen.fillStyle = '#8d3b27';
+    pen.beginPath();
+    pen.arc(x(position), y(value), 14, 0, Math.PI * 2);
+    pen.fill();
+    pen.globalAlpha = 1;
+
+    const year = years[Math.round(position)];
+    $('.year').textContent = year[0];
+    $('.value').textContent = `$${year[1].toFixed(2)}`;
+    $('.label').textContent = year[0] === 2026 ? 'One pound is' : 'One pound was';
+  });
+</script>

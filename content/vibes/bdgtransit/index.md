@@ -1,42 +1,48 @@
 ---
 title: BDG Transit
 tagline: Shows where the city buses in Bandung are right now, and when the next one comes.
-intro: Bandung has city buses with GPS, but a rider at the stop only wants to know one thing, when is the next one here? BDG Transit answers that for all 8 routes of Metro Jabar Trans. It is not an official app, and the site is in Indonesian. Later I added the local trains and the angkot, the small shared minivans that go everywhere.
+intro: Bandung has city buses with GPS, but a rider at the stop only wants to know one thing, when is the next one here? BDG Transit answers that for all 8 routes of Metro Jabar Trans. It is not an official app, and the site is in Indonesian.
 date: 2026-10-16
 group: Web apps
 url: https://bdgtransit.risanb.com/
-cover: ./route.webp
-coverAlt: Corridor 4 with its live buses, and the minutes to each stop
+cover: ./cover.webp
+coverAlt: The bus routes of Bandung, with buses on them. Map data © OpenStreetMap contributors
 features:
   - name: Live buses
-    text: Every bus of 6 corridors and 2 feeder routes, moving on the map and on a line diagram.
-  - name: The next bus at your stop
-    text: A board for each of the 344 stops, with the distance and the minutes for each bus.
-  - name: Follow your ride
-    text: Tell it which bus you are in and where you get off, and it counts the stops for you.
+    text: On the map and on a line, with the minutes to each of the 344 stops.
+    shot: ./route.webp
+    alt: Corridor 4 with its live buses, and the minutes to each stop
   - name: Angkot by color
-    text: Pick the colors that you see on the van, and it finds the route.
-  - name: Commuter Line
-    text: The timetable of the local trains, starting from the current time.
+    text: Pick the colors of the van that you see, and it finds the route.
+    shot: ./angkot.webp
+    alt: Green with a yellow stripe, 4 angkot routes match
+  - name: Follow your ride
+    text: Say where you get off, and it counts the stops for you.
+  - name: Local trains
+    text: The timetable, starting from the current time.
   - name: No account
-    text: Your favorite stops and routes stay in the browser.
+    text: Your favorite stops stay in the browser.
+before:
+  when: '2018'
+  text: Somebody in a PHP Facebook group asked how to follow a user on a map, and my answer became a post with one moving dot. This is the same dot, in a bus.
+  url: /posts/track-user-location-google-maps/
+  link: The old post
 stack:
   - name: Astro and Vue
-    use: Static pages for every route and stop, with live parts on top.
-  - name: Cloudflare Durable Objects
+    use: Pages for every route and stop, with live parts on top.
+  - name: Durable Objects
     use: One small object holds the live data for all visitors.
-  - name: Server-Sent Events
-    use: Push each new position to the open pages.
   - name: MapLibre GL
-    use: The map, with free tiles from OpenFreeMap and my own colors.
+    use: The map, with free tiles from OpenFreeMap.
   - name: OpenStreetMap
     use: The lines and the stops of every route.
+call: Free, without an account. Even from far away it's nice to watch the buses go around.
 ---
 ## A dot is not a bus
 
-GPS gives you a dot. To say "4 minutes", you need to know which way that dot is going, and that is harder than it sounds. Both directions of a route often use the same street. A bus that just passed your stop and a bus that is about to arrive can be at the same place on the map.
+GPS gives you a dot. To say "4 minutes", you need to know which way that dot is going. Both directions often use the same street, so a bus that just passed your stop and a bus that is about to arrive can be at the same place on the map.
 
-There are two clues. A bus can say where it goes, like the sign above the windshield. When it doesn't, there is still the heading, the direction in which it drives. This is corridor 4 with the same rules as the site. Drag the bus around, or turn it. The arrow keys work too:
+There are two clues: the sign on the bus, when it has one, and the direction in which it drives. Drag the bus around, or turn it:
 
 <div class="demo" id="demo-direction">
   <p class="demo-title">Which way is this bus going?</p>
@@ -58,17 +64,13 @@ There are two clues. A bus can say where it goes, like the sign above the windsh
   <p class="demo-note">The lines and stops are real, the bus is not. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
 </div>
 
-The bus has to be within 150 meters of a line. When the sign says nothing, its heading may differ up to 60 degrees from the street. That looks generous. But GPS between buildings is not exact, and a bus on a roundabout points everywhere for a moment. A bus that fits no line isn't put on the route at all. I'd rather miss a bus than promise one that drives away from you.
+A bus that fits no line isn't shown on the route at all. I'd rather miss a bus than promise one that drives away from you.
 
-## The minutes are simple on purpose
-
-After that, the distance to your stop is measured along the line, not straight through the houses. Then it's divided by 20 km/h. That's all, there is no traffic data in it.
-
-So the number is a guess, and in a traffic jam it is too optimistic. That's why the distance is always next to it. And a bus that hasn't sent its position for 10 minutes is not counted as live anymore, because an old dot is worse than no dot.
+The minutes are simple on purpose. It's the distance along the line, divided by 20 km/h. In a traffic jam that is too optimistic, so the distance is always next to it.
 
 ## One connection for everybody
 
-The positions come in as a stream. If every visitor opened their own connection to the source, a busy morning would be a lot of traffic for a server that isn't mine.
+The bus server isn't mine. If every visitor opened their own connection, a busy morning would be a lot of traffic for somebody else:
 
 <div class="demo" id="demo-relay">
   <p class="demo-title">Who connects to the source?</p>
@@ -79,16 +81,14 @@ The positions come in as a stream. If every visitor opened their own connection 
   <p class="demo-note">A drawing of the idea, nothing here is connected to the real buses.</p>
 </div>
 
-The relay is a Durable Object, basically one small program that Cloudflare runs in one place for all visitors. It remembers only the newest position of each bus and passes every update on. When the last visitor leaves, it waits a moment, closes the connection and goes to sleep. When nobody is looking, it does nothing and costs nothing.
+The relay remembers the newest position of each bus and passes it on. When the last visitor leaves, it closes the connection and goes to sleep.
 
-## Finding an angkot by its color
+## The green one with the yellow stripe
 
-People in Bandung know an angkot by its paint, not by its number. You wait for the green one with the yellow stripe. So the search for angkot starts with the colors, and each result has a small drawing of the van in its own paint.
+An angkot is a small shared minivan that goes everywhere. People in Bandung know them by their paint, not by their number, so the search starts with the colors.
 
-![Green with a yellow stripe: 4 angkot routes match](angkot.webp)
-
-There is no official list of these colors online. I collected 206 routes from public sources and photos, and found the colors for 104 of them. Each route shows its sources and how sure the color is, and routes that don't run anymore are hidden by default.
+There is no official list of these colors online. I collected 206 routes from public sources and photos, and found the colors for 104 of them.
 
 ## What it can't do
 
-It depends on data that I don't control, so it can stop working on any day. There is no trip planner that combines buses, angkot and trains. And the trains only follow the timetable, so a late train still looks on time.
+It depends on data that I don't control, so it can stop working on any day. And the trains only follow the timetable, so a late train still looks on time.

@@ -5,40 +5,46 @@ intro: It's easy to paste a password into a chat. It works, and then the passwor
 date: 2026-11-11
 group: Web apps
 url: https://secret.risanb.com/
-cover: ./create.webp
-coverAlt: Writing a secret, with made-up data
+cover: ./cover.webp
+coverAlt: A sealed letter that opens once and then turns to ash
 features:
-  - name: Opens once
-    text: Or up to 10 times, if you choose so. After the last view the row is deleted from the database.
-  - name: Expires by itself
-    text: After 1 hour, 1 day, 3 days or 7 days, even when nobody opened it.
-  - name: Encrypted in the browser
-    text: The server gets scrambled text. It never gets the key, the passphrase or the secret.
+  - name: Write
+    text: Choose how many times it opens, and for how long it lives.
+    shot: ./create.webp
+    alt: Writing a secret, with made-up data
+  - name: Send
+    text: The key is a part of the link. Changed your mind? Burn it now.
+    shot: ./link.webp
+    alt: The link, right after it was made. The key is the part after the hash sign
+  - name: Gone
+    text: After the last view, the server has already deleted its copy.
+    shot: ./opened.webp
+    alt: An opened secret, after the last view
   - name: Optional passphrase
-    text: Send the link in one place and the passphrase in another. One of them alone opens nothing.
-  - name: Burn now
-    text: Did you send it to the wrong person? One click destroys it.
+    text: Send the link in one place and the passphrase in another.
   - name: No accounts
-    text: There is nothing to sign up for, and no tracking.
+    text: Nothing to sign up for, and no tracking.
+before:
+  when: '2015'
+  text: I wrote an OAuth 1.0a library in PHP, where both sides prove that they know a secret without ever sending it. The same idea is behind the links here.
+  url: https://github.com/risan/oauth1
+  link: It still gets installed
 stack:
   - name: Web Crypto
-    use: The encryption that is built into every browser. No crypto library is needed.
-  - name: Astro
-    use: Renders the pages and the small API.
-  - name: Vue
-    use: Only the two parts that do something, creating and opening.
+    use: The encryption that is built into every browser.
+  - name: Astro and Vue
+    use: The pages and the small API.
   - name: Cloudflare Workers
-    use: Runs it, on the free plan. A timer clears the expired rows.
+    use: Runs it, and clears the expired secrets.
   - name: Cloudflare D1
-    use: One table with the encrypted rows.
+    use: One table with scrambled rows.
+call: Free, without an account. The next time somebody asks for the Wi-Fi password, try it.
 ---
-## The part after the \#
+## The best way to not leak a password
 
-A service like this has an awkward problem. It has to store your password, and the best way to not leak a password is to not have it.
+It's to not have it. So the browser scrambles the text with a random key and sends only the result. The key goes into the link, after the `#`. Browsers never send that part to a server. The person with the link has the key, and the server with the text doesn't.
 
-So the browser makes a random key, encrypts the text with it and sends only the result. The key goes into the link, after the `#`. Browsers use that part to jump to a place on the page and never send it to a server. The person who gets the link has the key, but the server that stores the text doesn't.
-
-This demo runs the same steps, inside this page. Create a link, look at what the server would keep, then try to open it in the wrong way first:
+This demo runs the same steps inside this page. Create a link, look at what the server would keep, then try to open it in the wrong way first:
 
 <div class="demo" id="demo-seal">
   <p class="demo-title">One secret, two places</p>
@@ -56,23 +62,15 @@ This demo runs the same steps, inside this page. Create a link, look at what the
   <p class="demo-note">Real encryption, but nothing leaves this page: the server is a variable. The labels and the layout are simpler than in the app.</p>
 </div>
 
-The two hashes are there because the server still has to know when it may delete something. It can't check the key, since it never sees it. So the browser makes two proofs from the key, and the server only stores a hash of each. The link proof says "I have the full link". Without it you can't open the secret, and you can't use up its attempts either. The open proof also needs the passphrase.
-
-![The link, right after it was made. The key is the part after the #](link.webp)
-
 ## Chat apps click on links too
 
 When you paste a link into a chat, the app often opens it first to show a preview. With a page that shows the secret right away, the preview would be the one and only view.
 
-So opening the link doesn't open the secret. The page only asks how many views are left, and a view is used when somebody clicks the button. A preview can't do much anyway, because previews usually don't run the code of the page, and without that code nothing is opened.
-
-There was one more case to think about: two people click at the same moment, and there is one view left. If the server first looks and then deletes, both could get it. Here the check and the countdown are one single statement in the database, so one of them is first and the other gets nothing.
+So opening the link doesn't open the secret. That only happens when somebody clicks the button. And if two people click at the same moment, only one of them gets it.
 
 ## Is a short passphrase useful?
 
-On the site you get 5 tries, so even a short one holds. It's different when somebody has the full link and also a copy of the database. Then they can guess on their own computer, as fast as they like.
-
-That's why each guess is made slow on purpose. The passphrase goes through 600,000 rounds of hashing before it is used. You wait a moment once, but somebody who guesses waits for every try:
+On the site you get 5 tries, so even a short one holds. It's different when somebody has the full link and also a copy of the database. Then they can guess as fast as they like, so each guess is made slow on purpose:
 
 <div class="demo" id="demo-guess">
   <p class="demo-title">Time to try every passphrase</p>
@@ -82,14 +80,10 @@ That's why each guess is made slow on purpose. The passphrase goes through 600,0
   <p class="demo-note">Only for passphrases that are really random. A name with a birth year is much easier to guess.</p>
 </div>
 
-So a PIN is fine against somebody who only finds the link. For everything else, use a few random words.
+A PIN is fine against somebody who only finds the link. For everything else, use a few random words.
 
 ## What you still have to trust
 
-The encryption happens in code that my server sends to your browser. If I were evil, or if somebody took over the site, that code could send your secret somewhere else. Every tool of this kind has this problem, and I don't know a real way around it for a web page.
-
-Deleted also needs a small footnote. Cloudflare keeps backups of the database for up to 30 days, so the encrypted row can live a bit longer there. Without the key in your link it's just noise.
+Me, a little. The encryption happens in code that my server sends to your browser, and every tool of this kind has this problem. Cloudflare also keeps backups for up to 30 days, but without the key in your link they are just noise.
 
 And after the other person has opened the secret, it's theirs. They can copy it, and no link can undo that.
-
-![After the last view, the server has already deleted its copy](opened.webp)

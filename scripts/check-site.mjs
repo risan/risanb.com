@@ -101,6 +101,10 @@ for (const { name } of projects) {
     }
   }
 
+  if (existsSync(page) && !/<div class="call"/.test(readFileSync(page, 'utf8'))) {
+    problems.push(`vibes/${name}/index.html: does not end with a link to the project`);
+  }
+
   if (!entry) {
     problems.push(`search.json: no entry for vibes/${name}`);
   } else if (/#demo-|@font-face/.test(entry.text)) {

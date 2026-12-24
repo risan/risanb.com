@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>GPXTopo: a wall of posters made from routes</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+  body { background: #d9ccb8; color: #fbf5ea; font-family: Fraunces; }
+  .wall { left: -160px; top: -250px; display: flex; gap: 34px; transform-origin: 600px 600px; }
+  .row { display: grid; gap: 34px; align-content: start; }
+  .row img { display: block; width: 330px; border-radius: 5px; box-shadow: 0 16px 34px rgb(60 40 20 / .34); }
+  .sign { left: 0; bottom: 0; width: 640px; padding: 40px 50px 52px 60px; border-radius: 0 34px 0 0; background: #c4452b; }
+  h1 { font-size: 108px; font-weight: 700; line-height: .94; letter-spacing: -.035em; font-variation-settings: 'opsz' 144; }
+</style>
+<div class="at wall"></div>
+<div class="at sign"><h1>Your run,<br>on the wall</h1></div>
+<script type="module">
+  import { $, scene } from './scene.js';
+
+  const HEIGHTS = { 'tre-cime-circuit': 412.5, 'mount-whitney-trail': 412.5, 'central-park-loop': 586.7, 'tongariro-crossing': 185.6 };
+  const COLUMNS = [
+    ['mount-whitney-trail', 'tre-cime-circuit', 'tongariro-crossing'],
+    ['central-park-loop', 'tongariro-crossing', 'tre-cime-circuit'],
+    ['tre-cime-circuit', 'mount-whitney-trail', 'tongariro-crossing'],
+    ['tongariro-crossing', 'central-park-loop', 'mount-whitney-trail'],
+    ['mount-whitney-trail', 'tre-cime-circuit', 'tongariro-crossing'],
+  ];
+  const SECONDS = 16;
+  const rows = COLUMNS.map((names) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    // Three times the same posters, so the wall can move one round without an end.
+    row.append(...[...names, ...names, ...names].map((name) => Object.assign(new Image(), { src: `img/${name}.webp` })));
+    $('.wall').append(row);
+
+    return { row, round: names.reduce((sum, name) => sum + HEIGHTS[name] + 34, 0) };
+  });
+
+  $('.wall').style.transform = 'rotate(-9deg)';
+  scene(SECONDS, (time) => {
+    rows.forEach(({ row, round }, index) => {
+      // The wall starts at the moment with the most mountains on it.
+      const part = (time / SECONDS + 0.5) % 1;
+      row.style.transform = `translateY(${-(index % 2 ? part : 1 - part) * round}px)`;
+    });
+  });
+</script>
