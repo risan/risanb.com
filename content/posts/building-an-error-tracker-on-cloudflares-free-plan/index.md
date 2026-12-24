@@ -27,13 +27,14 @@ Try it. This is one bug in one app, and the only question is how you store it:
   </div>
   <div class="oo-stats">
     <div><span><i class="oo-key" style="background: var(--one)"></i>One row per event</span><strong data-one>Limit reached after 2h 46m</strong><span data-one-note>then every D1 query fails</span></div>
-    <div><span><i class="oo-key" style="background: var(--two)"></i>Ooops!</span><strong data-two>8,667 rows</strong><span data-two-note>in one day</span></div>
+    <div><span><i class="oo-key" style="background: var(--two)"></i>Ooops!</span><strong data-two>About 8,680 rows</strong><span data-two-note>in one day</span></div>
   </div>
   <div class="oo-chart"><div class="oo-tip" hidden><b></b><div><i class="oo-key" style="background: var(--one)"></i><b></b> one row per event</div><div><i class="oo-key" style="background: var(--two)"></i><b></b> Ooops!</div></div></div>
   <details><summary>Show the numbers as a table</summary><table><thead><tr><th>Time</th><th>One row per event</th><th>Ooops!</th></tr></thead><tbody></tbody></table></details>
+  <p class="oo-note" style="margin-top: 0.5rem">A simple model: one bug, default settings, email alerts on.</p>
 </div>
 
-Drag the first slider and the Ooops! line doesn't move at all. The speed of the loop doesn't matter, because a repeat never becomes a new row. It only updates the row of its issue:
+Drag the first slider and the Ooops! line doesn't move at all. Two things make that work. The first one is that a bug has only one row in the `issues` table, and a repeat just updates it:
 
 ```sql
 INSERT INTO issues (project_id, fingerprint, level, message, count, first_seen, last_seen)
@@ -47,7 +48,7 @@ That's the short version. The real query also handles releases, alerts and bots.
 
 ## Group in the browser
 
-One row per issue is not enough, because 10 updates per second are still 10 writes per second. So the client does the grouping before it sends anything. It hashes the level, the error type and the top 5 stack frames into a fingerprint, counts the repeats in memory and sends them every 30 seconds. An error that fires 300 times between two sends is one item with `count: 300`.
+One row per issue is not enough, because 10 updates per second are still 10 writes per second. So the second thing is that the client does the grouping before it sends anything. It hashes the level, the error type and the top 5 stack frames into a fingerprint, counts the repeats in memory and sends them every 30 seconds. An error that fires 300 times between two sends is one item with `count: 300`. A faster loop only makes that number bigger.
 
 The fingerprint has to survive a deploy, and this is where it gets tricky. Line numbers change with almost every build, so they are left out. But bundlers also put a hash in the file name. Deploy a few builds, then turn off the checkbox:
 
@@ -66,9 +67,9 @@ Without that step, every deploy would turn an old bug into a new issue, and emai
 
 ## The index I did not add
 
-The dashboard sorts issues by `last_seen`, so an index on it looks like the obvious choice. But `last_seen` changes on almost every repeat, and D1 counts each index update as one more row. These are the numbers that D1 reports:
+The dashboard sorts issues by `last_seen`, so an index on it looks like the obvious choice. But `last_seen` changes on almost every repeat, and D1 counts each index update as one more row. These are the numbers that D1 reports for a plain repeat, with no new stack trace and no waiting email:
 
-| One repeated error | Rows written |
+| One repeat | Rows written |
 | --- | --- |
 | Issue, daily count and usage counter | 3 |
 | The same, with an index on `last_seen` | 4 |
@@ -90,7 +91,7 @@ It only holds the issues that wait for an email. All the other writes don't touc
 Ooops! counts its own writes and stops at around 50,000 rows per day by default, which leaves about half for my other apps. It doesn't stop all at once:
 
 - **At 80%**, it still counts the errors but stops saving stack traces and daily numbers.
-- **At 100%**, it answers `429` with a `Retry-After` header. A tab that stays open keeps counting in memory and tries again after midnight UTC.
+- **At 100%**, it answers `429` with a `Retry-After` header. A tab that stays open keeps counting in memory, up to a million per issue, and tries again after midnight UTC.
 - **Each project** can send 5,000 items per day. That's why the line in the chart goes flat when you open more tabs.
 
 ![The usage page at 83% of the budget: recipe-box has reached its cap, and only counts are stored](usage.webp)
@@ -120,7 +121,7 @@ One number in the request, and no more false alarms from a tab that someone open
 
 ## Readable stack traces without public source maps
 
-A production stack trace is useless without source maps, but publishing them also publishes your code. So your build uploads the maps to Ooops! with the source code stripped out, and they stay behind the login. The dashboard then translates the stack trace in your browser:
+A production stack trace is useless without source maps, but publishing them also publishes your code. So your build sends them to Ooops! with the source code stripped out, and leaves the original map files out of the deploy. The uploaded maps stay behind the login. The dashboard then translates the stack trace in your browser:
 
 ![One issue, with the original file names and the steps before the error](issue.webp)
 

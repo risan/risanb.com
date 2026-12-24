@@ -4,14 +4,25 @@ const LIMIT = 100_000;
 const SENDS_PER_HOUR = 120;
 const ROWS_PER_REPEAT = 3;
 const PROJECT_CAP = 5_000;
+// Until the alert email is sent, each repeat also writes the alert index.
+const ALERT_CHECK_HOURS = 5 / 60;
+// The email itself: the interval, the cleared mark with its index entry, and
+// the usage counter.
+const ALERT_ROWS = 4;
 
 const number = (value) => Math.round(value).toLocaleString('en');
+const about = (value) => number(Number(value.toPrecision(3)));
 
 function clock(hours) {
-  const minutes = Math.floor(hours * 60);
+  const seconds = Math.round(hours * 3600);
+  const minutes = Math.floor(seconds / 60);
 
   if (minutes === 0) {
-    return `${Math.round(hours * 3600)} seconds`;
+    return `${seconds} s`;
+  }
+
+  if (minutes < 10) {
+    return `${minutes} min ${seconds % 60} s`;
   }
 
   if (minutes < 60) {
@@ -49,11 +60,18 @@ function writesDemo(root) {
     const full = LIMIT / eventsPerHour;
     const capped = PROJECT_CAP / (tabs * SENDS_PER_HOUR);
     const perEvent = (hour) => Math.min(LIMIT, eventsPerHour * hour);
-    // A new issue writes 3 rows more, and one sample per hour writes 1.
+    // The first send writes 3 rows more, one of them for the first sample.
+    // After that there is one new sample per hour.
     const perIssue = (hour) => {
-      const active = Math.min(hour, capped);
+      if (hour === 0) {
+        return 0;
+      }
 
-      return hour === 0 ? 0 : tabs * SENDS_PER_HOUR * active * ROWS_PER_REPEAT + 3 + Math.floor(active);
+      const active = Math.min(hour, capped);
+      const sends = tabs * SENDS_PER_HOUR * active;
+      const waiting = tabs * SENDS_PER_HOUR * Math.min(active, ALERT_CHECK_HOURS);
+
+      return sends * ROWS_PER_REPEAT + 3 + Math.ceil(active) - 1 + waiting + ALERT_ROWS;
     };
 
     rateInput.setAttribute('aria-valuetext', `${rate} per second`);
@@ -62,10 +80,10 @@ function writesDemo(root) {
     find('tabs').textContent = tabs;
     find('one').textContent = full < 24 ? `Limit reached after ${clock(full)}` : `${number(perEvent(24))} rows`;
     find('one-note').textContent = full < 24 ? 'then every D1 query fails' : 'in one day';
-    find('two').textContent = `${number(perIssue(24))} rows`;
+    find('two').textContent = `About ${about(perIssue(24))} rows`;
     find('two-note').textContent = capped < 24 ? `project cap reached after ${clock(capped)}` : 'in one day';
 
-    const width = Math.max(280, chart.clientWidth);
+    const width = chart.clientWidth;
     const height = 250;
     const box = { left: 42, right: width - 10, top: 22, bottom: height - 24 };
     const x = (hour) => box.left + (hour / 24) * (box.right - box.left);
@@ -108,15 +126,16 @@ function writesDemo(root) {
       const rows = tip.querySelectorAll('b');
       rows[0].textContent = `${hover}h`;
       rows[1].textContent = number(perEvent(hover));
-      rows[2].textContent = number(perIssue(hover));
-      tip.style.left = `${hover > 12 ? x(hover) - tip.offsetWidth - 10 : x(hover) + 10}px`;
+      rows[2].textContent = about(perIssue(hover));
+      const beside = hover > 12 ? x(hover) - tip.offsetWidth - 10 : x(hover) + 10;
+      tip.style.left = `${Math.max(0, Math.min(beside, width - tip.offsetWidth))}px`;
     }
 
     chart.querySelector('svg')?.remove();
     chart.prepend(svg);
-    root.querySelector('tbody').replaceChildren(...[1, 6, 12, 18, 24].map((hour) => {
+    root.querySelector('tbody').replaceChildren(...Array.from({ length: 25 }, (_, hour) => {
       const row = document.createElement('tr');
-      row.append(...[`${hour}h`, number(perEvent(hour)), number(perIssue(hour))].map((text) => {
+      row.append(...[`${hour}h`, number(perEvent(hour)), about(perIssue(hour))].map((text) => {
         const cell = document.createElement('td');
         cell.textContent = text;
 
