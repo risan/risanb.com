@@ -43,12 +43,23 @@ const groups = VIBE_GROUPS.map((name) => ({
 
   <section class="section-block">
     <h2>How one gets made</h2>
+    <p class="section-intro">The lines above, for example.</p>
     <ol class="steps">
       <li>
+        <div class="scene ask">
+          <p>The lines should start in the middle, and fill from left to right.</p>
+        </div>
         <h3>I say what I want</h3>
         <p>What it should do, and what must never happen. How to get there is up to the agents.</p>
       </li>
       <li>
+        <div class="scene work">
+          <ul>
+            <li>Draw the lines</li>
+            <li>Try them with a mouse, a finger and the keyboard</li>
+            <li>Look at it on a phone</li>
+          </ul>
+        </div>
         <h3>The agents build it</h3>
         <p>
           They write the code, test it and show me the result. I look at it like a visitor would: too small, too slow,
@@ -56,6 +67,10 @@ const groups = VIBE_GROUPS.map((name) => ({
         </p>
       </li>
       <li>
+        <div class="scene review">
+          <p><b>Major</b> A screen reader can't see the lines. It never learns which projects belong together.</p>
+          <p><b>Fixed</b> Each idea names its projects now.</p>
+        </div>
         <h3>Another AI looks for mistakes</h3>
         <p>It comes from a different company and reads every change before it goes live. It usually finds something.</p>
       </li>
@@ -135,37 +150,128 @@ const groups = VIBE_GROUPS.map((name) => ({
   }
 
   .steps {
-    counter-reset: step;
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-    gap: 28px 36px;
-    margin: 20px 0 0;
+    gap: 40px;
+    margin: 24px 0 0;
     padding: 0;
   }
 
-  .steps li {
-    counter-increment: step;
-    padding-top: 14px;
-    border-top: 2px solid var(--ink);
-  }
-
   .steps h3 {
-    margin: 0;
-    font-size: 1.0625rem;
-    font-weight: 600;
+    margin: 18px 0 0;
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
   }
 
-  .steps h3::before {
-    content: counter(step) '. ';
-    color: var(--accent);
-  }
-
-  .steps p {
+  .steps h3 + p {
     margin: 6px 0 0;
     font-size: 0.9375rem;
     line-height: 1.65;
     color: var(--ink-muted);
+  }
+
+  /* A small picture of the step, made of text. */
+  .scene {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--sunk);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .scene p {
+    margin: 0;
+  }
+
+  .ask p {
+    align-self: flex-end;
+    max-width: 30ch;
+    padding: 10px 14px;
+    border-radius: 14px 14px 3px 14px;
+    background: var(--accent-fill);
+    color: #fff;
+  }
+
+  .work ul {
+    list-style: none;
+    display: grid;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .work li {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .work li::before {
+    content: '✓';
+    color: var(--accent-text);
+    font-weight: 700;
+  }
+
+  .review p {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .review b {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.75;
+    color: var(--accent-text);
+  }
+
+  .review p + p {
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .review p + p b {
+    color: var(--ink-muted);
+  }
+
+  @media (min-width: 860px) {
+    .steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: minmax(172px, auto) auto auto;
+      gap: 0 44px;
+    }
+
+    /* The three rows are shared, so the pictures are as tall as the tallest one. */
+    .steps > li {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+    }
+
+    /* The arrow to the next step, in the gap. */
+    .steps > li:not(:last-child) .scene::after {
+      content: '→';
+      position: absolute;
+      top: 50%;
+      left: 100%;
+      width: 44px;
+      color: var(--accent-text);
+      font-size: 1.25rem;
+      line-height: 1;
+      text-align: center;
+      transform: translateY(-50%);
+    }
   }
 
   .libraries a,

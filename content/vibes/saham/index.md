@@ -33,12 +33,8 @@ before:
 stack:
   - name: Astro
     use: Builds the pages and the JSON API ahead of time.
-  - name: Vue and TanStack Table
+  - name: Vue
     use: The stock table.
-  - name: GitHub Actions
-    use: Collects the new prices every day and commits them.
-  - name: Cloudflare Workers
-    use: Serves the files, and makes the CSV when you ask for it.
 call: Free, without a key or an account. Only numbers, not advice.
 ---
 ## The bank that lost 79% in one night

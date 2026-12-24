@@ -1,6 +1,7 @@
 ---
 title: Ooops!
 tagline: An error tracker that you host yourself, on Cloudflare's free plan.
+caption: Your visitors don't tell you when the page breaks, they just leave. Ooops! catches the error, puts the repeats together and emails you when something new breaks.
 intro: Your visitors don't tell you when the page breaks, they just leave. Ooops! catches the errors in your browser and Node.js apps, puts the repeats together and emails you when something new breaks. It's one Worker and one database in your own account, and it costs nothing.
 featured: 3
 date: 2026-12-20
@@ -34,14 +35,12 @@ before:
   url: /posts/integrating-raygun-with-laravel/
   link: The old post
 stack:
-  - name: Cloudflare Workers
-    use: Receives the errors, serves the dashboard, sends the alerts.
-  - name: D1
-    use: The database, with one row for each issue.
   - name: TypeScript
-    use: The Worker, and a client that you copy into your app.
+    use: The server part, and a client that you copy into your app.
   - name: Vue
     use: The dashboard.
+  - name: SQLite
+    use: The database, with one row for each issue. Cloudflare runs it and calls it D1.
 call: Free, open source, and it runs in your own Cloudflare account.
 ---
 ## A map without the treasure

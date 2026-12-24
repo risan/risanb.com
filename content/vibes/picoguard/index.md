@@ -1,6 +1,7 @@
 ---
 title: PicoGuard
 tagline: Blocks ads and trackers for every device at home, with about 16 MB of memory.
+caption: Point your router at it once, and most ads disappear on every phone, TV and laptop in the house. I wanted it to run on an old board with 256 MB of memory, so I got a bit obsessed with bytes.
 intro: Point your router at PicoGuard once, and most ads disappear on every phone, TV and laptop in the house. It answers the question "where is this site?", and for ads, trackers and malware it just says no. I wanted it to run on an old board with 256 MB of memory, so I got a bit obsessed with bytes.
 featured: 2
 date: 2026-10-24
@@ -33,10 +34,6 @@ stack:
     use: One binary, for x86_64 and ARM boards.
   - name: Tokio
     use: All network work on a single thread.
-  - name: hyper and rustls
-    use: Encrypted DNS and the status page.
-  - name: xxHash
-    use: Turns each blocked name into a number.
 call: Free and open source. Made for the old board in your drawer.
 ---
 ## A list without the names

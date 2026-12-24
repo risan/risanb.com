@@ -30,13 +30,9 @@ before:
   link: The old code
 stack:
   - name: Astro
-    use: Builds all pages and API files ahead of time.
-  - name: Vue and uPlot
+    use: Builds all pages and API files ahead of time. There is no server code at all.
+  - name: Vue
     use: The table and the long charts.
-  - name: GitHub Actions
-    use: Asks all sources for new rates twice a day.
-  - name: Cloudflare Workers
-    use: Only serves files. There is no server code at all.
 call: Free, without a key. These are reference rates, not what your bank gives you.
 ---
 ## News or nonsense?

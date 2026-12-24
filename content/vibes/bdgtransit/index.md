@@ -28,14 +28,12 @@ before:
   url: /posts/track-user-location-google-maps/
   link: The old post
 stack:
-  - name: Astro and Vue
-    use: Pages for every route and stop, with live parts on top.
-  - name: Durable Objects
-    use: One small object holds the live data for all visitors.
-  - name: MapLibre GL
+  - name: Astro
+    use: A page for every route and stop.
+  - name: Vue
+    use: The live parts on top.
+  - name: MapLibre
     use: The map, with free tiles from OpenFreeMap.
-  - name: OpenStreetMap
-    use: The lines and the stops of every route.
 call: Free, without an account. Even from far away it's nice to watch the buses go around.
 ---
 ## A dot is not a bus

@@ -31,12 +31,10 @@ before:
 stack:
   - name: Python
     use: Downloads the sources, checks them and writes the JSON files.
-  - name: pytest
-    use: Tests the data itself, like the number of verses.
-  - name: React and Astro
-    use: The reader and the documentation.
-  - name: Cloudflare Workers
-    use: Serves the files, without running any code.
+  - name: React
+    use: The reader.
+  - name: Astro
+    use: The documentation.
 call: Free, without a key. Each edition says how you may use it.
 ---
 ## Verse 7 is not always verse 7

@@ -27,15 +27,11 @@ stack:
     use: A page for every exercise and every muscle.
   - name: Vue
     use: The planner.
-  - name: exercises-dataset
-    use: The open list with names, muscles and steps, by Hasan Emir Yıldırım.
-  - name: react-body-highlighter
-    use: The shapes of the body map.
 call: Free, without an account. The floor and one chair are enough to start.
 ---
 ## What do you really need?
 
-The exercises come from an open dataset, and each one has a label for its equipment. That sounds perfect for a filter, until you use it at home. A pull-up is labeled "body weight", and it still needs a bar. A bench press is labeled "dumbbell", and nobody tells you about the bench.
+The exercises come from an [open dataset](https://github.com/hasaneyldrm/exercises-dataset) by Hasan Emir Yıldırım, and each one has a label for its equipment. That sounds perfect for a filter, until you use it at home. A pull-up is labeled "body weight", and it still needs a bar. A bench press is labeled "dumbbell", and nobody tells you about the bench.
 
 So each exercise in Workset has a list of everything it needs, and it only shows up when you have all of it. Try it with your own things:
 
@@ -71,6 +67,8 @@ At first each one had two pictures, start and end. For a biceps curl that's all 
 </div>
 
 Now an exercise can have up to 6 poses.
+
+The shapes of the body map come from [react-body-highlighter](https://github.com/GV79/react-body-highlighter).
 
 ## What it doesn't do
 

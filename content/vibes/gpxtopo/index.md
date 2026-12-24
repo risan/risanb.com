@@ -33,8 +33,6 @@ stack:
     use: The studio, without a framework.
   - name: Astro
     use: The pages around it.
-  - name: Open elevation tiles
-    use: The height of the land, from public data.
 call: Free, without an account or an upload. No GPS file at hand? There is a sample track in the studio.
 ---
 ## Try it with your finger

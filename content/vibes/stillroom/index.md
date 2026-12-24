@@ -34,12 +34,10 @@ before:
 stack:
   - name: Three.js
     use: Draws the room, the town and the rain on the glass.
-  - name: Web Audio
-    use: Plays the songs from short recordings of real instruments.
-  - name: Astro and Vue
-    use: The page and its controls.
-  - name: Cloudflare Workers
-    use: Hosts the files. There is no server code.
+  - name: Astro
+    use: The page.
+  - name: Vue
+    use: Its controls.
 call: Free, without an account or ads. Put on your headphones and stay for one song.
 ---
 ## A song is a word

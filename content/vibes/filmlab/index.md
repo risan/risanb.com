@@ -1,6 +1,7 @@
 ---
 title: Film Lab
 tagline: Turns phone photos into film photos, with the numbers the film makers published.
+caption: Most film filters move the colours around until it looks nice. This one simulates what happens to the light, from the film to the scanner. The photo never leaves your device.
 intro: There are many apps with a filter called something like Portra. Most of them move the colours around until it looks nice. Film Lab simulates what happens to the light instead, from the film to the scanner. It runs in your browser, and the photo never leaves your device.
 featured: 4
 date: 2026-12-23
@@ -27,7 +28,7 @@ features:
 stack:
   - name: TypeScript
     use: The film model, as plain math that also runs in the tests.
-  - name: WebGL 2
+  - name: WebGL
     use: Applies the film to every pixel on the graphics card.
   - name: WebAssembly
     use: Opens RAW and HEIC files.
