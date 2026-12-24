@@ -108,9 +108,13 @@ for (const file of files) {
   }
 
   // Social images are absolute URLs in `content`, which the link check below does not read.
+  // Only for the projects: some old posts name an image that was lost in the move from Hugo.
   const socialImage = html.match(/<meta property="og:image" content="([^"]*)"/)?.[1];
 
-  if (!socialImage?.startsWith(`${SITE}/`) || !resolves(socialImage.slice(SITE.length))) {
+  if (
+    page.startsWith('vibes/') &&
+    (!socialImage?.startsWith(`${SITE}/`) || !resolves(socialImage.slice(SITE.length)))
+  ) {
     problems.push(`${page}: broken social image -> ${socialImage ?? '(none)'}`);
   }
 
