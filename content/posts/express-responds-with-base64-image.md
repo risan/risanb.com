@@ -1,5 +1,6 @@
 ---
 title: Express Responds with Base64 Encoded Image
+description: 'How to send a tiny PNG from an Express endpoint without touching the file system: keep it as a base64 string and answer with a Buffer.'
 date: 2018-12-04T10:16:00+02:00
 categories: [snippet]
 tags: [javascript, node]

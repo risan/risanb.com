@@ -1,5 +1,6 @@
 ---
 title: Add Postmark Custom Metadata in Laravel
+description: 'How to add Postmark custom metadata to the emails of your Laravel app, with one base Mailable class that sets the X-PM-Metadata headers.'
 date: 2021-02-18T21:04:00+07:00
 categories: [snippet]
 tags: [laravel, php]

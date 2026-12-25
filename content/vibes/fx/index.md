@@ -1,5 +1,6 @@
 ---
 title: FX
+searchTitle: 'FX: Historical Exchange Rates and Free API'
 tagline: Exchange rates for 187 currencies, some long gone, with the oldest from 1791.
 intro: How many dollars was a British pound when Napoleon was still an officer? FX knows. It's an open dataset of exchange rates with 28 currencies that don't exist anymore, plus gold, silver, Bitcoin and Ether. Look through it in the browser, call the API, or just download the files.
 date: 2026-12-20

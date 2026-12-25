@@ -1,5 +1,6 @@
 ---
 title: React Component with Dot Notation
+description: 'How to build a React component like Menu with Menu.Item: add the child components as properties of the parent.'
 date: 2018-04-07T23:04:00+02:00
 categories: [snippet]
 tags: [javascript, react]

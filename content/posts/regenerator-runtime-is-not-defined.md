@@ -1,5 +1,6 @@
 ---
 title: Regenerator Runtime is not defined
+description: 'My library with async and await failed with "regeneratorRuntime is not defined" after the upgrade to Babel 7. Why it happens, and three ways to fix it.'
 date: 2018-11-11T11:05:00+02:00
 categories: [log]
 tags: [javascript]
@@ -63,7 +64,7 @@ If you've been working with Babel, you might've already known the culprit. This 
 
 When you support some older browsers that can't handle the `generator` or `async` syntax. Babel will transform your `generator`/`async` code into a backward-compatible ES5 syntax.
 
-Here's my `.browserslistrc` file. And apparently, some browsers in [that query](https://browserl.ist/?q=last+1+version%2C+%3E%3D+5%25%2C+not+dead) still does not support `async` function 😅.
+Here's my `.browserslistrc` file. And apparently, some browsers in [that query](https://browsersl.ist/?q=last+1+version%2C+%3E%3D+5%25%2C+not+dead) still does not support `async` function 😅.
 
 ```
 last 1 version
@@ -104,7 +105,7 @@ The first approach is just too much of a hassle for the user. So let's include t
 
 There are also three ways of including this `regeneratorRuntime` module in your bundle:
 
-1. Import the module explicitly: [`regenerator-runtime`](https://github.com/facebook/regenerator/tree/master/packages/regenerator-runtime).
+1. Import the module explicitly: [`regenerator-runtime`](https://github.com/facebook/regenerator/tree/main/packages/runtime).
 2. Use the Babel plugin: [`@babel/plugin-transform-runtime`](https://babeljs.io/docs/en/babel-plugin-transform-runtime).
 3. Or if you use [`@babel/preset-env`](https://babeljs.io/docs/en/babel-preset-env#usebuiltins), you can simply set the `useBuiltIns` option to `usage`.
 

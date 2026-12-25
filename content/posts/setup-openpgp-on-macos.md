@@ -1,5 +1,6 @@
 ---
 title: Setup OpenPGP on macOS
+description: 'How to create a GPG key on macOS, add it to GitHub and sign all your Git commits, with a list of the basic GPG commands.'
 date: 2017-03-23T15:33:00+02:00
 categories: [tutorial]
 tags: [macos]

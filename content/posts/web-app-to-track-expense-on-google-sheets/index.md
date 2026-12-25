@@ -1,5 +1,6 @@
 ---
 title: Building a Web-App to Track My Expense on Google Sheets
+description: 'No expense app worked for me for more than six months, so I built my own small web app that saves everything in Google Sheets.'
 date: 2020-12-27T21:41:00+07:00
 categories: [log]
 tags: [javascript, vue]

@@ -1,5 +1,6 @@
 ---
 title: List Pages with Specific Tag on Hugo
+description: 'How to list the newest pages with a specific tag in Hugo, with range, where and the intersect operator.'
 date: 2021-02-18T21:14:00+07:00
 categories: [snippet]
 tags: [hugo]

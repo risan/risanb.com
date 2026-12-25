@@ -12,6 +12,12 @@ interface Props {
   ogType?: 'article' | 'website' | undefined;
   /** ISO date, for article:published_time. */
   published?: string | undefined;
+  /** ISO date of the last change, for article:modified_time and the sitemap. */
+  modified?: string | undefined;
+  /** Keeps the page out of search results and the sitemap. */
+  noindex?: boolean | undefined;
+  /** Facts about the page for search engines, as schema.org objects. */
+  jsonLd?: object[] | undefined;
   /** Explicit active nav path (e.g. for post matching category). */
   activeNav?: string | undefined;
   /** Analytics key for this page; pages without one are keyed by their path. */
@@ -29,6 +35,9 @@ const {
   ogImage = DEFAULT_OG_IMAGE,
   ogType = 'website',
   published,
+  modified,
+  noindex = false,
+  jsonLd = [],
   activeNav,
   statsSlug,
   missing = false,
@@ -61,6 +70,7 @@ const isCurrent = (href: string) => {
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
+    {(noindex || missing) && <meta name="robots" content="noindex" />}
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Risan Bagja" />
@@ -73,6 +83,14 @@ const isCurrent = (href: string) => {
     {description && <meta name="twitter:description" content={description} />}
     <meta name="twitter:image" content={socialImage} />
     {published && <meta property="article:published_time" content={published} />}
+    {modified && <meta property="article:modified_time" content={modified} />}
+    {jsonLd.map((data) => (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c')}
+      />
+    ))}
 
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
     <link

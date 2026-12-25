@@ -1,8 +1,9 @@
 ---
 title: Let's Build Stuff Again
+description: 'I found more than 200 small projects from 2013 on an old hard drive. Why I want to stop over-thinking, and just build things again.'
 date: 2020-12-21T20:21:00+07:00
 categories: [log]
-images: [/blog/lets-build-stuff-again/old-projects.png]
+images: [/posts/lets-build-stuff-again/og.jpg]
 ---
 Digging through my old hard drive and found these two folders containing more than 200 projects from my early days as a web developer in 2013. I'm amazed by so many things I've built during that time—though I believe most of them are just a simple one-page website. But still. 
 

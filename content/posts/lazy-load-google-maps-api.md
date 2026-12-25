@@ -1,12 +1,13 @@
 ---
 title: Lazy Load Google Maps API
+description: 'How to load the Google Maps JavaScript API only on the pages that need it, with a small function that returns a promise.'
 date: 2019-04-26T19:31:00+02:00
 categories: [tutorial]
 tags: [javascript, maps]
 images: [/img/google-maps.png]
 featured: true
 ---
-Yesterday I was combing through the [vue2-google-maps](https://github.com/xkjyeah/vue-google-maps) source code. It's a collection of Google Maps components for Vue. Then I found an interesting bit of how it loads the Google Maps JavaScript API lazily (check the [`src/manager.js`](https://github.com/xkjyeah/vue-google-maps/blob/vue2/src/manager.js) and the [`src/main.js`](https://github.com/xkjyeah/vue-google-maps/blob/vue2/src/main.js)).
+Yesterday I was combing through the [vue2-google-maps](https://github.com/xkjyeah/vue-google-maps) source code. It's a collection of Google Maps components for Vue. Then I found an interesting bit of how it loads the Google Maps JavaScript API lazily (check the [`src/manager.js`](https://github.com/xkjyeah/vue-google-maps/blob/master/src/manager.js) and the [`src/main.js`](https://github.com/xkjyeah/vue-google-maps/blob/vue2/src/main.js)).
 
 It's pretty useful, especially if you build a SPA (single page application) where there are pages that don't actually use the Google Maps API. By lazy loading the Google Maps API, your users will only have to download the library once they hit the page that uses it.
 

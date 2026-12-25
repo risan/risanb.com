@@ -1,5 +1,6 @@
 ---
 title: Film Lab
+searchTitle: 'Film Lab: Turn Phone Photos into Film Photos'
 tagline: Turns phone photos into film photos, with the numbers the film makers published.
 caption: Most film filters move the colours around until it looks nice. This one simulates what happens to the light, from the film to the scanner. The photo never leaves your device.
 intro: There are many apps with a filter called something like Portra. Most of them move the colours around until it looks nice. Film Lab simulates what happens to the light instead, from the film to the scanner. It runs in your browser, and the photo never leaves your device.

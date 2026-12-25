@@ -1,5 +1,6 @@
 ---
 title: Saham ID
+searchTitle: 'Saham ID: Indonesian Stock Prices and Data'
 tagline: Prices, dividends and company reports for every stock in Indonesia, as a table and as files.
 intro: Saham is the Indonesian word for a stock. The prices are public, but a price list alone tells you the wrong story. Saham ID collects the numbers of all 946 active stocks, repairs the history, and shows its work.
 date: 2026-12-20

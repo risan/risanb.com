@@ -18,6 +18,16 @@ export function postUrl(post: Post): string {
   return `/posts/${postSlug(post)}/`;
 }
 
+/** The posts that share the most tags with this one; the newest first when they share as many. */
+export function relatedPosts(post: Post, posts: Post[], limit = 3): Post[] {
+  const shared = (other: Post) => other.data.tags.filter((tag) => post.data.tags.includes(tag)).length;
+
+  return posts
+    .filter((other) => other.id !== post.id && other.data.languageCode === post.data.languageCode && shared(other) > 0)
+    .sort((a, b) => shared(b) - shared(a))
+    .slice(0, limit);
+}
+
 /** Group posts by each of their tags or categories, keeping the input order within a group. */
 export function groupByTerm(posts: Post[], field: 'tags' | 'categories'): Map<string, Post[]> {
   const groups = new Map<string, Post[]>();

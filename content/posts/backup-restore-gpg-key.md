@@ -1,5 +1,6 @@
 ---
 title: How to Backup and Restore Your GPG Key
+description: 'A macOS upgrade deleted all my GPG keys. How to export your private key to a backup file, and how to restore it with its trust level.'
 date: 2020-01-11T23:13:00+07:00
 categories: [tutorial]
 tags: [macos]

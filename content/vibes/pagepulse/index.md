@@ -1,5 +1,6 @@
 ---
 title: Pagepulse
+searchTitle: 'Pagepulse: Web Analytics without Cookies'
 tagline: Web analytics without cookies, on a database that you own.
 caption: You see how many people came, what they read and where they came from, and you never need a cookie banner. It runs in your own Cloudflare account, and the free plan is enough for around 7,000 views a day. This site uses it too.
 intro: Pagepulse shows how many people visit a website, what they read and where they come from. There is no cookie, so there is no cookie banner. This site uses it too. Unless you block it, it has just counted your visit to this page, and it has no idea who you are.

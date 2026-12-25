@@ -15,6 +15,12 @@ export async function getStaticPaths() {
 const { category, entries } = Astro.props;
 const categoryName = category.charAt(0).toUpperCase() + category.slice(1);
 
+const categoryTitles: Record<string, string> = {
+  tutorial: 'Programming Tutorials',
+  log: 'Developer Log',
+  snippet: 'Code Snippets',
+};
+
 const categoryHooks: Record<string, string> = {
   tutorial:
     'Hands-on, step-by-step guides and deep dives into tools, libraries, and architecture. Designed to take you from concept to working software.',
@@ -24,7 +30,7 @@ const categoryHooks: Record<string, string> = {
 };
 ---
 
-<BaseLayout title={`${categoryName} | Risan Bagja`} description={`Posts filed under ${categoryName}.`}>
+<BaseLayout title={`${categoryTitles[category] ?? categoryName} | Risan Bagja`} description={categoryHooks[category] ?? `Posts filed under ${categoryName}.`}>
   <div class="page-head">
     <h1>{categoryName}</h1>
     {categoryHooks[category] && <p class="category-hook">{categoryHooks[category]}</p>}

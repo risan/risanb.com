@@ -1,5 +1,6 @@
 ---
 title: Installing SQL Server on macOS
+description: 'How to run Microsoft SQL Server on macOS with Docker: start the container, connect to it, and the commands to stop or remove it.'
 date: 2018-02-13T15:18:00+02:00
 categories: [tutorial]
 tags: [devops, docker, macos]
@@ -7,7 +8,7 @@ images: [/posts/installing-sql-server-on-macos/og.jpg]
 ---
 It's a bit inconvenience when working on a project that uses the Microsoft SQL Server while your dev machine is either Linux or macOS. I always ended up setting up and using a remote test database.
 
-But now it's no longer the case. October last year, SQL Server 2017 for Linux finally went into general availability. It's container images are also available on [Docker hub](https://hub.docker.com/r/microsoft/mssql-server-linux/) for us to use. That means we can finally install SQL Server on macOS!
+But now it's no longer the case. October last year, SQL Server 2017 for Linux finally went into general availability. It's container images are also available on [Docker hub](https://hub.docker.com/r/microsoft/mssql-server) for us to use. That means we can finally install SQL Server on macOS!
 
 {{<toc>}}
 
@@ -27,7 +28,7 @@ Once you have Docker installed and running, open the terminal and run the follow
 $ docker pull microsoft/mssql-server-linux:2017-latest
 ```
 
-If you want to pull another version, just replace the `2017-latest` part with the desired tag. You can check all of the available tags on [Docker hub](https://hub.docker.com/r/microsoft/mssql-server-linux/tags/). For example, if want to pull the GA (General Availability) version instead, use the following command:
+If you want to pull another version, just replace the `2017-latest` part with the desired tag. You can check all of the available tags on [Docker hub](https://hub.docker.com/r/microsoft/mssql-server). For example, if want to pull the GA (General Availability) version instead, use the following command:
 
 ```bash
 $ docker pull microsoft/mssql-server-linux:2017-GA

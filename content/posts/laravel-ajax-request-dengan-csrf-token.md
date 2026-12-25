@@ -1,6 +1,7 @@
 ---
 languageCode: id
 title: Laravel AJAX Request dengan CSRF Token
+description: 'Cara melindungi endpoint AJAX di Laravel dari serangan CSRF: kirim csrf_token lewat header di setiap request, lalu periksa dengan filter.'
 date: 2014-01-27T20:00:00+07:00
 categories: [snippet]
 tags: [php, laravel]

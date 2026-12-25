@@ -1,5 +1,6 @@
 ---
 title: Unix File Permission
+description: 'What the letters in the ls output mean: read, write and execute permissions for the owner, the group and others, and how to change them with chmod.'
 date: 2017-09-16T14:44:00+02:00
 categories: [snippet]
 tags: [devops, linux]

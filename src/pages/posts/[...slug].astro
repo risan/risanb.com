@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
-import { getPosts, postSlug } from '../../lib/posts';
+import { getPosts, postSlug, relatedPosts } from '../../lib/posts';
 
 export async function getStaticPaths() {
   // Newest first — this ordering defines prev/next navigation.
@@ -14,11 +14,15 @@ export async function getStaticPaths() {
       // Array is newest-first, so the previous post in time is at i + 1.
       prev: posts[i + 1],
       next: posts[i - 1],
+      related: relatedPosts(
+        post,
+        posts.filter((_, j) => Math.abs(i - j) > 1),
+      ),
     },
   }));
 }
 
-const { post, prev, next } = Astro.props;
+const { post, prev, next, related } = Astro.props;
 const { Content, headings } = await render(post);
 
 // Reading time from the raw markdown body rather than the rendered HTML, so the
@@ -26,6 +30,6 @@ const { Content, headings } = await render(post);
 const wordCount = post.body?.split(/\s+/).filter(Boolean).length ?? 0;
 ---
 
-<PostLayout {post} {headings} {wordCount} {prev} {next}>
+<PostLayout {post} {headings} {wordCount} {prev} {next} {related}>
   <Content />
 </PostLayout>

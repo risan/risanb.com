@@ -1,5 +1,6 @@
 ---
 title: Bash Script for Switching Between PHP Versions
+description: 'Four Homebrew commands to change the PHP version is too much typing. This small Bash script switches to an old version and back with one command.'
 date: 2019-05-18T19:18:00+02:00
 categories: [snippet]
 tags: [macos, php]

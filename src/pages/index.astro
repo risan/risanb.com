@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { AUTHOR } from '../lib/schema';
 import GithubHeatmap from '../components/GithubHeatmap.astro';
 import Clippy from '../components/Clippy.astro';
 import PostList from '../components/PostList.astro';
@@ -22,8 +23,9 @@ const featuredVibes = vibes.filter((vibe) => vibe.data.featured !== undefined);
 ---
 
 <BaseLayout
-  title="Risan Bagja"
-  description="Tutorials and notes on web development, tooling, and the things I break along the way."
+  title="Risan Bagja: Programming Tutorials and Projects"
+  description="Risan Bagja builds software for a living. Programming tutorials, notes from daily work, and the small tools I build with AI agents."
+  jsonLd={[{ '@type': 'WebSite', name: 'Risan Bagja', url: Astro.site, author: AUTHOR }]}
 >
   <div class="home-intro">
     <h1>

@@ -1,5 +1,6 @@
 ---
 title: Quran JSON
+searchTitle: 'Quran JSON: The Quran and 130 Translations'
 tagline: The Quran as plain JSON files, with 15 Arabic scripts and 130 translations.
 intro: Quran JSON is an open dataset for people who build Quran apps. You fetch a file and you get the text, a translation or a transliteration. There is no API key and no server, only files. I started it in 2018 as an npm package, and rebuilt all of it in 2026.
 date: 2018-03-25

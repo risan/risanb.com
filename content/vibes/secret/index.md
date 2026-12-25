@@ -1,5 +1,6 @@
 ---
 title: Secret
+searchTitle: 'Secret: One-Time Links for Passwords'
 tagline: Send a password with a link that opens once and then deletes itself.
 intro: It's easy to paste a password into a chat. It works, and then the password stays there for years. With Secret you paste it into a page, get a link, and send that. By default it opens once, and then the link is dead.
 date: 2026-11-11

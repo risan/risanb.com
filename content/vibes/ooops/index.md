@@ -1,5 +1,6 @@
 ---
 title: Ooops!
+searchTitle: 'Ooops!: Error Tracker on Your Own Cloudflare'
 tagline: An error tracker that you host yourself, on Cloudflare's free plan.
 caption: Your visitors don't tell you when the page breaks, they just leave. Ooops! catches the error, puts the repeats together and emails you when something new breaks.
 intro: Your visitors don't tell you when the page breaks, they just leave. Ooops! catches the errors in your browser and Node.js apps, puts the repeats together and emails you when something new breaks. It's one Worker and one database in your own account, and it costs nothing.

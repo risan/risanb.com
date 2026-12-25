@@ -31,7 +31,7 @@ const marker2 = new google.maps.Marker({
 But this approach is not flexible. When there's a new marker category added, we have to find or create a new marker image and tweak the color to suit our need. Luckily we can now pass a [`Symbol`](https://developers.google.com/maps/documentation/javascript/reference/marker#Symbol) to the marker's `icon` property. With `Symbol`, we can pass an SVG path notation to use as a marker. This way we can easily configure each marker's color programmatically.
 
 ```js
-// Marker SVG Path: https://material.io/tools/icons/?icon=place&style=baseline
+// Marker SVG Path: https://fonts.google.com/icons?icon.query=place
 const MAP_MARKER = 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z';
 
 const marker = new google.maps.Marker({
@@ -47,7 +47,7 @@ const marker = new google.maps.Marker({
 });
 ```
 
-The `path` property is the SVG path notation. In the example above we use the SVG path for the place icon from the [Material Icons](https://material.io/tools/icons/?icon=place&style=baseline) bundle. We also set the `anchor` property to place the tip of the icon precisely at the given `position` (The default SVG dimension from Material Icons is 24x24).
+The `path` property is the SVG path notation. In the example above we use the SVG path for the place icon from the [Material Icons](https://fonts.google.com/icons?icon.query=place) bundle. We also set the `anchor` property to place the tip of the icon precisely at the given `position` (The default SVG dimension from Material Icons is 24x24).
 
 Now, all we have to do is set the `fillColor` and `strokeColor` properties to configure the marker's color. Both `fillColor` and `strokeColor` accept all CSS3 color values. We can use either hex notation, RGBa function, or even HSLa function.
 

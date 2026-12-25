@@ -1,5 +1,6 @@
 ---
 title: Resize Images on Markdown Post with Hugo
+description: 'How to resize every image in your Markdown posts with a Hugo render hook, and why it can''t find images in the static folder.'
 date: 2021-02-17T21:19:20+07:00
 categories: [snippet]
 tags: [hugo]

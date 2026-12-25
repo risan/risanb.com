@@ -1,5 +1,6 @@
 ---
 title: "Vue.js: Implement Log In with Google Feature"
+description: 'How to add "Log in with Google" to a Vue 3 app with the official Google API client library, Vue Router and Vuex.'
 date: 2020-11-08T20:28:00+07:00
 categories: [snippet]
 tags: [javascript, vue]

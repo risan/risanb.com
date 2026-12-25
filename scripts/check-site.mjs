@@ -28,11 +28,20 @@ const REQUIRED = [
   'vibes/index.html',
   'rss.xml',
   'sitemap-index.xml',
+  'sitemap-0.xml',
   'favicon.svg',
   'search.json',
   'robots.txt',
   '_redirects',
 ];
+
+/** What each kind of structured data can't do without. */
+const REQUIRED_FACTS = {
+  BlogPosting: ['headline', 'description', 'datePublished', 'dateModified', 'author'],
+  BreadcrumbList: ['itemListElement'],
+  ProfilePage: ['mainEntity'],
+  WebSite: ['name', 'url'],
+};
 
 /** Schemes and fragments we never resolve against the filesystem. */
 const SKIP = /^(?:[a-z]+:|\/\/|#|$)/i;
@@ -161,6 +170,10 @@ const files = (await walk(DIST)).filter((f) => f.endsWith('.html'));
 // ---------------------------------------------------------------- links -----
 let linkCount = 0;
 let copyButtonCount = 0;
+/** Every title and description for search results, and the page that has it. */
+const searchTexts = new Map();
+/** The address of every page that search engines may show, and the date of its last change if it says one. */
+const indexable = new Map();
 
 for (const file of files) {
   const html = readFileSync(file, 'utf8');
@@ -185,14 +198,58 @@ for (const file of files) {
   }
 
   // Social images are absolute URLs in `content`, which the link check below does not read.
-  // Only for the projects: some old posts name an image that was lost in the move from Hugo.
   const socialImage = html.match(/<meta property="og:image" content="([^"]*)"/)?.[1];
 
   if (
-    page.startsWith('vibes/') &&
-    (!socialImage?.startsWith(`${SITE}/`) || !resolves(socialImage.slice(SITE.length)))
+    !socialImage?.startsWith(`${SITE}/`) || !resolves(socialImage.slice(SITE.length))
   ) {
     problems.push(`${page}: broken social image -> ${socialImage ?? '(none)'}`);
+  }
+
+  for (const [name, pattern] of [
+    ['title', /<title>([^<]+)<\/title>/],
+    ['description', /<meta name="description" content="([^"]+)"/],
+  ]) {
+    const text = html.match(pattern)?.[1];
+
+    if (!text || searchTexts.has(text)) {
+      problems.push(`${page}: ${text ? `the same ${name} as ${searchTexts.get(text)}` : `no ${name}`}`);
+    }
+
+    searchTexts.set(text, page);
+  }
+
+  // The structured data that each kind of page must have.
+  const facts = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
+  const isPost = /^posts\/.+\/index\.html$/.test(page);
+  const isProject = /^vibes\/.+\/index\.html$/.test(page);
+  const expectedTypes =
+    { 'index.html': 'WebSite', 'about/index.html': 'ProfilePage' }[page] ??
+    (isPost ? 'BlogPosting, BreadcrumbList' : isProject ? 'BreadcrumbList' : '');
+  const types = facts.map((fact) => fact['@type']).join(', ');
+
+  if (types !== expectedTypes) {
+    problems.push(`${page}: structured data is ${types || 'missing'}, not ${expectedTypes || 'expected here'}`);
+  }
+
+  for (const fact of facts) {
+    const empty = (REQUIRED_FACTS[fact['@type']] ?? []).filter((key) => !fact[key]?.length && !fact[key]?.name);
+
+    if (empty.length > 0) {
+      problems.push(`${page}: ${fact['@type']} has no ${empty.join(', ')}`);
+    }
+  }
+
+  const hidden = /<meta[^>]*name="robots"[^>]*noindex/.test(html);
+  const isTag = /^tags\/.+\/index\.html$/.test(page);
+  const isThinTag = isTag && (html.match(/<ul class="entry-list[\s\S]*?<\/ul>/)?.[0].match(/<li/g) ?? []).length < 3;
+
+  if (hidden !== (isNotFound || isThinTag)) {
+    problems.push(`${page}: ${hidden ? 'has noindex, but belongs in search results' : 'needs noindex'}`);
+  }
+
+  if (!hidden) {
+    indexable.set(`${SITE}/${page.replace(/index\.html$/, '')}`, facts[0]?.dateModified);
   }
 
   for (const [, attr, rawValue] of html.matchAll(/\b(href|src)="([^"]*)"/g)) {
@@ -251,6 +308,23 @@ for (const feed of ['rss.xml', 'sitemap-0.xml']) {
     } else if (!resolves(url.slice(SITE.length) || '/')) {
       problems.push(`${feed}: URL does not resolve -> ${url}`);
     }
+  }
+}
+
+// The sitemap has every page that search engines may show, and the date of the last change of each post.
+const sitemapPath = join(DIST, 'sitemap-0.xml');
+const sitemapXml = existsSync(sitemapPath) ? readFileSync(sitemapPath, 'utf8') : '';
+const sitemap = new Map(
+  [...sitemapXml.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map(
+    ([, url, lastmod]) => [url, lastmod],
+  ),
+);
+
+for (const url of new Set([...indexable.keys(), ...sitemap.keys()])) {
+  if (!indexable.has(url) || !sitemap.has(url)) {
+    problems.push(`sitemap-0.xml: ${sitemap.has(url) ? 'has a page with noindex' : 'misses a page'} -> ${url}`);
+  } else if (indexable.get(url) !== sitemap.get(url)) {
+    problems.push(`sitemap-0.xml: the date of ${url} is ${sitemap.get(url)}, not ${indexable.get(url)}`);
   }
 }
 

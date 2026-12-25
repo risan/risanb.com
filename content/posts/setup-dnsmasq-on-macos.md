@@ -1,5 +1,6 @@
 ---
 title: Setup Dnsmasq on macOS
+description: 'How to send all your .dev domains to localhost on macOS with Dnsmasq, without a new line in the hosts file for each project.'
 date: 2017-03-17T22:01:00+02:00
 categories: [tutorial]
 tags: [macos]

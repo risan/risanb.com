@@ -7,6 +7,7 @@ import Toc from '../../components/Toc.astro';
 import StackName from '../../components/StackName.astro';
 import VibeCover from '../../components/VibeCover.astro';
 import VibeTour from '../../components/VibeTour.astro';
+import { breadcrumbs } from '../../lib/schema';
 import { getVibes, vibeUrl } from '../../lib/vibes';
 
 export async function getStaticPaths() {
@@ -19,7 +20,7 @@ export async function getStaticPaths() {
 }
 
 const { vibe, prev, next } = Astro.props;
-const { title, tagline, intro, date, group, url, repo, cover, coverAlt, before, call, stack } = vibe.data;
+const { title, searchTitle, tagline, intro, date, group, url, repo, cover, coverAlt, before, call, stack } = vibe.data;
 const { Content, headings } = await render(vibe);
 
 const toc = [
@@ -40,8 +41,9 @@ const socialImage = await getImage({
 ---
 
 <BaseLayout
-  title={`${title} | Risan Bagja`}
-  description={tagline}
+  title={`${searchTitle} | Risan Bagja`}
+  description={`${tagline} ${call}`}
+  jsonLd={[breadcrumbs([{ name: 'Vibes', path: '/vibes/' }, { name: title, path: vibeUrl(vibe) }])]}
   ogType="article"
   ogImage={socialImage.src}
   activeNav="/vibes/"

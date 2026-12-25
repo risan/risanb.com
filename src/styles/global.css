@@ -16,9 +16,9 @@
   --paper: #fbf9f5;
   --sunk: #f3efe7;
   --ink: #1b1c1d;
-  --ink-muted: #6b6862;
+  --ink-muted: #67645e;
   --rule: #e4ded3;
-  --accent: #c8502e;
+  --accent: #b94722;
   --accent-soft: #e0a48f;
   /* For small text, and behind white text. */
   --accent-text: #a63f20;
@@ -314,6 +314,8 @@ html.dark .theme-toggle .moon-icon {
   grid-template-columns: minmax(0, 1fr);
 }
 .grid--no-toc article {
+  /* The auto margins turn off the stretching, and then a long line of code makes the page wider than a phone. */
+  width: 100%;
   margin: 0 auto;
 }
 
@@ -432,6 +434,7 @@ h1 {
    Numbered via CSS counters so the rendered markdown needs no injected markup. */
 .prose {
   counter-reset: section;
+  overflow-wrap: break-word;
 }
 
 .prose h2 {
@@ -443,7 +446,7 @@ h1 {
   margin: 64px 0 0;
   scroll-margin-top: 96px;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 16px;
   align-items: baseline;
   counter-increment: section;
@@ -608,6 +611,12 @@ h1 {
   border-collapse: collapse;
   margin: 30px 0 0;
   font-size: 1rem;
+}
+@media (max-width: 400px) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
 }
 .prose th,
 .prose td {
@@ -927,7 +936,6 @@ html.dark .expressive-code .frame .header {
 .tag-pill--lg .tag-count {
   font-size: 0.6875rem;
   color: var(--ink-muted);
-  opacity: 0.8;
 }
 
 /* Tech stack SVG icons */
@@ -1013,6 +1021,31 @@ html:not(.dark) .vibe-grid li:hover .tech-icon {
 }
 .nextprev a:hover {
   color: var(--accent);
+}
+
+.related {
+  margin-top: 40px;
+}
+.related h2 {
+  display: block;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.related h2::before {
+  content: none;
+}
+.related .entry-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.related .entry-list li {
+  margin: 0;
 }
 
 /* --------------------------------------------------------- list pages ---- */

@@ -1,0 +1,4 @@
+# The build puts a hash in every file name here, so a file never changes. Still not `immutable`
+# for a year: Cloudflare sends this header with a 404 too, for example in the middle of a deploy.
+/_astro/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

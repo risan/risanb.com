@@ -67,6 +67,16 @@
 /tags/ulasan/  https://blog.risanb.com/tags/ulasan/  301
 /tags/yogyakarta/  https://blog.risanb.com/tags/yogyakarta/  301
 
+# --- a tag that had two names ---------------------------------------------------
+/tags/nodejs/  /tags/node/  301
+/tags/nodejs  /tags/node/  301
+
+# --- addresses that crawlers and feed readers guess ----------------------------
+/sitemap.xml  /sitemap-index.xml  301
+/feed.xml  /rss.xml  301
+/feed/  /rss.xml  301
+/feed  /rss.xml  301
+
 # --- legacy /code index --------------------------------------------------------
 /code/  /posts/  301
 /code  /posts/  301

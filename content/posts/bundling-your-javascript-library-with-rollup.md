@@ -1,5 +1,6 @@
 ---
 title: Bundling Your JavaScript Library with Rollup
+description: 'How to bundle a JavaScript library with Rollup: the CommonJS, AMD, UMD and ES outputs, the configuration file, Babel, and publishing to NPM.'
 date: 2018-11-04T02:51:00+02:00
 categories: [tutorial]
 tags: [javascript]
@@ -1014,7 +1015,7 @@ Run the Rollup command again:
 $ rollup -c
 ```
 
-Check the generated bundles. Both the `cjs` and the `umd` format are using ES5 syntax. That's because our query on `.browerslistrc` are applied both to the `cjs` and `umd` output. Some of the browsers from that query are still not supporting `const` and arrow function syntax that we use. You can check all of the browsers that matched our query on this website: [browserl.ist](https://browserl.ist/?q=last+1+version%2C%3E+5%25%2C+not+dead).
+Check the generated bundles. Both the `cjs` and the `umd` format are using ES5 syntax. That's because our query on `.browerslistrc` are applied both to the `cjs` and `umd` output. Some of the browsers from that query are still not supporting `const` and arrow function syntax that we use. You can check all of the browsers that matched our query on this website: [browsersl.ist](https://browsersl.ist/?q=last+1+version%2C%3E+5%25%2C+not+dead).
 
 So how can we use a different `browserslist` query for `cjs` and `umd` format? For the CommonJS format we want to use:
 
