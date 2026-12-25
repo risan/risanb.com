@@ -16,7 +16,7 @@
   --paper: #fbf9f5;
   --sunk: #f3efe7;
   --ink: #1b1c1d;
-  --ink-muted: #6b6862;
+  --ink-muted: #67645e;
   --rule: #e4ded3;
   --accent: #b94722;
   --accent-soft: #e0a48f;
@@ -929,7 +929,6 @@ html.dark .expressive-code .frame .header {
 .tag-pill--lg .tag-count {
   font-size: 0.6875rem;
   color: var(--ink-muted);
-  opacity: 0.8;
 }
 
 /* Tech stack SVG icons */
