@@ -314,6 +314,8 @@ html.dark .theme-toggle .moon-icon {
   grid-template-columns: minmax(0, 1fr);
 }
 .grid--no-toc article {
+  /* The auto margins turn off the stretching, and then a long line of code makes the page wider than a phone. */
+  width: 100%;
   margin: 0 auto;
 }
 
@@ -1019,6 +1021,7 @@ html:not(.dark) .vibe-grid li:hover .tech-icon {
   margin-top: 40px;
 }
 .related h2 {
+  display: block;
   margin: 0;
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -1026,6 +1029,9 @@ html:not(.dark) .vibe-grid li:hover .tech-icon {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-muted);
+}
+.related h2::before {
+  content: none;
 }
 
 /* --------------------------------------------------------- list pages ---- */
