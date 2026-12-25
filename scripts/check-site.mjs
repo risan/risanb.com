@@ -28,11 +28,20 @@ const REQUIRED = [
   'vibes/index.html',
   'rss.xml',
   'sitemap-index.xml',
+  'sitemap-0.xml',
   'favicon.svg',
   'search.json',
   'robots.txt',
   '_redirects',
 ];
+
+/** What each kind of structured data can't do without. */
+const REQUIRED_FACTS = {
+  BlogPosting: ['headline', 'description', 'datePublished', 'dateModified', 'author'],
+  BreadcrumbList: ['itemListElement'],
+  ProfilePage: ['mainEntity'],
+  WebSite: ['name', 'url'],
+};
 
 /** Schemes and fragments we never resolve against the filesystem. */
 const SKIP = /^(?:[a-z]+:|\/\/|#|$)/i;
@@ -223,6 +232,14 @@ for (const file of files) {
     problems.push(`${page}: structured data is ${types || 'missing'}, not ${expectedTypes || 'expected here'}`);
   }
 
+  for (const fact of facts) {
+    const empty = (REQUIRED_FACTS[fact['@type']] ?? []).filter((key) => !fact[key]?.length && !fact[key]?.name);
+
+    if (empty.length > 0) {
+      problems.push(`${page}: ${fact['@type']} has no ${empty.join(', ')}`);
+    }
+  }
+
   const hidden = /<meta[^>]*name="robots"[^>]*noindex/.test(html);
   const isTag = /^tags\/.+\/index\.html$/.test(page);
   const isThinTag = isTag && (html.match(/<ul class="entry-list[\s\S]*?<\/ul>/)?.[0].match(/<li/g) ?? []).length < 3;
@@ -295,8 +312,10 @@ for (const feed of ['rss.xml', 'sitemap-0.xml']) {
 }
 
 // The sitemap has every page that search engines may show, and the date of the last change of each post.
+const sitemapPath = join(DIST, 'sitemap-0.xml');
+const sitemapXml = existsSync(sitemapPath) ? readFileSync(sitemapPath, 'utf8') : '';
 const sitemap = new Map(
-  [...readFileSync(join(DIST, 'sitemap-0.xml'), 'utf8').matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map(
+  [...sitemapXml.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map(
     ([, url, lastmod]) => [url, lastmod],
   ),
 );

@@ -1,6 +1,6 @@
 ---
 title: Python Notes from Intro to Machine Learning
-description: 'Python notes from a free machine learning course: modules, the main entry file, dynamic imports, multiple returns, and imports from other folders.'
+description: 'Python notes from a free machine learning course: modules, files, lists and dictionaries, then NumPy, plots, and preparing data with scikit-learn.'
 date: 2018-04-14T10:00:00+02:00
 categories: [log]
 tags: [python, machine-learning]

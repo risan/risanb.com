@@ -1,6 +1,6 @@
 ---
 title: New Blog and Things I learned Building It
-description: 'My programming blog is back after four years, built with Jekyll. What I learned: a sidebar with pure CSS, and why Nginx drops your headers.'
+description: 'My programming blog is back after four years, built with Jekyll. What I learned about CSS sidebars, Nginx headers, tag pages and code highlighting.'
 date: 2017-10-09T17:06:00+02:00
 categories: [log]
 tags: [css, nginx, jekyll]
