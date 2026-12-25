@@ -21,7 +21,7 @@ const posts = defineCollection({
     /** Shown as "Updated" when later than `date`. */
     lastmod: z.coerce.date().optional(),
     /** For search results, and below the title. */
-    description: z.string(),
+    description: z.string().trim().min(1),
     categories: z.array(z.string()).default([]),
     tags: z.array(z.string()).default([]),
     /** The picture for shared links: the path of a file in static/. */

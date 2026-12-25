@@ -38,7 +38,7 @@ Simpan kode tersebut sebagai file HTML: `push.html`. Pembuatan form ini tentu ha
 
 Pada langkah sebelumnya, kita mengarahkan form *submission* ke file `push-process.php`—file inilah yang sebenarnya akan menangani pengiriman pesan notifikasi ke Pusher.
 
-Pusher sendiri telah menyediakan *library* PHP yang siap digunakan: [Pusher PHP Library](https://github.com/pusher/pusher-php-server). Kita akan menggunakan *library* ini untuk mempermudah pengiriman pesan notifikasi. Anda bisa menggunakan [Composer](http://getcomposer.org/) atau unduh langsung class `Pusher`-nya [di sini](https://github.com/pusher/pusher-http-php).
+Pusher sendiri telah menyediakan *library* PHP yang siap digunakan: [Pusher PHP Library](https://github.com/pusher/pusher-php-server). Kita akan menggunakan *library* ini untuk mempermudah pengiriman pesan notifikasi. Anda bisa menggunakan [Composer](http://getcomposer.org/) atau unduh langsung class `Pusher`-nya [di sini](https://github.com/pusher/pusher-http-php/blob/master/src/Pusher.php).
 
 Berikut adalah kode lengkap untuk mengirimkan pesan notifikasi ke Pusher:
 

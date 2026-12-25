@@ -163,6 +163,8 @@ let linkCount = 0;
 let copyButtonCount = 0;
 /** Every title and description for search results, and the page that has it. */
 const searchTexts = new Map();
+/** The address of every page that search engines may show, and the date of its last change if it says one. */
+const indexable = new Map();
 
 for (const file of files) {
   const html = readFileSync(file, 'utf8');
@@ -206,6 +208,31 @@ for (const file of files) {
     }
 
     searchTexts.set(text, page);
+  }
+
+  // The structured data that each kind of page must have.
+  const facts = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
+  const isPost = /^posts\/.+\/index\.html$/.test(page);
+  const isProject = /^vibes\/.+\/index\.html$/.test(page);
+  const expectedTypes =
+    { 'index.html': 'WebSite', 'about/index.html': 'ProfilePage' }[page] ??
+    (isPost ? 'BlogPosting, BreadcrumbList' : isProject ? 'BreadcrumbList' : '');
+  const types = facts.map((fact) => fact['@type']).join(', ');
+
+  if (types !== expectedTypes) {
+    problems.push(`${page}: structured data is ${types || 'missing'}, not ${expectedTypes || 'expected here'}`);
+  }
+
+  const hidden = /<meta[^>]*name="robots"[^>]*noindex/.test(html);
+  const isTag = /^tags\/.+\/index\.html$/.test(page);
+  const isThinTag = isTag && (html.match(/<ul class="entry-list[\s\S]*?<\/ul>/)?.[0].match(/<li/g) ?? []).length < 3;
+
+  if (hidden !== (isNotFound || isThinTag)) {
+    problems.push(`${page}: ${hidden ? 'has noindex, but belongs in search results' : 'needs noindex'}`);
+  }
+
+  if (!hidden) {
+    indexable.set(`${SITE}/${page.replace(/index\.html$/, '')}`, facts[0]?.dateModified);
   }
 
   for (const [, attr, rawValue] of html.matchAll(/\b(href|src)="([^"]*)"/g)) {
@@ -264,6 +291,21 @@ for (const feed of ['rss.xml', 'sitemap-0.xml']) {
     } else if (!resolves(url.slice(SITE.length) || '/')) {
       problems.push(`${feed}: URL does not resolve -> ${url}`);
     }
+  }
+}
+
+// The sitemap has every page that search engines may show, and the date of the last change of each post.
+const sitemap = new Map(
+  [...readFileSync(join(DIST, 'sitemap-0.xml'), 'utf8').matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map(
+    ([, url, lastmod]) => [url, lastmod],
+  ),
+);
+
+for (const url of new Set([...indexable.keys(), ...sitemap.keys()])) {
+  if (!indexable.has(url) || !sitemap.has(url)) {
+    problems.push(`sitemap-0.xml: ${sitemap.has(url) ? 'has a page with noindex' : 'misses a page'} -> ${url}`);
+  } else if (indexable.get(url) !== sitemap.get(url)) {
+    problems.push(`sitemap-0.xml: the date of ${url} is ${sitemap.get(url)}, not ${indexable.get(url)}`);
   }
 }
 

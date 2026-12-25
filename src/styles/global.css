@@ -434,6 +434,7 @@ h1 {
    Numbered via CSS counters so the rendered markdown needs no injected markup. */
 .prose {
   counter-reset: section;
+  overflow-wrap: break-word;
 }
 
 .prose h2 {
@@ -445,7 +446,7 @@ h1 {
   margin: 64px 0 0;
   scroll-margin-top: 96px;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 16px;
   align-items: baseline;
   counter-increment: section;
@@ -610,6 +611,12 @@ h1 {
   border-collapse: collapse;
   margin: 30px 0 0;
   font-size: 1rem;
+}
+@media (max-width: 400px) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
 }
 .prose th,
 .prose td {
@@ -1031,6 +1038,14 @@ html:not(.dark) .vibe-grid li:hover .tech-icon {
 }
 .related h2::before {
   content: none;
+}
+.related .entry-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.related .entry-list li {
+  margin: 0;
 }
 
 /* --------------------------------------------------------- list pages ---- */
