@@ -1,5 +1,6 @@
 ---
 title: MySQL Database Character Encoding
+description: 'The MySQL queries to show the character encoding of a database, to create a database with the right one, and to change it later.'
 date: 2017-05-07T15:40:00+02:00
 categories: [snippet]
 tags: [devops]

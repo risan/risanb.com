@@ -3,7 +3,7 @@ title: Setup macOS for Web Development
 date: 2019-10-29T10:00:00+02:00
 description: How I set up a fresh macOS for web development, from Homebrew and ZSH to PHP, Nginx, NVM, rbenv, pyenv and PostgreSQL.
 categories: [snippet]
-tags: [macos, homebrew, zsh, nginx, php, nodejs, ruby, python, postgresql]
+tags: [macos, homebrew, zsh, nginx, php, node, ruby, python, postgresql]
 images: [/img/macos.png]
 ---
 Whenever I get a fresh macOS installation, I need to set up my development environment all over again. These are the steps that I follow. A few steps already have their own posts (Dnsmasq, GPG and SQL Server), so here I only link to them.

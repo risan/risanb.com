@@ -1,5 +1,6 @@
 ---
 title: Building My First iOS Game
+description: 'What I learned from building Bull''s Eye, my first iOS game: the basics of Swift, from types and functions to optionals and classes.'
 date: 2018-10-10T00:10:00+02:00
 categories: [log]
 tags: [swift]

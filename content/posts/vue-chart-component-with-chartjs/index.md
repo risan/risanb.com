@@ -147,7 +147,7 @@ You should now see your line chart plotted on the browser!
 
 Note that even though we set the `width` to `500` and the `height` to `300`, the generated chart will occupy the entire screen. That's because, by default, Chart.js will generate a responsive chart that will occupy its parent container. You may also notice that even though it's stretched out, by default Chart.js will still maintain the original aspect ratio (5:3).
 
-If this is not the way you want it to be, you can always override this behavior. Read more about [responsive chart](http://www.chartjs.org/docs/latest/general/responsive.html).
+If this is not the way you want it to be, you can always override this behavior. Read more about [responsive chart](https://www.chartjs.org/docs/2.9.4/general/responsive.html).
 
 #### Data Format
 
@@ -391,7 +391,7 @@ new Chart(document.getElementById('my-chart'), {
 });
 ```
 
-Now, when we hover to some data point, the tooltip should now display the sales amount from both datasets. Read more about all available [tooltip configuration](http://www.chartjs.org/docs/latest/configuration/tooltip.html) and [interaction modes](http://www.chartjs.org/docs/latest/general/interactions/modes.html#interaction-modes).
+Now, when we hover to some data point, the tooltip should now display the sales amount from both datasets. Read more about all available [tooltip configuration](http://www.chartjs.org/docs/latest/configuration/tooltip.html) and [interaction modes](https://www.chartjs.org/docs/2.9.4/general/interactions/modes.html#interaction-modes).
 
 ![Nicely Formatted Tooltip Data](09-tooltip-index-mode.png)
 

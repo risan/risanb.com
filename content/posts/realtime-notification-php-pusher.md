@@ -1,6 +1,7 @@
 ---
 languageCode: id
 title: Realtime Notification using PHP and Pusher
+description: 'Tutorial membuat notifikasi realtime sederhana dengan PHP dan Pusher: kirim pesan dari server, lalu tampilkan di browser tanpa memuat ulang.'
 date: 2014-01-27T19:00:00+07:00
 categories: [tutorial]
 tags: [php]
@@ -9,7 +10,7 @@ Pada tutorial kali ini kita akan membangun sistem notifikasi *realtime* sederhan
 
 ## Registrasi Akun Pusher
 
-Jika Anda belum memiliki akun Pusher, registrasi dahulu [di sini](http://pusher.com/pricing). Setelah proses registrasi berhasil dilakukan, Anda akan diarahkan ke laman *dashboard* dari aplikasi Pusher. Di sisi sebelah kanan, Anda akan mendapati *App Credential* yang nantinya akan kita gunakan untuk mengakses API dari Pusher.
+Jika Anda belum memiliki akun Pusher, registrasi dahulu [di sini](https://pusher.com/channels/pricing/). Setelah proses registrasi berhasil dilakukan, Anda akan diarahkan ke laman *dashboard* dari aplikasi Pusher. Di sisi sebelah kanan, Anda akan mendapati *App Credential* yang nantinya akan kita gunakan untuk mengakses API dari Pusher.
 ￼
 ## Form Pengirim Pesan Notifikasi
 
@@ -37,7 +38,7 @@ Simpan kode tersebut sebagai file HTML: `push.html`. Pembuatan form ini tentu ha
 
 Pada langkah sebelumnya, kita mengarahkan form *submission* ke file `push-process.php`—file inilah yang sebenarnya akan menangani pengiriman pesan notifikasi ke Pusher.
 
-Pusher sendiri telah menyediakan *library* PHP yang siap digunakan: [Pusher PHP Library](https://github.com/pusher/pusher-php-server). Kita akan menggunakan *library* ini untuk mempermudah pengiriman pesan notifikasi. Anda bisa menggunakan [Composer](http://getcomposer.org/) atau unduh langsung class `Pusher`-nya [di sini](https://raw2.github.com/pusher/pusher-php-server/master/lib/Pusher.php).
+Pusher sendiri telah menyediakan *library* PHP yang siap digunakan: [Pusher PHP Library](https://github.com/pusher/pusher-php-server). Kita akan menggunakan *library* ini untuk mempermudah pengiriman pesan notifikasi. Anda bisa menggunakan [Composer](http://getcomposer.org/) atau unduh langsung class `Pusher`-nya [di sini](https://github.com/pusher/pusher-http-php).
 
 Berikut adalah kode lengkap untuk mengirimkan pesan notifikasi ke Pusher:
 
@@ -126,4 +127,4 @@ Ganti nilai dari `APP_KEY` sesuai dengan *app credential* dari aplikasi Pusher A
 
 Tes aplikasi yang telah kita buat dengan membuka `index.htm` serta `push.html` pada jendela yang berbeda. Cobalah kirimkan pesan lewat laman `push.html`, jika berhasil Anda akan mendapatkan pesan notifikasi tersebut di laman `index.html`!
 ￼
-Anda juga bisa mengunduh seluruh *source code* lengkap dari tutorial ini di repository berikut: [PHP Realtime Notification](https://github.com/risan/php-realtime-notification). Tabik.
+Tabik.

@@ -1,5 +1,6 @@
 ---
 title: "DataTables: Dynamic Ajax Parameter"
+description: 'How to send query parameters that change to your API with DataTables: pass ajax.data as a function, then reload the table when an input changes.'
 date: 2021-03-21T17:19:56+07:00
 categories: [snippet]
 tags: [javascript]

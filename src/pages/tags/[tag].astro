@@ -13,15 +13,21 @@ export async function getStaticPaths() {
 }
 
 const { tag, entries } = Astro.props;
+const count = `${entries.length} ${entries.length === 1 ? 'post' : 'posts'}`;
 ---
 
-<BaseLayout title={`${tag} | Risan Bagja`} description={`Posts tagged ${tag}.`}>
+{/* A list of one or two posts has nothing that the posts themselves don't have. */}
+<BaseLayout
+  title={`Posts about ${tag} | Risan Bagja`}
+  description={`${count} about ${tag}, the newest first: ${entries.slice(0, 2).map((post) => post.data.title).join(', ')}.`}
+  noindex={entries.length < 3}
+>
   <div class="page-head">
     <p class="eyebrow">
       <a href="/tags/">← All tags</a>
     </p>
     <h1>{tag}</h1>
-    <p class="lede">{entries.length} {entries.length === 1 ? 'post' : 'posts'}.</p>
+    <p class="lede">{count}.</p>
   </div>
 
   <section class="section-block">

@@ -1,4 +1,5 @@
 // @ts-check
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import vue from '@astrojs/vue';
 import sitemap from '@astrojs/sitemap';
@@ -26,7 +27,20 @@ export default defineConfig({
 
   integrations: [
     vue(),
-    sitemap(),
+    sitemap({
+      // The pages are already built here, so each one says itself if it belongs in the sitemap, and its date.
+      serialize(item) {
+        const html = readFileSync(`./dist${new URL(item.url).pathname}index.html`, 'utf8');
+
+        if (html.includes('<meta name="robots" content="noindex">')) {
+          return undefined;
+        }
+
+        const lastmod = html.match(/<meta property="article:modified_time" content="([^"]+)">/)?.[1];
+
+        return lastmod ? { ...item, lastmod } : item;
+      },
+    }),
     expressiveCode({
       themes: [monographLight, monographDark],
       useDarkModeMediaQuery: false,

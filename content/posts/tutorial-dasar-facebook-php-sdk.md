@@ -1,6 +1,7 @@
 ---
 languageCode: id
 title: Tutorial Dasar Facebook PHP SDK
+description: 'Tutorial dasar Facebook PHP SDK: mendaftarkan aplikasi, memasang SDK, lalu menampilkan ID dan profil pengguna dari Facebook API.'
 date: 2014-01-29T20:00:00+07:00
 categories: [tutorial]
 tags: [php]
@@ -183,4 +184,4 @@ else {
 }
 ```
 
-Anda juga bisa mengunduh seluruh *source-code* pada tutorial ini di [repository Github](https://github.com/risan/risan-myapp). Tabik.
+Tabik.

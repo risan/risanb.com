@@ -1,5 +1,6 @@
 ---
 title: Switching to Circle CI
+description: 'I moved the tests of my JavaScript library from Travis CI to Circle CI. The configuration file, the code coverage, and a note about NPM.'
 date: 2020-01-26T22:15:00+07:00
 categories: [log]
 tags: [devops]

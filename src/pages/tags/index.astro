@@ -6,7 +6,7 @@ import { getPosts, groupByTerm } from '../../lib/posts';
 const tags = groupByTerm(await getPosts(), 'tags');
 ---
 
-<BaseLayout title="Tags | Risan Bagja" description="Browse posts by tag.">
+<BaseLayout title="Posts by Topic | Risan Bagja" description="All topics on this blog, from JavaScript and PHP to Linux, macOS and Cloudflare, with the number of posts for each one.">
   <div class="page-head">
     <h1>Tags</h1>
     <p class="lede">{tags.size} tags across all posts.</p>

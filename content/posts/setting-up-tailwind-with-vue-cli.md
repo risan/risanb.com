@@ -1,5 +1,6 @@
 ---
 title: Setting Up Tailwind CSS with Vue CLI
+description: 'How to add Tailwind CSS to a Vue CLI project as a PostCSS plugin, and how to keep Autoprefixer working.'
 date: 2020-03-07T22:16:00+07:00
 categories: [snippet]
 tags: [vue, css]

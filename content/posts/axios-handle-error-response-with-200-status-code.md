@@ -1,5 +1,6 @@
 ---
 title: "Axios: Handle Error Response with 200 Status Code"
+description: 'Some APIs answer with status 200 even when the request failed. An Axios interceptor can turn those answers into real errors, in one place.'
 date: 2020-02-23T20:19:00+07:00
 lastmod: 2020-04-01T20:19:00+07:00
 categories: [snippet]

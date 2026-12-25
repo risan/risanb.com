@@ -1,5 +1,6 @@
 ---
 title: I Create My Own Static Site Generator
+description: 'I left Jekyll and built my own static site generator in JavaScript. The tools behind it, the Webpack setup, and what I learned about Node.js.'
 date: 2018-02-11T17:06:00+02:00
 categories: [log]
 tags: [javascript, node]

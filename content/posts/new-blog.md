@@ -1,5 +1,6 @@
 ---
 title: New Blog and Things I learned Building It
+description: 'My programming blog is back after four years, built with Jekyll. What I learned: a sidebar with pure CSS, and why Nginx drops your headers.'
 date: 2017-10-09T17:06:00+02:00
 categories: [log]
 tags: [css, nginx, jekyll]
@@ -18,7 +19,7 @@ I use [Jekyll](https://jekyllrb.com) to generate this static blog. I've designed
 
 I host this blog on a cheap $10 VPS provided by [DigitalOcean](https://m.do.co/c/4504f3411d63) (referal link), serve them over Nginx (check my Nginx configuration [here](https://github.com/risan/nginx-config)). For SSL certificate, I get it for free from [Let's Encrypt](https://letsencrypt.org). I've also enabled the HTTP/2 protocol on Nginx to improve performance.
 
-Although there's a Sprockets based [Jekyll plugin](https://jekyll.github.io/jekyll-assets) for managing the assets, I prefer to use [Gulp](https://gulpjs.com) for building them. It's much more flexible and configurable. More importantly, I'm much more comfortable working with Javascript. I use the [`image-min`](https://github.com/imagemin/imagemin) package for automatically resizing and compressing the images.
+Although there's a Sprockets based [Jekyll plugin](https://github.com/envygeeks/jekyll-assets) for managing the assets, I prefer to use [Gulp](https://gulpjs.com) for building them. It's much more flexible and configurable. More importantly, I'm much more comfortable working with Javascript. I use the [`image-min`](https://github.com/imagemin/imagemin) package for automatically resizing and compressing the images.
 
 ## New Things I Learned
 

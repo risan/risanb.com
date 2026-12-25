@@ -1,5 +1,6 @@
 ---
 title: GPXTopo
+searchTitle: 'GPXTopo: Turn GPX Tracks into Posters'
 tagline: Turns the GPS track of a run, ride or hike into something for your wall.
 intro: You climb a mountain, and all you get is a thin line in an app. GPXTopo takes the file from your watch and makes a post, a sticker, a video or a poster out of it, with the real mountains around your route. The file never leaves your browser.
 date: 2026-09-06

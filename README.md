@@ -63,7 +63,7 @@ src/layouts/           BaseLayout + PostLayout
 src/pages/             home, /posts/, /vibes/, tags, categories, about, rss.xml, search.json
 src/components/        PostList, TagCloud, counters, search modal, home widgets
 src/lib/               post and date helpers, stats API client, remark/rehype plugins, Shiki theme
-static/                favicon, robots.txt, img, _redirects
+static/                favicon, robots.txt, img, _redirects, _headers
 scripts/               check-site.mjs (post-build verification), GitHub contributions fetcher
 wrangler.jsonc         Cloudflare Workers deploy config (static assets only)
 ```
@@ -72,7 +72,7 @@ wrangler.jsonc         Cloudflare Workers deploy config (static assets only)
 
 Make a folder in `content/vibes/`. Its name is the last part of the URL.
 
-- `index.md`: the frontmatter has the tagline, features, stack and cover (the
+- `index.md`: the frontmatter has the title for search results (`searchTitle`), the tagline, features, stack and cover (the
   schema in `src/content.config.ts` explains each field), the body has the story.
   Keep the body around 300 words. Whatever a picture or a demo can show needs no text.
 - A feature with a `shot` becomes a step of the picture tour, the others a short list.

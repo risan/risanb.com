@@ -165,7 +165,7 @@ $ php -v
 
 Pada saat artikel ini ditulis formula `php` akan menginstall PHP versi `7.2.4`.
 
-> 💡 Saat tutorial ini ditulis, formula-formula pada `homebrew-php` tengah dalam proses penyatuan ke dalam *repository* utama [`homebrew-core`](https://github.com/Homebrew/homebrew-core). Dengan penyatuan ini kita tidak perlu lagi men-`tap` [`homebrew-php`](https://github.com/Homebrew/homebrew-php) untuk menginstall PHP. Ikuti diskusinya lebih lanjut [di sini](https://github.com/Homebrew/homebrew-php/issues/4721).
+> 💡 Saat tutorial ini ditulis, formula-formula pada `homebrew-php` tengah dalam proses penyatuan ke dalam *repository* utama [`homebrew-core`](https://github.com/Homebrew/homebrew-core). Dengan penyatuan ini kita tidak perlu lagi men-`tap` [`homebrew-php`](https://web.archive.org/web/20200225164034/https://github.com/Homebrew/homebrew-php) untuk menginstall PHP. Ikuti diskusinya lebih lanjut [di sini](https://web.archive.org/web/20190629045906/https://github.com/Homebrew/homebrew-php/issues/4721).
 
 ### Menginstal PHP di Ubuntu
 
@@ -209,22 +209,20 @@ Sayangnya penulis tidak berpengalaman dengan sistem operasi Windows. Untungnya a
 
 [XAMPP](https://www.apachefriends.org) merupakan salah satu *bundle* aplikasi yang populer untuk bekerja dengan PHP di Windows. Selain PHP, dalam *bundle*-nya ia turut menyertakan Apache sebagai web server dan MariaDB (*fork* dari MySQL yang dikembangkan komunitas) untuk *database*-nya. XAMPP juga menyertakan phpMyAdmin untuk mempermudah kerja dengan database.
 
-> 📘 Cek tutorial [Cara Menggunakan XAMPP untuk Menjalankan PHP & MySQL](https://www.niagahoster.co.id/blog/cara-menggunakan-xampp/) dari Niagahoster.
-
 #### Laragon
 
 ![Website Laragon](02-laragon-website.jpg)
 
-Dibandingkan dengan XAMPP, [Laragon](https://www.laragon.org) relatif lebih modern dan menawarkan banyak fitur. Untuk web *server*, Laragon menyertakan Apache dan Nginx. Untuk *database*-nya, Laragon mengandalkan MySQL. Selain itu Laragon menyediakan beragam *tools* esensial: Git, Composer, Node.js hingga Yarn. Dengan Laragon kita juga dapat dengan mudah membuat proyek berbasis Wordpress, Symfony, Laravel hingga Drupal. Fitur lainnya yang menggiurkan adalah kemampuannya untuk membuat *virtual host* secara otomatis.
+Dibandingkan dengan XAMPP, [Laragon](https://laragon.org) relatif lebih modern dan menawarkan banyak fitur. Untuk web *server*, Laragon menyertakan Apache dan Nginx. Untuk *database*-nya, Laragon mengandalkan MySQL. Selain itu Laragon menyediakan beragam *tools* esensial: Git, Composer, Node.js hingga Yarn. Dengan Laragon kita juga dapat dengan mudah membuat proyek berbasis Wordpress, Symfony, Laravel hingga Drupal. Fitur lainnya yang menggiurkan adalah kemampuannya untuk membuat *virtual host* secara otomatis.
 
-Cek [dokumentasi resmi Laragon](https://www.laragon.org/docs/install.html) untuk mempelajari cara menginstal dan ragam fitur yang ditawarkan.
+Cek [dokumentasi resmi Laragon](https://laragon.org/docs/install) untuk mempelajari cara menginstal dan ragam fitur yang ditawarkan.
 
 #### Aplikasi Alternatif Lainnya
 
 Selain dua *bundle* aplikasi di atas, masih banyak alternatif lainnya yang bisa kamu coba:
 
 - [MAMP](https://www.mamp.info/) - *bundle* aplikasi PHP, Apache, Nginx, MySQL dan Python.
-- [WampServer](http://www.wampserver.com/) - *bundle* aplikasi PHP, Apache dan MySql.
+- [WampServer](https://wampserver.aviatechno.net/) - *bundle* aplikasi PHP, Apache dan MySql.
 - [PHP for Windows](https://windows.php.net/download/) - jika kamu ingin menginstal PHP langsung dari *binaries* nya.
 
 ## Memilih Text Editor
@@ -6797,7 +6795,7 @@ Terakhir, perbanyaklah menulis kode! Karena ini merupakan cara yang paling efekt
 
 Seluruh isi artikel ini dapat diakses secara bebas di [Github](https://github.com/risan/koding). Silakan buka [*issue* di Github](https://github.com/risan/koding/issues/new) atau komentar di bawah jika Anda menemukan kesalahan dalam artikel ini. Bila ada kritik atau saran, jangan ragu tuliskan pada kolom komentar di bawah.
 
-Kunjungi juga blog pribadi saya: [bagja.net](https://bagja.net) dan [Medium](https://medium.com/risan)—yang juga membahas topik-topik seputar pemrograman.
+Kunjungi juga blog pribadi saya: [blog.risanb.com](https://blog.risanb.com) dan [Medium](https://medium.com/risan)—yang juga membahas topik-topik seputar pemrograman.
 
 Credits:
 
@@ -6805,10 +6803,10 @@ Credits:
 - Using VIM for Two Years dari [I Am Developer](https://twitter.com/iamdevloper)
 - Forget Men in Black dari [Giphy](https://giphy.com/gifs/men-in-black-memory-no-worries-374pcIBVEGb6g)
 - Adventure Time Congratulations dari [Giphy](https://giphy.com/gifs/adventure-time-cartoons-confetti-9sVS967nejlqU)
-- Comment is Not Necessary dari [Giphy](https://giphy.com/gifs/comment-necessary-3YKNXZynJMGg8)
-- Descriptive Variable name dari [me.me](https://me.me/i/descriptive-variable-name-ariable-name-short-none-19513219)
+- Comment is Not Necessary dari Giphy
+- Descriptive Variable name dari me.me
 - Rick Astley Dancing dari [Giphy](https://giphy.com/gifs/life-gets-down-olAik8MhYOB9K)
-- Why Do You Use Strict Comparison? dari [Geek and Poke](http://geek-and-poke.com/geekandpoke/2014/6/21/e0mcwcv374xge3ogtv5wr1yzdfs5zp) dengan sedikit perubahan.
+- Why Do You Use Strict Comparison? dari [Geek and Poke](https://web.archive.org/web/20201112030041/http://geek-and-poke.com/geekandpoke/2014/6/21/e0mcwcv374xge3ogtv5wr1yzdfs5zp) dengan sedikit perubahan.
 - AI Inside dari [CommitStrip](http://www.commitstrip.com/en/2017/06/07/ai-inside/)
 - Do Or Do Not, There is No Try dari [Giphy](https://giphy.com/gifs/star-wars-yoda-the-empire-strikes-back-pvDp7Ewpzt0o8).
 - While Loop Comic dari [SMBC](https://www.smbc-comics.com/?id=2656)

@@ -1,5 +1,6 @@
 ---
 title: Hello Ansible
+description: 'First steps with Ansible on macOS: install it with Homebrew, write the hosts file, ping all your servers, and run a hello world.'
 date: 2017-09-16T13:57:00+02:00
 categories: [tutorial]
 tags: [devops, macos]

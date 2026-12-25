@@ -1,5 +1,6 @@
 ---
 title: Integrating Raygun with Laravel
+description: 'How to send the errors of your Laravel app to Raygun: register the client in a service provider, and report from the exception handler.'
 date: 2020-06-07T22:15:00+07:00
 categories: [snippet]
 tags: [laravel, php]

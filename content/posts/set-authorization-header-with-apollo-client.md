@@ -1,5 +1,6 @@
 ---
 title: Set Authorization Header with Apollo Client
+description: 'How to send an authorization header with every GraphQL request in Apollo Client, with a small apollo-link middleware.'
 date: 2018-04-14T13:00:00+02:00
 categories: [snippet]
 tags: [javascript, graphql]

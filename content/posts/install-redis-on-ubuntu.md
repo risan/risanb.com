@@ -1,5 +1,6 @@
 ---
 title: Install Redis on Ubuntu
+description: 'All commands to install Redis on Ubuntu from its source: build it, give it its own user, configure it, and start it with systemd at boot.'
 date: 2017-09-16T13:52:00+02:00
 categories: [tutorial]
 tags: [devops, linux]

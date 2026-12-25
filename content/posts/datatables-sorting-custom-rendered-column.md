@@ -1,5 +1,6 @@
 ---
 title: "Datatables: Sorting for Custom Rendered Column"
+description: 'DataTables sorts month names by the alphabet when you render a number as text. How to show the name, and still sort by the original number.'
 date: 2021-03-21T17:20:06+07:00
 categories: [snippet]
 tags: [javascript]

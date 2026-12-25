@@ -20,10 +20,11 @@ const posts = defineCollection({
     date: z.coerce.date(),
     /** Shown as "Updated" when later than `date`. */
     lastmod: z.coerce.date().optional(),
-    description: z.string().optional(),
+    /** For search results, and below the title. */
+    description: z.string(),
     categories: z.array(z.string()).default([]),
     tags: z.array(z.string()).default([]),
-    /** Social/OG images. Absolute site paths, not bundle-relative. */
+    /** The picture for shared links: the path of a file in static/. */
     images: z.array(z.string()).default([]),
     /** Drives the homepage featured list. */
     featured: z.boolean().default(false),
@@ -59,7 +60,9 @@ const vibes = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
-      /** One sentence: the dek, the meta description and the card text. */
+      /** For search results and browser tabs: the name, and what it is. */
+      searchTitle: z.string().max(46),
+      /** One sentence: the dek, the card text, and the start of the text for search results. */
       tagline: z.string(),
       /** A few more sentences for the big card on /vibes/. Only for featured projects. */
       caption: z.string().optional(),

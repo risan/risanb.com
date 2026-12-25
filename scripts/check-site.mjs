@@ -161,6 +161,8 @@ const files = (await walk(DIST)).filter((f) => f.endsWith('.html'));
 // ---------------------------------------------------------------- links -----
 let linkCount = 0;
 let copyButtonCount = 0;
+/** Every title and description for search results, and the page that has it. */
+const searchTexts = new Map();
 
 for (const file of files) {
   const html = readFileSync(file, 'utf8');
@@ -185,14 +187,25 @@ for (const file of files) {
   }
 
   // Social images are absolute URLs in `content`, which the link check below does not read.
-  // Only for the projects: some old posts name an image that was lost in the move from Hugo.
   const socialImage = html.match(/<meta property="og:image" content="([^"]*)"/)?.[1];
 
   if (
-    page.startsWith('vibes/') &&
-    (!socialImage?.startsWith(`${SITE}/`) || !resolves(socialImage.slice(SITE.length)))
+    !socialImage?.startsWith(`${SITE}/`) || !resolves(socialImage.slice(SITE.length))
   ) {
     problems.push(`${page}: broken social image -> ${socialImage ?? '(none)'}`);
+  }
+
+  for (const [name, pattern] of [
+    ['title', /<title>([^<]+)<\/title>/],
+    ['description', /<meta name="description" content="([^"]+)"/],
+  ]) {
+    const text = html.match(pattern)?.[1];
+
+    if (!text || searchTexts.has(text)) {
+      problems.push(`${page}: ${text ? `the same ${name} as ${searchTexts.get(text)}` : `no ${name}`}`);
+    }
+
+    searchTexts.set(text, page);
   }
 
   for (const [, attr, rawValue] of html.matchAll(/\b(href|src)="([^"]*)"/g)) {

@@ -1,5 +1,6 @@
 ---
 title: Incorporating Vue UI with a Traditional Laravel Login Flow
+description: 'How to use a Vue component for the login form of Laravel, and still send a normal POST request, with the old input and the errors from the server.'
 date: 2020-03-22T21:21:00+07:00
 categories: [snippet]
 tags: [javascript, laravel, vue]

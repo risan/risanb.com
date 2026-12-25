@@ -18,7 +18,7 @@
   --ink: #1b1c1d;
   --ink-muted: #6b6862;
   --rule: #e4ded3;
-  --accent: #c8502e;
+  --accent: #b94722;
   --accent-soft: #e0a48f;
   /* For small text, and behind white text. */
   --accent-text: #a63f20;
@@ -1013,6 +1013,19 @@ html:not(.dark) .vibe-grid li:hover .tech-icon {
 }
 .nextprev a:hover {
   color: var(--accent);
+}
+
+.related {
+  margin-top: 40px;
+}
+.related h2 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
 }
 
 /* --------------------------------------------------------- list pages ---- */

@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { AUTHOR } from '../../lib/schema';
 import { formatLongDate } from '../../lib/format-date';
 
 const entries = await getCollection('about');
@@ -14,7 +15,11 @@ const { Content } = await render(page);
 const { title, lastmod } = page.data;
 ---
 
-<BaseLayout title={`${title} | Risan Bagja`} description="Who writes this site.">
+<BaseLayout
+  title="About Risan Bagja, Software Developer"
+  description="How I went from a text editor in Borland Delphi in junior high to writing code for a living, and what this website is about."
+  jsonLd={[{ '@type': 'ProfilePage', mainEntity: AUTHOR }]}
+>
   <div class="grid grid--no-toc">
     <article class="prose" style="padding-bottom:40px">
       <p class="eyebrow">

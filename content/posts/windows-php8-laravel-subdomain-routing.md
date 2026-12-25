@@ -1,5 +1,6 @@
 ---
 title: Windows, PHP 8, Laravel Subdomain Routing
+description: 'How to install PHP 8 on Windows with Laragon, find the hosts file, and use subdomain routing in Laravel.'
 date: 2021-02-24T21:54:00+07:00
 categories: [log]
 tags: [windows, php]

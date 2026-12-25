@@ -121,13 +121,13 @@ function init() {
 }
 ```
 
-This `init()` function will be automatically invoked once the Google Maps JavaScript API is loaded. Inside this function we create a new [Map](https://developers.google.com/maps/documentation/javascript/reference/3/#Map) instance:
+This `init()` function will be automatically invoked once the Google Maps JavaScript API is loaded. Inside this function we create a new [Map](https://developers.google.com/maps/documentation/javascript/reference#Map) instance:
 
 ```js
 new google.maps.Map(element, options);
 ```
 
-The first parameter is the DOM element where the map will be displayed. In our case, it's the `div` with the id of `map`. The second parameter is our map configuration object. The `center` property defines the initial coordinate of our map's center. The `zoom` property defines the initial zoom level. You can read more about other options in [Map Options Documentation](https://developers.google.com/maps/documentation/javascript/reference/3/#MapOptions).
+The first parameter is the DOM element where the map will be displayed. In our case, it's the `div` with the id of `map`. The second parameter is our map configuration object. The `center` property defines the initial coordinate of our map's center. The `zoom` property defines the initial zoom level. You can read more about other options in [Map Options Documentation](https://developers.google.com/maps/documentation/javascript/reference#MapOptions).
 
 Now if we open up our page in the browser, we should see our map is successfully loaded like this:
 
@@ -150,13 +150,13 @@ function init() {
 }
 ```
 
-Within the `init` function, we add a new statement that will create an instance of [Marker](https://developers.google.com/maps/documentation/javascript/reference/3/#Marker) class.
+Within the `init` function, we add a new statement that will create an instance of [Marker](https://developers.google.com/maps/documentation/javascript/reference#Marker) class.
 
 ```js
 new google.maps.Marker(options);
 ```
 
-It accepts a single argument: an object of marker's options. The `map` property is where the marker will be displayed, that's why we pass the created `Map` instance to this property. The `position` defines the marker's position. Check out all of the available options in [Marker Options Documentation](https://developers.google.com/maps/documentation/javascript/reference/3/#MarkerOptions).
+It accepts a single argument: an object of marker's options. The `map` property is where the marker will be displayed, that's why we pass the created `Map` instance to this property. The `position` defines the marker's position. Check out all of the available options in [Marker Options Documentation](https://developers.google.com/maps/documentation/javascript/reference#MarkerOptions).
 
 We should now see the marker placed on the map.
 
@@ -555,7 +555,7 @@ Now we should get a nice user's coordinate and error at the bottom of the map.
 
 ![Google Maps Geolocation Example](07-geolocation-example.gif)
 
-You can check out the [live demo](https://google-maps-geolocation.bitballoon.com/) and play around with it. You can also get the source for this tutorial on Github: [google-maps-geolocation-example](https://github.com/risan/google-maps-geolocation-example).
+You can get the source for this tutorial on Github: [google-maps-geolocation-example](https://github.com/risan/google-maps-geolocation-example).
 
 Credits:
 - Globe by [Nicole Harrington](https://unsplash.com/@nicolegeri) on [Unsplash](https://unsplash.com/photos/eUyNYtwN0tA).

@@ -1,5 +1,6 @@
 ---
 title: How to Clear Nunjucks Cache
+description: 'Nunjucks keeps showing the old template in watch mode? How to clear its template cache without turning the cache off.'
 date: 2019-01-14T21:01:00+02:00
 categories: [snippet]
 tags: [javascript, node]
