@@ -65,7 +65,7 @@ There are two clues: the sign on the bus, when it has one, and the direction in 
 
 A bus that fits no line isn't shown on the route at all. I'd rather miss a bus than promise one that drives away from you.
 
-The minutes are simple on purpose. It's the distance along the line, divided by 20 km/h. In a traffic jam that is too optimistic, so the distance is always next to it.
+The minutes come from the buses themselves. Four weeks of recorded trips tell how long each part of the road takes at that time of the day. In an unusual traffic jam that is still too optimistic, so the distance is always next to it. [How that works](/posts/estimating-bus-arrivals-from-gps-data/) is a story of its own.
 
 ## One connection for everybody
 
