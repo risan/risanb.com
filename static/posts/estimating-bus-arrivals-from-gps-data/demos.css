@@ -1,0 +1,38 @@
+.ba {
+  --one: #2f6f9f;
+  --two: #c8502e;
+  margin: 2rem 0;
+  padding: 1.1rem 1.2rem 1.2rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+html.dark .ba { --one: #4f8fc4; --two: #e06b47; }
+.ba p { margin: 0; }
+.ba-title { font-weight: 600; font-size: 15px; }
+.ba-note { margin-top: 0.6rem !important; color: var(--ink-muted); font-size: 13px; }
+.ba-controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; margin: 0.9rem 0; }
+.ba-controls label { display: grid; gap: 0.2rem; flex: 1 1 200px; min-width: 0; font-size: 13px; }
+.ba-controls input { width: 100%; accent-color: var(--two); }
+.ba-controls select { width: 100%; padding: 0.4rem 0.5rem; border: 1px solid var(--rule); border-radius: 5px; background: var(--paper); color: var(--ink); font: 13px var(--font-sans); }
+.ba-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.6rem; }
+.ba-stats strong { display: block; font-size: 20px; font-weight: 600; line-height: 1.3; }
+.ba-stats span { font-size: 13px; color: var(--ink-muted); }
+.ba-key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.ba-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ba-chart text { font: 11px var(--font-mono); fill: var(--ink-muted); }
+.ba-dot { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border: 2px solid var(--one); border-radius: 50%; background: var(--one); vertical-align: -1px; }
+.ba-dot--missed { border-color: var(--two); background: none; }
+.ba details { margin-top: 0.7rem; font-size: 13px; }
+.ba summary { cursor: pointer; color: var(--ink-muted); }
+.ba table { width: 100%; margin-top: 0.4rem; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ba th, .ba td { padding: 0.25rem 0.4rem; border-top: 1px solid var(--rule); text-align: right; font-weight: 400; }
+.ba th:first-child, .ba td:first-child { text-align: left; }
+@media (max-width: 560px) {
+  .ba { padding: 0.9rem; }
+  .ba-stats strong { font-size: 17px; }
+}
