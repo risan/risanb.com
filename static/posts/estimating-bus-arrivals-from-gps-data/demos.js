@@ -2,13 +2,13 @@
 // Minutes for the whole line, for a bus that leaves every 15 minutes from 05:00.
 const LINES = {
   K2: { km: 21.2, minutes: [42, 42, 47, 51, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 59, 61, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 66, 69, 71, 71, 71, 71, 71, 71, 71, 71, 71, 71, 71, 64, 62, 59, 57, 57, 57, 57, 57, 57, 57, 57, 57] },
-  K3: { km: 20.8, minutes: [50, 51, 54, 62, 66, 66, 66, 66, 66, 66, 66, 66, 68, 72, 74, 75, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 81, 86, 86, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 87, 84, 80, 75, 70, 63, 63, 63, 63, 63, 63, 63, 63, 63] },
-  K4: { km: 11.6, minutes: [30, 30, 30, 35, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 44, 46, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 53, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 51, 50, 45, 45, 45, 45, 45, 45, 45, 45, 45] },
-  K5: { km: 39.8, minutes: [73, 76, 80, 80, 83, 83, 83, 83, 83, 83, 83, 84, 88, 90, 93, 93, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 94, 94, 96, 96, 96, 100, 100, 100, 100, 100, 100, 100, 100, 99, 97, 94, 90, 89, 85, 84, 84, 84, 84, 84, 84, 84, 84, 84] },
+  K3: { km: 20.8, minutes: [50, 51, 54, 62, 66, 66, 66, 66, 66, 66, 66, 66, 68, 72, 74, 75, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 81, 85, 86, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 87, 84, 80, 75, 70, 63, 63, 63, 63, 63, 63, 63, 63, 63] },
+  K4: { km: 11.6, minutes: [30, 30, 30, 35, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 43, 46, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 53, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 51, 50, 45, 45, 45, 45, 45, 45, 45, 45, 45] },
+  K5: { km: 39.8, minutes: [73, 76, 80, 80, 83, 83, 83, 83, 83, 83, 83, 84, 88, 90, 93, 93, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 94, 94, 96, 96, 96, 100, 100, 100, 100, 100, 100, 100, 100, 99, 97, 94, 91, 89, 85, 84, 84, 84, 84, 84, 84, 84, 84, 84] },
 };
 const FIRST_DEPARTURE = 5 * 60;
 const STEP = 15;
-const TABLE_STEP = 8;
+const TABLE_STEP = 2;
 
 // The last K2 bus of each night at Kota Baru Parahyangan, in minutes after midnight.
 const LAST_BUSES = [
@@ -28,6 +28,17 @@ function make(name, attributes = {}, text = '') {
   element.textContent = text;
 
   return element;
+}
+
+function fillTable(root, rows) {
+  root.querySelector('tbody').replaceChildren(
+    ...rows.map((cells) => {
+      const row = document.createElement('tr');
+      row.append(...cells.map((cell) => Object.assign(document.createElement('td'), { textContent: cell })));
+
+      return row;
+    }),
+  );
 }
 
 function redrawOnResize(chart, draw) {
@@ -82,29 +93,38 @@ function dayDemo(root) {
     line(minutes.map(() => fixed), 'var(--one)');
     line(minutes, 'var(--two)');
     chart.replaceChildren(svg);
+  }
 
-    const rows = minutes.flatMap((value, index) => (index % TABLE_STEP === 0 ? [[clock(FIRST_DEPARTURE + index * STEP), `${fixed} min`, `${value} min`]] : []));
-    root.querySelector('tbody').replaceChildren(
-      ...rows.map((cells) => {
-        const row = document.createElement('tr');
-        row.append(...cells.map((cell) => Object.assign(document.createElement('td'), { textContent: cell })));
-
-        return row;
-      }),
-    );
+  function showLine() {
+    const { km, minutes } = LINES[select.value];
+    const fixed = Math.round((km / 20) * 60);
+    fillTable(root, minutes.flatMap((value, index) => (index % TABLE_STEP === 0 ? [[clock(FIRST_DEPARTURE + index * STEP), `${fixed} min`, `${value} min`]] : [])));
+    draw();
   }
 
   function follow(event) {
     const box = chart.getBoundingClientRect();
     const share = (event.clientX - box.left - 34) / (box.width - 44);
+    const before = slider.value;
     slider.value = Math.round(share * Number(slider.max));
-    draw();
+
+    if (slider.value !== before) {
+      draw();
+    }
   }
 
-  select.addEventListener('change', draw);
+  select.addEventListener('change', showLine);
   slider.addEventListener('input', draw);
-  chart.addEventListener('pointermove', follow);
-  chart.addEventListener('pointerdown', follow);
+  chart.addEventListener('click', follow);
+  // A finger that moves over the chart scrolls the page.
+  chart.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'mouse') {
+      follow(event);
+    }
+  });
+  select.disabled = false;
+  slider.disabled = false;
+  showLine();
   redrawOnResize(chart, draw);
 }
 
@@ -165,6 +185,8 @@ function lastBusDemo(root) {
   }
 
   slider.addEventListener('input', draw);
+  slider.disabled = false;
+  fillTable(root, [...new Set(LAST_BUSES)].map((time) => [clock(time), LAST_BUSES.filter((other) => other === time).length]));
   redrawOnResize(chart, draw);
 }
 

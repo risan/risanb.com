@@ -60,7 +60,7 @@ There are two clues: the sign on the bus, when it has one, and the direction in 
       </div>
     </div>
   </div>
-  <p class="demo-note">The lines and stops are real, the bus is not. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+  <p class="demo-note">The lines and stops are real, the bus is not, and it always drives 20 km/h here. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
 </div>
 
 A bus that fits no line isn't shown on the route at all. I'd rather miss a bus than promise one that drives away from you.

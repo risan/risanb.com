@@ -20,10 +20,10 @@ Pick a line, and drag the slider through the day:
 <div class="ba not-prose" id="demo-day">
   <p class="ba-title">Minutes from the first stop to the last one</p>
   <div class="ba-controls">
-    <label><span>Line</span><select><option value="K4">K4, Terminal Leuwipanjang to UNPAD Dipatiukur</option><option value="K5">K5, Jatinangor to UNPAD Dipatiukur</option><option value="K3">K3, Baleendah to BEC</option><option value="K2">K2, Alun-alun Bandung to Kota Baru Parahyangan</option></select></label>
-    <label><span>The bus leaves at <b data-time>17:00</b></span><input type="range" min="0" max="62" value="48"></label>
+    <label><span>Line</span><select disabled><option value="K4">K4, Terminal Leuwipanjang to UNPAD Dipatiukur</option><option value="K5">K5, Jatinangor to UNPAD Dipatiukur</option><option value="K3">K3, Baleendah to BEC</option><option value="K2">K2, Alun-alun Bandung to Kota Baru Parahyangan</option></select></label>
+    <label><span>The bus leaves at <b data-time>17:00</b></span><input type="range" min="0" max="62" value="48" disabled></label>
   </div>
-  <div class="ba-stats" aria-live="polite">
+  <div class="ba-stats" aria-live="polite" aria-atomic="true">
     <div><span><i class="ba-key" style="background: var(--one)"></i>At 20 km/h</span><strong data-one>35 min</strong></div>
     <div><span><i class="ba-key" style="background: var(--two)"></i>Measured</span><strong data-two>54 min</strong></div>
   </div>
@@ -52,14 +52,20 @@ function trimmedMean(values) {
 Every part of the road gets five of these numbers: early morning, morning peak, midday, afternoon peak and evening. Some parts have only a few buses in the early morning, and three buses don't say much. That's why the average of the whole day always counts as 20 extra buses:
 
 ```javascript
-const seconds = (inBand.length * trimmedMean(inBand) + 20 * allDay) / (inBand.length + 20);
+function usualSeconds(inBand, allDay) {
+  if (inBand.length === 0) {
+    return allDay;
+  }
+
+  return (inBand.length * trimmedMean(inBand) + 20 * allDay) / (inBand.length + 20);
+}
 ```
 
-With 3 buses the result stays close to the average of the day. With 300 buses those 20 barely matter.
+With 3 buses the result stays close to the average of the day. With 300 buses those 20 barely matter. And a part with fewer than 10 passages in the whole four weeks simply keeps the old 20 km/h.
 
 ## Walk the line with a clock
 
-To get the minutes for your stop, the page starts at the bus and adds up the parts until it reaches you. The clock moves with it. A bus that leaves at 14:50 spends only its first 10 minutes in the midday traffic, and the rest in the afternoon peak. Simplified:
+To get the minutes for your stop, the page starts at the bus and adds up the parts until it reaches you. The clock moves with it. For a bus that leaves at 14:50, the first parts use the midday times, and every part that it enters after 15:00 uses the afternoon peak. Simplified, with everything in seconds:
 
 ```javascript
 let elapsed = 0;
@@ -73,7 +79,7 @@ All of it runs in your browser. The measured times are one small JSON file, buil
 
 ## Is it really better?
 
-It's easy to fool yourself here, because a month of data predicts that same month very well. So I let it learn only from the four weeks until 21 December, and then replayed 23 and 24 December as if they were live. That gave me almost 25,000 estimates to compare with the time when the bus really came:
+It's easy to fool yourself here, because a month of data predicts that same month very well. So I let it learn only from the four weeks until 21 December, and then replayed 23 and 24 December, from 5 in the morning until 9 in the evening, as if they were live. That gave me almost 25,000 estimates to compare with the time when the bus really came:
 
 | Average error | 20 km/h | Measured |
 | --- | --- | --- |
@@ -95,13 +101,14 @@ Each dot is the last K2 bus of one night, from its first stop in Kota Baru Parah
 <div class="ba not-prose" id="demo-last">
   <p class="ba-title">When did the last bus leave?</p>
   <div class="ba-controls">
-    <label><span>The time must be safe on <b data-share>50%</b> of the nights</span><input type="range" min="50" max="100" step="5" value="50"></label>
+    <label><span>The time must be safe on <b data-share>50%</b> of the nights</span><input type="range" min="50" max="100" step="5" value="50" disabled></label>
   </div>
-  <div class="ba-stats" aria-live="polite">
+  <div class="ba-stats" aria-live="polite" aria-atomic="true">
     <div><span>The site would say</span><strong data-last>20:55</strong></div>
     <div><span>You would miss it on</span><strong data-missed>14 of 28 nights</strong></div>
   </div>
   <div class="ba-chart"></div>
+  <details><summary>Show the times as a table</summary><table><thead><tr><th>Last bus at</th><th>Nights</th></tr></thead><tbody></tbody></table></details>
   <p class="ba-note"><i class="ba-dot"></i>you catch the bus &nbsp; <i class="ba-dot ba-dot--missed"></i>it already left. 28 nights, from 27 November to 24 December 2026.</p>
 </div>
 <script type="module" src="/posts/estimating-bus-arrivals-from-gps-data/demos.js"></script>
@@ -110,9 +117,9 @@ There was a bus around 20:02 on every single night. Often another one follows mu
 
 The other filters are just as boring, and just as important:
 
-- **Only buses that drive the line from its start.** An empty bus on its way to the depot passes the stops too.
-- **Only days that were recorded from the first bus to the last one.** A gap in the recording looks exactly like a night without buses.
-- **Only normal days.** When less than three quarters of the usual trips finished the line, the day doesn't count.
+- **Only buses that start near the beginning and drive most of the line.** An empty bus on its way to the depot passes the stops too.
+- **Only days that were recorded almost without a gap.** A gap in the recording looks exactly like a night without buses.
+- **Only normal days.** When there were less than three quarters of the usual trips, the day doesn't count.
 
 When there isn't enough left after that, the site shows no time at all. One direction of K6 is still like that.
 
