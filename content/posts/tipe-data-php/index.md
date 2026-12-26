@@ -8,6 +8,10 @@ categories: [tutorial]
 tags: [php]
 images: [/img/php.png]
 ---
+Pada bagian ini kita akan mengenal ragam tipe data dalam PHP, juga bagaimana PHP mengubah suatu tipe data ke dalam tipe data lainnya.
+
+*Ini adalah bagian 3 dari 12 dalam seri [Tutorial PHP untuk Pemula](/posts/tutorial-php-untuk-pemula/). Semua contoh kode diuji dengan PHP 8.5.*
+
 Setiap nilai dalam PHP memiliki tipe data. Secara garis besar, tipe data dalam PHP bisa dibagi ke dalam 3 kategori:
 
 1. Empat tipe data Skalar:
@@ -23,8 +27,6 @@ Setiap nilai dalam PHP memiliki tipe data. Secara garis besar, tipe data dalam P
 3. Dua tipe data spesial:
     * [Resource](#resource)
     * [NULL](#null)
-
-*Ini adalah bagian 3 dari 12 dalam seri [Tutorial PHP untuk Pemula](/posts/tutorial-php-untuk-pemula/). Semua contoh kode diuji dengan PHP 8.5.*
 
 Selain itu ada juga beberapa [tipe data *pseudo*](#tipe-data-pseudo) yang kerap kita temui dalam dokumentasi PHP.
 
@@ -314,7 +316,7 @@ Kita akan bahas lebih jauh tentang objek di tutorial lainnya.
 
 ### Callable
 
-*Callable* (sebelumnya dikenal dengan *callback*) merupakan tipe data yang nilainnya bisa dipanggil layaknya sebuah fungsi. Kita bisa menggunakan fungsi [`call_user_func()`](https://www.php.net/manual/en/function.call-user-func.php) untuk memanggil sebuah *callable*.
+*Callable* (sebelumnya dikenal dengan *callback*) merupakan tipe data yang nilainya bisa dipanggil layaknya sebuah fungsi. Kita bisa menggunakan fungsi [`call_user_func()`](https://www.php.net/manual/en/function.call-user-func.php) untuk memanggil sebuah *callable*.
 
 ```php
 // Untuk fungsi-fungsi bawaan PHP, callable dapat berupa string.

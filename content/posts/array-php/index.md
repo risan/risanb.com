@@ -8,6 +8,10 @@ categories: [tutorial]
 tags: [php]
 images: [/img/php.png]
 ---
+Pada bagian terakhir ini kita akan belajar bekerja dengan *array*: mengakses, menambah, mengubah, hingga menyaring elemen-elemennya.
+
+*Ini adalah bagian 12 dari 12 dalam seri [Tutorial PHP untuk Pemula](/posts/tutorial-php-untuk-pemula/). Semua contoh kode diuji dengan PHP 8.5.*
+
 Seperti yang telah kita bahas di [bab tipe data](/posts/tipe-data-php/#array), *array* atau larik dapat menampung deretan data:
 
 ```php
@@ -17,8 +21,6 @@ $siths = array('Darth Vader', 'Darth Maul', 'Kylo Ren');
 // Short syntax.
 $jedis = ['Yoda', 'Mace Windu', 'Kenobi'];
 ```
-
-*Ini adalah bagian 12 dari 12 dalam seri [Tutorial PHP untuk Pemula](/posts/tutorial-php-untuk-pemula/). Semua contoh kode diuji dengan PHP 8.5.*
 
 ## Key dan Value dalam Array
 
@@ -110,7 +112,7 @@ var_dump(array_key_exists('age', $yoda)); // true
 var_dump(array_key_exists('dark_side', $yoda)); // false
 ```
 
-Fungsi `array_key_exists` akan mengembalikan nilai `true` selama *key* tersedia dalam *array*—meski nilainnya `null` sekalipun. Berbeda dengan fungsi [`isset`](https://www.php.net/manual/en/function.isset.php), meski *key* tersedia dalam *array* ia akan mengembalikan nilai `false` apabila *value*-nya `null`:
+Fungsi `array_key_exists` akan mengembalikan nilai `true` selama *key* tersedia dalam *array*—meski nilainya `null` sekalipun. Berbeda dengan fungsi [`isset`](https://www.php.net/manual/en/function.isset.php), meski *key* tersedia dalam *array* ia akan mengembalikan nilai `false` apabila *value*-nya `null`:
 
 ```php
 $yoda = ['name' => 'Yoda', 'dark_side' => null];
@@ -136,7 +138,7 @@ var_dump($yoda['name']); // Yoda
 var_dump($yoda['age']); // 900
 ```
 
-Apabila kita mencoba untuk mengakses elemen *array* yang *key*-nya tidak tersedia, kita akan mendapatkan pesan *warning* dan nilainnya menjadi `null`:
+Apabila kita mencoba untuk mengakses elemen *array* yang *key*-nya tidak tersedia, kita akan mendapatkan pesan *warning* dan nilainya menjadi `null`:
 
 ```php
 $jedis = ['Yoda', 'Mace Windu', 'Kenobi'];
@@ -752,7 +754,7 @@ print_r($kowalski + $birdFeatures);
 // )
 ```
 
-Dari contoh kode di atas, baik *array* `$kowalski` maupun `$birdFeatures` sama-sama memiliki elemen dengan *key* `can_fly`. Karena `$kowalski` berada di sisi-kiri operator `+`, maka nilai `can_fly` dari `$kowalski`-lah yang digunakan.
+Dari contoh kode di atas, baik *array* `$kowalski` maupun `$birdFeatures` sama-sama memiliki elemen dengan *key* `can_fly`. Karena `$kowalski` berada di sisi kiri operator `+`, maka nilai `can_fly` dari `$kowalski`-lah yang digunakan.
 
 Hal ini berlaku juga untuk *indexed array*:
 
@@ -788,7 +790,7 @@ print_r($jedis1 + $jedis2);
 
 ### Menggabungkan Array dengan array_merge
 
-Cara lain untuk menggabungkan dua *array* atau lebih adalah dengan menggunakan fungsi [`array_merge`](https://www.php.net/manual/en/function.array-merge.php). Untuk *array* asosiatif, apabila dua *array* memiliki *key* yang sama, nilai dari *array* yang kedua lah yang akan digunakan.
+Cara lain untuk menggabungkan dua *array* atau lebih adalah dengan menggunakan fungsi [`array_merge`](https://www.php.net/manual/en/function.array-merge.php). Untuk *array* asosiatif, apabila dua *array* memiliki *key* yang sama, nilai dari *array* yang kedualah yang akan digunakan.
 
 ```php
 $kowalski = ['type' => 'penguin', 'name' => 'kowalski', 'can_fly' => 'no'];
@@ -896,7 +898,7 @@ array_map(?callable $callback, array $array, array ...$arrays): array
 
 Setiap elemen *array* yang diberikan pada fungsi [`array_map`](https://www.php.net/manual/en/function.array-map.php) akan dijadikan argumen untuk menjalankan fungsi *callback*. Nilai kembalian fungsi *callback* inilah yang akan menjadi *array* baru.
 
-Misalnya, kita mempunyai *array* `$numbers` yang berisi deretan angka. Apabila kita ingin mengkuadratkan setiap angka pada `$numbers`, tentu kita bisa melakukannya dengan bantuan `foreach` biasa:
+Misalnya, kita mempunyai *array* `$numbers` yang berisi deretan angka. Apabila kita ingin menguadratkan setiap angka pada `$numbers`, tentu kita bisa melakukannya dengan bantuan `foreach` biasa:
 
 ```php
 $numbers = [1, 2, 3, 4];
@@ -1096,7 +1098,7 @@ Dari bagian ini kita bisa simpulkan beberapa poin berikut:
 
 ## Penutup
 
-Sampai juga pada akhir tutorial. Kita telah banyak membahas topik seputar dasar-dasar pemrograman dalam PHP 8.5:
+Sampai juga kita pada akhir tutorial. Kita telah banyak membahas topik seputar dasar-dasar pemrograman dalam PHP 8.5:
 
 * Instalasi PHP.
 * Cara menjalankan *file* PHP lewat *command line* juga melalui *web server*.

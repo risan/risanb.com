@@ -372,7 +372,7 @@ do {
 echo "You entered: $evenNumber";
 ```
 
-Apabila dijalankan pada terminal, kode di atas akan meminta masukan angka genap dari pengguna. Perulangan `do-while` baru akan berhenti saat pengguna memasukkan angka genap. Fungsi [`readline`](https://www.php.net/manual/en/function.readline.php) digunakan untuk membaca satu baris masukan dari pengguna. Hasilnya selalu berupa *string*, karenanya kita mengubahnya menjadi *integer* dengan `(int)`. Tanpa `(int)`, masukan yang bukan angka seperti `ewok` akan menghasilkan `TypeError`.
+Apabila dijalankan pada terminal, kode di atas akan meminta masukan angka genap dari pengguna. Perulangan `do-while` baru akan berhenti saat pengguna memasukkan angka genap. Fungsi [`readline`](https://www.php.net/manual/en/function.readline.php) digunakan untuk membaca satu baris masukan dari pengguna. Hasilnya selalu berupa *string*, karenanya kita mengubahnya menjadi *integer* dengan `(int)`. Tanpa `(int)`, masukan yang bukan angka seperti `ewok` akan menghasilkan `TypeError`. Perlu diingat bahwa `(int) 'ewok'` menghasilkan `0`, sehingga masukan seperti ini akan dianggap sebagai angka genap.
 
 ```shell
 Please enter an even number: 1
@@ -828,7 +828,7 @@ for ($row = 1; $row <= 10; $row++) {
 
 Poin-poin yang dapat kita simpulkan dari subbab `for` ini adalah:
 
-* `expression1` yang menjadi bagian pertama dari perulangan `for` akan dijalankan satu kali  di awal perulangan. Ia akan tetap dieksekusi meski kondisi yang disyaratkan tidak terpenuhi.
+* `expression1` yang menjadi bagian pertama dari perulangan `for` akan dijalankan satu kali di awal perulangan. Ia akan tetap dieksekusi meski kondisi yang disyaratkan tidak terpenuhi.
 * `condition` yang merupakan bagian kedua dari perulangan `for` berisi ekspresi yang menjadi syarat perulangan.
 * `expression2`—bagian ketiga dari perulangan `for`—akan dieksekusi di setiap akhir siklus perulangan.
 * Kode pada blok `body` akan dieksekusi terus menerus selama kondisi perulangan terpenuhi (bernilai `true`).

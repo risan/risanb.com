@@ -28,7 +28,7 @@ echo 'Hello World!';
 
 Jalankan kode tersebut dengan mengklik tombol `eval();`. *Output* (keluaran) dari program akan muncul di bawahnya. Jika berhasil, kita akan mendapatkan *output* teks berupa `Hello World!`. Baris `<?php` adalah tag pembuka, kita akan membahasnya di [bawah](#php-tags).
 
-`echo` merupakan *keyword* dalam PHP untuk mencetak *string*. *String* adalah serangkaian karakter—dapat berupa huruf, angka, juga simbol. Dalam PHP, *string* harus diapit oleh tanda kutip tunggal (`'`) ataupun kutip ganda (`"`). Perbedaan keduanya akan dibahas lebih lanjut pada [bagian selanjutnya](/posts/tipe-data-php/#string). Penggunaan *string* tanpa kutip akan membuahkan *error*.
+`echo` merupakan *keyword* dalam PHP untuk mencetak *string*. *String* adalah serangkaian karakter—dapat berupa huruf, angka, juga simbol. Dalam PHP, *string* harus diapit oleh tanda kutip tunggal (`'`) ataupun kutip ganda (`"`). Perbedaan keduanya akan dibahas lebih lanjut pada [bagian selanjutnya](/posts/variable-dan-konstanta-php/#kutip-tunggal-vs-kutip-ganda). Penggunaan *string* tanpa kutip akan membuahkan *error*.
 
 ```php
 // Contoh string dengan kutip tunggal.
@@ -182,6 +182,13 @@ $ winget install PHP.PHP.8.5
 
 Tutup lalu buka kembali terminalnya, kemudian jalankan `php -v` untuk memverifikasi versi PHP yang terpasang. Cara lainnya bisa dilihat di [halaman unduhan resmi PHP](https://www.php.net/downloads.php?os=windows).
 
+Pada PHP untuk Windows, ekstensi `mbstring` belum aktif. Kita membutuhkannya untuk [fungsi-fungsi *string* dengan karakter *multibyte*](/posts/fungsi-string-php/#menghitung-jumlah-karakter-dalam-string) nanti. Berikut cara mengaktifkannya:
+
+1. Jalankan `php -r "echo dirname(PHP_BINARY);"` untuk mengetahui lokasi folder PHP.
+2. Di dalam folder tersebut, salin *file* `php.ini-development` dan beri nama `php.ini`.
+3. Buka `php.ini` dengan *text editor*. Hapus titik koma di awal baris `;extension_dir = "ext"` dan `;extension=mbstring`.
+4. Jalankan `php -m` dan pastikan `mbstring` ada di dalam daftarnya.
+
 Ada juga sejumlah *bundle* aplikasi yang menyertakan paket komplit mulai dari PHP, web *server*, hingga *database*. Berikut beberapa pilihan populer:
 
 #### XAMPP
@@ -190,7 +197,7 @@ Ada juga sejumlah *bundle* aplikasi yang menyertakan paket komplit mulai dari PH
 
 #### Laragon
 
-[Laragon](https://laragon.org/) menawarkan lebih banyak fitur. Untuk web *server*, Laragon mendukung Apache dan Nginx. Untuk *database*-nya, ada MySQL dan PostgreSQL. Dengan Laragon kita juga dapat dengan mudah membuat proyek berbasis WordPress, Symfony, atau Laravel. Fitur lainnya yang menggiurkan adalah kemampuannya untuk membuat *virtual host* secara otomatis.
+[Laragon](https://laragon.org/) menawarkan lebih banyak fitur. Untuk web *server*, Laragon mendukung Apache dan Nginx. Untuk *database*-nya, ada MySQL dan PostgreSQL. Laragon gratis untuk penggunaan non-komersial, sedangkan penggunaan komersial membutuhkan lisensi berbayar. Dengan Laragon kita juga dapat dengan mudah membuat proyek berbasis WordPress, Symfony, atau Laravel. Fitur lainnya yang menggiurkan adalah kemampuannya untuk membuat *virtual host* secara otomatis.
 
 Cek [dokumentasi resmi Laragon](https://laragon.org/docs/install) untuk mempelajari cara menginstal dan ragam fitur yang ditawarkan.
 
@@ -245,7 +252,7 @@ php >
 >
 > Bila perintah di atas tidak berjalan di Windows, ada kemungkinan lokasi dari aplikasi PHP yang terpasang tidak terdaftar di *environment variables*. Sila baca tulisan dari web Petani Kode berikut: [Cara Menjalankan PHP Melalui CMD](https://www.petanikode.com/php-cmd/).
 
-Ketikkan kode "Hello World" yang kita buat sebelumnya. Namun kali ini ganti teksnya dengan `Hello Again, World!`. Tekan `enter` untuk menjalankan kode. Jika berhasil kita akan mendapati teks tersebut tercetak di layar terminal:
+Ketikkan kode "Hello World" yang kita buat sebelumnya. Namun kali ini ganti teksnya dengan `Hello again, World!`. Tekan `enter` untuk menjalankan kode. Jika berhasil kita akan mendapati teks tersebut tercetak di layar terminal:
 
 ```shell
 php > echo 'Hello again, World!';
@@ -269,11 +276,11 @@ echo 'Hello again, World!';
 ?>
 ```
 
-Simpan *file* tersebut di lokasi yang mudah dicari; misalnya dalam direktori `belajar-php` di `Document`. Beri nama *file* tersebut: `01_hello.php`. Pastikan *file* tersimpan dengan ekstensi `.php`.
+Simpan *file* tersebut di lokasi yang mudah dicari; misalnya dalam direktori `belajar-php` di `Documents`. Beri nama *file* tersebut: `01_hello.php`. Pastikan *file* tersimpan dengan ekstensi `.php`.
 
 #### PHP Tags
 
-Berbeda saat di dalam *interactive shell*, kode PHP dalam sebuah file harus diapit di antara tag pembuka `<?php` dan tag penutup `?>`. Ini karena di dalam PHP, kita diperbolehkan untuk menyisipkan jenis dokumen lain; dokumen HTML misalnya. Tag pembuka dan penutup ini akan memberitahu *parser* di mana kode PHP di mulai dan berakhir.
+Berbeda saat di dalam *interactive shell*, kode PHP dalam sebuah file harus diapit di antara tag pembuka `<?php` dan tag penutup `?>`. Ini karena di dalam PHP, kita diperbolehkan untuk menyisipkan jenis dokumen lain; dokumen HTML misalnya. Tag pembuka dan penutup ini akan memberitahu *parser* di mana kode PHP dimulai dan berakhir.
 
 ```php
 <?php
@@ -326,7 +333,7 @@ Jangan lupa simpan perubahan di atas. Tugas kita sekarang adalah menjalankan fil
 
 > 💡 **Tag pembuka tidak akan disertakan pada contoh kode**
 >
-> Pada contoh-contoh kode berikutnya, kita sengaja tidak akan menyertakan tag pembuka `<?php` agar lebih ringkas. Jadi jika kamu menyalin contoh kode, jangan lupa untuk menambahkan kode pembuka.
+> Pada contoh-contoh kode berikutnya, kita sengaja tidak akan menyertakan tag pembuka `<?php` agar lebih ringkas. Jadi jika kamu menyalin contoh kode, jangan lupa untuk menambahkan tag pembuka.
 
 ### Menjalankan file PHP dengan Command Line
 
@@ -395,7 +402,7 @@ Bila berhasil, web server akan berjalan pada alamat `localhost` dan *port* `8000
 
 Untuk menghentikan web server ini, tekan `Ctrl` + `C`.
 
-Buka *browser* dan masukan alamat [localhost:8000/01_hello.php](http://localhost:8000/01_hello.php). Kita akan mendapati teks `Hello again, World!` tercetak pada layar *browser*.
+Buka *browser* dan masukkan alamat [localhost:8000/01_hello.php](http://localhost:8000/01_hello.php). Kita akan mendapati teks `Hello again, World!` tercetak pada layar *browser*.
 
 ![Tampilan pada browser](06-hello-again-world.png)
 
@@ -418,7 +425,7 @@ Nomor `port` yang digunakan pun tidak harus `8000`, bisa `3000`, `4000` atau `90
 >
 > Mungkin kamu bertanya-tanya: mengapa saat membuka laman facebook, kita tidak perlu mencantumkan nomor *port*? Cukup: `https://www.facebook.com`. Mengapa kita perlu mencantumkan nomor *port* pada contoh di atas?
 >
-> Ini karena web server Facebook dan situs-situs lainnya menggunakan *port default* yang disediakan untuk HTTP & HTTPS. HTTP merupakan protokol yang menjadi fondasi komunikasi data pada jaringan internet. Layanan HTTP ini menggunakan *port* 80 sementara HTTPS menggunakan *port* 443.
+> Ini karena web server Facebook dan situs-situs lainya menggunakan *port default* yang disediakan untuk HTTP & HTTPS. HTTP merupakan protokol yang menjadi fondasi komunikasi data pada jaringan internet. Layanan HTTP ini menggunakan *port* 80 sementara HTTPS menggunakan *port* 443.
 >
 > Apabila web server kita menggunakan *port* di luar `80` atau `443`, maka kita perlu mencantumkan nomor *port* yang digunakan; seperti pada contoh di atas: `localhost:8000`. Kamu bisa saja mengakses Facebook dengan mencantumkan *port*-nya: [`www.facebook.com:443`](https://www.facebook.com:443).
 

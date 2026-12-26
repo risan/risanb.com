@@ -48,7 +48,7 @@ var_dump(mb_strlen('äöü')); // 3
 
 > 💡 **Fungsi dengan awalan mb_**
 >
-> Fungsi-fungsi dengan awalan `mb_` (*multibyte*) berasal dari ekstensi [`mbstring`](https://www.php.net/manual/en/book.mbstring.php). Hampir setiap fungsi *string* yang akan kita pelajari memiliki pasangannya, seperti `mb_substr` atau `mb_strpos`. Gunakan fungsi-fungsi ini jika teksnya bisa berisi karakter selain huruf A–Z, misalnya nama orang.
+> Fungsi-fungsi dengan awalan `mb_` (*multibyte*) berasal dari ekstensi [`mbstring`](https://www.php.net/manual/en/book.mbstring.php). Hampir setiap fungsi *string* yang akan kita pelajari memiliki pasangannya, seperti `mb_substr` atau `mb_strpos`. Gunakan fungsi-fungsi ini jika teksnya bisa berisi karakter selain huruf A–Z, misalnya nama orang. Jika kamu menginstal PHP dengan `winget` di Windows, [aktifkan dulu ekstensi ini](/posts/cara-menginstal-php/#menginstal-php-di-windows).
 
 ## Mengubah String ke Huruf Kecil atau Besar
 
@@ -304,8 +304,8 @@ sprintf(string $format, mixed ...$values): string
 
 * `$format`: Format *string* yang akan dihasilkan. Kita dapat menentukan format yang digunakan untuk mencetak nilai-nilai yang diberikan pada `$values`. Setiap format data didahului dengan tanda persen (`%`) dan diikuti oleh satu atau beberapa elemen dengan urutan seperti berikut:
     1. **Sign specifier** (`+`): Jika ingin menampilkan tanda positif atau negatif pada sebuah angka (opsional).
-    2. **Padding specifier**: Karakter yang ingin digunakan untuk mengisi kekurangan karakter pada data. Karakter harus didahului oleh kutip tunggal (opsional dengan nilai *default* berupa spasi).
-    3. **Alignment specifier**: Untuk menentukan apakah data ditampilkan rata-kiri atau rata kanan. Secara *default* rata-kanan akan digunakan, untuk rata-kiri gunakan tanda `-` (opsional).
+    2. **Padding specifier**: Karakter yang ingin digunakan untuk mengisi kekurangan karakter pada data. Karakter harus didahului oleh kutip tunggal, kecuali `0` dan spasi: `%05d` misalnya. Opsional dengan nilai *default* berupa spasi.
+    3. **Alignment specifier**: Untuk menentukan apakah data ditampilkan rata kiri atau rata kanan. Secara *default* rata kanan akan digunakan, untuk rata kiri gunakan tanda `-` (opsional).
     4. **Width specifier**: Jumlah karakter minimum yang digunakan untuk menampilkan data. Kekurangan karakter akan diisi oleh **padding specifier** (opsional).
     5. **Precision specifier**: Berupa titik (`.`) yang kemudian diikuti oleh bilangan cacah. Nilai bilangan ini menentukan jumlah digit presisi yang digunakan untuk menampilkan data *float*. Bila data berupa *string*, ia akan menjadi jumlah karakter maksimum (opsional).
     6. **Type specifier**: Menentukan tipe untuk data `$values` yang diberikan. Cek tabel di bawah untuk melihat daftar lengkapnya.
@@ -321,8 +321,10 @@ sprintf(string $format, mixed ...$values): string
 | `E`  | *float*   | Notasi eksponensial dengan huruf besar                  |
 | `f`  | *float*   | Bilangan pecahan (mengikuti konfigurasi *locale*)       |
 | `F`  | *float*   | Bilangan pecahan (tidak mengikuti konfigurasi *locale*) |
-| `g`  | *float*   | Menggunakan `%e` atau `%f` tergantung besar nilainnya    |
-| `G`  | *float*   | Menggunakan `%E` atau `%F` tergantung besar nilainnya    |
+| `g`  | *float*   | Menggunakan `%e` atau `%f` tergantung besar nilainya    |
+| `G`  | *float*   | Menggunakan `%E` atau `%F` tergantung besar nilainya    |
+| `h`  | *float*   | Seperti `g`, tapi tidak mengikuti konfigurasi *locale*  |
+| `H`  | *float*   | Seperti `G`, tapi tidak mengikuti konfigurasi *locale*  |
 | `o`  | *integer* | Angka oktal                                             |
 | `s`  | *string*  | *String*                                                |
 | `u`  | *integer* | Bilangan desimal (*unsigned*)                           |

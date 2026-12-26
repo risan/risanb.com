@@ -129,7 +129,7 @@ Dalam ilmu komputer, lambda atau ekspresi lambda adalah saat fungsi digunakan se
 * Fungsi dijadikan argumen untuk fungsi lainnya.
 * Fungsi menjadi nilai kembalian untuk fungsi lainnya.
 
-Contoh sebuah fungsi yang di simpan dalam *variable*:
+Contoh sebuah fungsi yang disimpan dalam *variable*:
 
 ```php
 $getPizzas = function () {
@@ -289,7 +289,7 @@ $applyDiscount = fn (float $price): float => $price - ($price * $discount);
 echo $applyDiscount(200); // 180
 ```
 
-Nilai yang digunakan adalah salinan dari `$discount`. Mengubah *variable* di dalam *arrow function* tidak akan memengaruhi nilainnya di luar.
+Nilai yang digunakan adalah salinan dari `$discount`. Mengubah *variable* di dalam *arrow function* tidak akan memengaruhi nilainya di luar.
 
 ## Pipe Operator
 

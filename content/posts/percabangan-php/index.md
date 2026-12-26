@@ -44,7 +44,7 @@ $name = 'yoda';
 if ($name === 'yoda') echo 'Do or do not there is no try.';
 ```
 
-Namun apabila blok kode `body` lebih dari satu *statement*, kita harus menggunakan kurang kurawal `{...}` seperti berikut:
+Namun apabila blok kode `body` lebih dari satu *statement*, kita harus menggunakan kurung kurawal `{...}` seperti berikut:
 
 ```php
 $name = 'yoda';
@@ -446,9 +446,9 @@ Karena tidak ada `case` yang cocok untuk `jar jar binks`, maka blok `default` ak
 
 ### Keterbatasan Switch
 
-Tidak semua permasalahan percabangan cocok diselesaikan dengan `switch`. Ia cocok untuk masalah percabangan yang kemungkinan kondisinya diskret atau *categorical*—seperti pada pengelompokkan jenis makanan pada contoh sebelumnya.
+Tidak semua permasalahan percabangan cocok diselesaikan dengan `switch`. Ia cocok untuk masalah percabangan yang kemungkinan kondisinya diskret atau *categorical*—seperti pada pengelompokan jenis makanan pada contoh sebelumnya.
 
-`switch` tidak cocok jika kemungkinan kondisinya bersifat kontinu atau dalam rentang tertentu. Misalnya untuk masalah pengecekan nilai dengan rentang `0` sampai `100`—di mana murid dinyatakan lulus jika nilainnya lebih dari `50`. Kode di bawah ini akan menghasilkan *syntax error*, karena `case` harus diikuti oleh sebuah nilai yang utuh dan bukan potongan perbandingan:
+`switch` tidak cocok jika kemungkinan kondisinya bersifat kontinu atau dalam rentang tertentu. Misalnya untuk masalah pengecekan nilai dengan rentang `0` sampai `100`—di mana murid dinyatakan lulus jika nilainya lebih dari `50`. Kode di bawah ini akan menghasilkan *syntax error*, karena `case` harus diikuti oleh sebuah nilai yang utuh dan bukan potongan perbandingan:
 
 ```php
 $score = 51;
@@ -463,7 +463,7 @@ switch ($score) {
 }
 ```
 
-Dengan `switch`, kita harus menuliskan semua kemungkinan nilai `$score` yang gagal, mulai dari `case 0:` hingga `case 50:`. Bayangkan jika `$score` memiliki rentang dari `0—1000`! Kasus seperti ini dapat dengan mudah diselesaikan dengan `if...else`:
+Dengan `switch ($score)`, kita harus menuliskan semua kemungkinan nilai yang gagal, mulai dari `case 0:` hingga `case 50:`. Bayangkan jika `$score` memiliki rentang dari `0—1000`! Kita memang bisa mengakalinya dengan `switch (true)` dan `case $score <= 50:`, namun `if...else` jauh lebih mudah dibaca:
 
 ```php
 $score = 51;
@@ -515,7 +515,7 @@ Pada subbab `switch` ini dapat kita simpulkan beberapa hal:
 
 ## Percabangan dengan Match
 
-Sejak PHP 8.0, ada *keyword* `match` yang mirip dengan `switch` namun lebih ringkas. Berikut contoh pengelompokkan makanan sebelumnya dengan `match`:
+Sejak PHP 8.0, ada *keyword* `match` yang mirip dengan `switch` namun lebih ringkas. Berikut contoh pengelompokan makanan sebelumnya dengan `match`:
 
 ```php
 $product = 'cucumber';
@@ -564,7 +564,7 @@ echo $type; // unknown
 
 ### Match dengan Kondisi
 
-Tidak seperti `switch`, `match` juga mudah digunakan untuk nilai dalam rentang tertentu. Caranya dengan menuliskan `match (true)`, lalu setiap cabangnya berisi sebuah kondisi. Cabang pertama yang bernilai `true` yang akan digunakan:
+`match` juga bisa digunakan untuk nilai dalam rentang tertentu. Caranya dengan menuliskan `match (true)`, lalu setiap cabangnya berisi sebuah kondisi. Cabang pertama yang bernilai `true` yang akan digunakan:
 
 ```php
 $score = 75;

@@ -70,7 +70,7 @@ function version(): string
 >
 > Meski berguna sebagai catatan atau pengingat, komentar pada kode bisa jadi sebuah indikasi kurangnya tingkat *readability* (keterbacaan) dari kode yang kita tulis. Kode yang baik harus mudah dibaca dan mudah dipahami tujuannya, meski tanpa komentar.
 >
-> Baca lebih lanjut di buku [Clean Code](https://www.amazon.com/Clean-Code-Handbook-Software-Craftsmanship/dp/0132350882) karya Robert C. Buku ini sangat direkomendasikan untuk para *programmer*. Salah satu bahasannya adalah tentang penggunaan komentar.
+> Baca lebih lanjut di buku [Clean Code](https://www.amazon.com/Clean-Code-Handbook-Software-Craftsmanship/dp/0132350882) karya Robert C. Martin. Buku ini sangat direkomendasikan untuk para *programmer*. Salah satu bahasannya adalah tentang penggunaan komentar.
 
 ![Comment is not necessary](comment-is-not-necessary.gif)
 
@@ -255,7 +255,7 @@ Dengan pemberian nama yang deskriptif konteks kode di atas menjadi jelas: menghi
 
 ### Mencetak Nilai Variable
 
-Contoh kode-kode *variable* di atas, tidak akan mencetak apapun bila dijalankan. Untuk mencetak nilai *variable*, kita bisa gunakan `echo` tanpa kutip tunggal:
+Contoh kode-kode *variable* di atas, tidak akan mencetak apa pun bila dijalankan. Untuk mencetak nilai *variable*, kita bisa gunakan `echo` tanpa kutip tunggal:
 
 ```php
 $name = 'Luke Skywalker';
@@ -472,7 +472,7 @@ echo MESSAGE;
 
 > 🎨 **Gunakan huruf besar dan snake-case untuk konstanta**
 >
-> Meski diperbolehkan untuk  menggunakan huruf kecil, banyak *developer* PHP yang sepakat untuk selalu menggunakan huruf besar dengan gaya *snake case* untuk penamaan konstanta (contoh: `DATABASE_NAME`). Ini sejalan dengan aturan [PSR-1](https://www.php-fig.org/psr/psr-1/#41-constants) tentang penulisan nama konstanta di dalam sebuah kelas.
+> Meski diperbolehkan untuk menggunakan huruf kecil, banyak *developer* PHP yang sepakat untuk selalu menggunakan huruf besar dengan gaya *snake case* untuk penamaan konstanta (contoh: `DATABASE_NAME`). Ini sejalan dengan aturan [PSR-1](https://www.php-fig.org/psr/psr-1/#41-constants) tentang penulisan nama konstanta di dalam sebuah kelas.
 
 ### Cakupan Konstanta
 
@@ -491,7 +491,7 @@ printCatEmojis();
 
 ### Tipe Data untuk Konstanta
 
-Nilai dari konstanta bisa bertipe [skalar](/posts/tipe-data-php/#tipe-data-skalar) (`boolean`, `integer`, `float`, dan `string`), [*array*](/posts/tipe-data-php/#array), atau [`NULL`](/posts/tipe-data-php/#null). Ini berlaku untuk perintah `define`:
+Nilai dari konstanta bisa bertipe [skalar](/posts/tipe-data-php/#tipe-data-skalar) (`boolean`, `integer`, `float`, dan `string`), [*array*](/posts/tipe-data-php/#array), atau [`NULL`](/posts/tipe-data-php/#null). Sejak PHP 8.1, nilainya juga bisa berupa objek. Ini berlaku untuk perintah `define`:
 
 ```php
 define('IS_AWESOME', true);
@@ -558,7 +558,7 @@ Cek daftar konstanta yang disediakan oleh *core* PHP di dokumentasi: [Core Prede
 
 > 💡 Dalam PHP, nilai `true`, `false`, dan `null` merupakan konstanta dan penulisannya *case-insensitive* (`true` dan `TRUE` adalah konstanta yang sama).
 
-PHP juga memiliki beberapa *magic constant*—konstanta yang nilainnya berganti tergantung di mana ia digunakan.
+PHP juga memiliki beberapa *magic constant*—konstanta yang nilainya berganti tergantung di mana ia digunakan.
 
 | Constant       | Deskripsi                                        |
 | -------------- |------------------------------------------------- |

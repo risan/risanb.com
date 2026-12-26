@@ -8,6 +8,10 @@ categories: [tutorial]
 tags: [php]
 images: [/img/php.png]
 ---
+Pada bagian ini kita akan belajar membuat fungsi: aturan penulisannya, cara memberinya argumen, hingga menentukan nilai *default*.
+
+*Ini adalah bagian 7 dari 12 dalam seri [Tutorial PHP untuk Pemula](/posts/tutorial-php-untuk-pemula/). Semua contoh kode diuji dengan PHP 8.5.*
+
 *Function* atau fungsi merupakan salah satu konsep yang sangat penting untuk kita pahami. Fungsi digunakan untuk mengelompokkan sejumlah *statement* atau baris kode yang melakukan suatu pekerjaan spesifik. Misal kita ingin membuat sebuah fungsi yang dapat mencetak emoji buah-buahan:
 
 ```php
@@ -16,8 +20,6 @@ function printFruitEmojis()
     echo "🍏🍌🍉\n";
 }
 ```
-
-*Ini adalah bagian 7 dari 12 dalam seri [Tutorial PHP untuk Pemula](/posts/tutorial-php-untuk-pemula/). Semua contoh kode diuji dengan PHP 8.5.*
 
 Apabila kode di atas dijalankan, kita tidak akan mendapatkan *output* apa-apa. Untuk mengeksekusi kode di dalam fungsi `printFruitEmojis`, kita harus memanggilnya dengan: `printFruitEmojis()`.
 
@@ -268,7 +270,7 @@ calculateTotalFromItems($items);
 
 ## Konsep Code Reuse
 
-Tujuan utama dari pengelompokkan sejumlah baris kode ke dalam sebuah fungsi adalah untuk *code reuse*—penggunaan kembali kode yang sama. Melelahkan bukan jika kita harus menyalin ulang kode yang sama berkali-kali?
+Tujuan utama dari pengelompokan sejumlah baris kode ke dalam sebuah fungsi adalah untuk *code reuse*—penggunaan kembali kode yang sama. Melelahkan bukan jika kita harus menyalin ulang kode yang sama berkali-kali?
 
 Sebagai contoh, kita akan menggunakan kode pada [latihan perulangan `for`](/posts/perulangan-php/#latihan-perulangan-for) untuk mencetak dua buah segitiga:
 
@@ -628,7 +630,9 @@ function printSum()
 printSum(1, 2, 3); // 6
 ```
 
-Cara ini masih berfungsi di PHP 8.5. Namun untuk kode baru gunakanlah operator `...`, karena dari deklarasinya saja kita langsung tahu bahwa fungsi tersebut menerima banyak argumen.
+Ada juga [`func_num_args()`](https://www.php.net/manual/en/function.func-num-args.php) untuk mengetahui jumlah argumen, dan [`func_get_arg()`](https://www.php.net/manual/en/function.func-get-arg.php) untuk mengambil satu argumen berdasarkan posisinya.
+
+Ketiga fungsi ini masih bisa digunakan di PHP 8.5. Namun untuk kode baru gunakanlah operator `...`, karena dari deklarasinya saja kita langsung tahu bahwa fungsi tersebut menerima banyak argumen.
 
 ## Nilai Default Argumen pada Fungsi
 
@@ -824,7 +828,7 @@ echo $myMessage; // Hello World
 
 Di dalam fungsi `printLoveMessage` kita mengubah nilai dari parameter `$message` yang diberikan dengan menambahkan tiga karakter emoji. Pun begitu, nilai dari *variable* `$myMessage` yang dijadikan argumen tetaplah sama meski fungsi `printLoveMessage` telah dipanggil. Hal ini terjadi karena salinan dari *variable* `$myMessage` lah yang diberikan pada fungsi `printLoveMessage`.
 
-Cara lain untuk memberikan argumen kepada sebuah fungsi adalah dengan *passing by reference*. Bukan salinan yang diberikan, namun referensi datanya langsung. Ini membuat perubahan argumen di dalam fungsi akan turut mengubah sumber aslinya. Agar referensi dari argumen yang diberikan kepada fungsi, gunakan simbol `&` di depan nama parameter.
+Cara lain untuk memberikan argumen kepada sebuah fungsi adalah dengan *passing by reference*. Bukan salinan yang diberikan, namun referensi datanya langsung. Ini membuat perubahan argumen di dalam fungsi akan turut mengubah sumber aslinya. Agar yang diberikan kepada fungsi adalah referensi dari argumennya, gunakan simbol `&` di depan nama parameter.
 
 ```php
 function printLoveMessage(&$message)
@@ -850,7 +854,7 @@ Salah satu pemahaman keliru yang kerap muncul dalam tutorial-tutorial PHP adalah
 
 Ketika sebuah objek di-*assign* ke dalam sebuah *variable*. *Variable* tersebut hanya akan menyimpan *object identifier*-nya saja dan bukan nilai objek yang sebenarnya. *Object identifier* ini dapat digunakan untuk mengakses objek yang sebenarnya. Saat *variable* objek ini dijadikan argumen, nilai dari *variable* ini akan disalin (*pass by value*) sebelum diberikan kepada fungsi. Jadi bukan referensi datanya yang diberikan, namun tetap salinan dari nilai *variable* tersebut.
 
-Karena salinan yang diberikan pada fungsi menyimpan nilai *object identifier* yang sama, maka salinan ini juga akan merujuk pada objek yang sama pula. Karenanya memberikan objek sebagai argumen akan nampak seperti "*pass by reference*"—mengubah objek dalam fungsi akan turut mengubah nilai orisinalnya di luar fungsi. Perhatikan kode berikut:
+Karena salinan yang diberikan pada fungsi menyimpan nilai *object identifier* yang sama, maka salinan ini juga akan merujuk pada objek yang sama pula. Karenanya memberikan objek sebagai argumen akan tampak seperti "*pass by reference*"—mengubah objek dalam fungsi akan turut mengubah nilai orisinalnya di luar fungsi. Perhatikan kode berikut:
 
 ```php
 function backToTheFuture($date)
@@ -881,7 +885,7 @@ Dari bagian ini, dapat kita simpulkan beberapa hal:
 * Tujuan utama dari penggunaan fungsi adalah untuk *code reuse*. Membuat kode yang kita buat lebih ringkas, mudah untuk dimodifikasi, dan modular.
 * Fungsi bisa menerima argumen dari pemanggilnya.
 * Fungsi *variadic* adalah fungsi yang menerima argumen dengan jumlah yang tak tentu.
-* Dalam deklarasi fungsi, kita bisa menentukan nilai *default* dari sebuah parameter. Nilainnya harus berupa ekspresi yang konstan atau objek baru.
+* Dalam deklarasi fungsi, kita bisa menentukan nilai *default* dari sebuah parameter. Nilainya harus berupa ekspresi yang konstan atau objek baru.
 * Dengan *named argument*, kita bisa menyebutkan nama parameter saat memanggil fungsi.
 * Secara *default* argumen untuk fungsi diberikan dengan cara *pass by value*—yang diberikan pada fungsi merupakan data salinan.
 * *Variable* yang di-*assign* sebuah objek, hanya akan menyimpan *object identifier*-nya saja. Sehingga apabila diberikan sebagai argumen kepada sebuah fungsi, salinannya juga akan merujuk pada objek yang sama.

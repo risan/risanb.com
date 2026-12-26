@@ -8,6 +8,10 @@ categories: [tutorial]
 tags: [php]
 images: [/img/php.png]
 ---
+Semakin besar sebuah program, semakin perlu kodenya dipisah ke dalam beberapa *file*. PHP menyediakan empat *keyword* untuk menyertakan kode dari *file* lain.
+
+*Ini adalah bagian 10 dari 12 dalam seri [Tutorial PHP untuk Pemula](/posts/tutorial-php-untuk-pemula/). Semua contoh kode diuji dengan PHP 8.5.*
+
 Kita dimungkinkan untuk menyertakan kode PHP dari *file* lain dengan menggunakan *keyword* [`include`](https://www.php.net/manual/en/function.include.php). Misal kita memiliki *file* PHP bernama `math.php` berisi *variable*, konstanta dan fungsi seperti di bawah ini:
 
 ```php
@@ -26,8 +30,6 @@ function subtract(float $number1, float $number2): float
     return $number1 - $number2;
 }
 ```
-
-*Ini adalah bagian 10 dari 12 dalam seri [Tutorial PHP untuk Pemula](/posts/tutorial-php-untuk-pemula/). Semua contoh kode diuji dengan PHP 8.5.*
 
 Kemudian kita memiliki *file* lainnya yang bernama `calculation.php`. *File* ini berada pada direktori yang sama dengan *file* `math.php`. Dengan *keyword* `include`, kita dapat menyertakan kode `math.php` ke dalam *file* `calculation.php`. Sehingga *variable*, konstanta, hingga fungsi pada `math.php` bisa kita akses dari `calculation.php`.
 

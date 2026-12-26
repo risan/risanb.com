@@ -308,9 +308,9 @@ Apabila kode di atas dijalankan, kita akan mendapatkan pesan kesalahan seperti d
 Uncaught TypeError: createTriangleChars(): Argument #1 ($size) must be of type int, string given...
 ```
 
-> ⚠️ **Mode strict typing hanya akan diaktifkan di mana fungsi itu digunakan atau dipanggil**
+> ⚠️ **Untuk argumen, mode strict typing mengikuti file tempat fungsi dipanggil**
 >
-> Apabila pemanggilan fungsi dan deklarasi fungsi berada pada dua *file* yang berbeda, mode *strict typing* cukup diaktifkan pada *file* di mana fungsi itu dipanggil.
+> Apabila pemanggilan fungsi dan deklarasi fungsi berada pada dua *file* yang berbeda, mode *strict typing* cukup diaktifkan pada *file* di mana fungsi itu dipanggil. Untuk [nilai kembalian](#mencegah-konversi-nilai-kembalian-dengan-mode-strict-typing) berlaku sebaliknya: yang menentukan adalah *file* di mana fungsi itu dideklarasikan.
 
 ## Deklarasi Tipe Data pada Kembalian Fungsi
 
@@ -470,7 +470,7 @@ Uncaught TypeError: getSomeInt(): Return value must be of type int, string retur
 
 ### Mencegah Konversi Nilai Kembalian dengan Mode Strict Typing
 
-Apabila mode *strict typing* diaktifkan, PHP pun tidak akan mengonversi nilai kembalian yang tipe datanya tidak cocok dengan deklarasi.
+Apabila mode *strict typing* diaktifkan, PHP pun tidak akan mengonversi nilai kembalian yang tipe datanya tidak cocok dengan deklarasi. Mode ini harus diaktifkan pada *file* di mana fungsi tersebut dideklarasikan.
 
 ```php
 declare(strict_types=1);
@@ -524,6 +524,6 @@ Dari bagian ini, dapat kita simpulkan beberapa hal:
 
 * Fungsi dapat memberikan nilai kembalian kepada pemanggilnya.
 * Kita dapat mendeklarasikan tipe data dari parameter dan kembalian sebuah fungsi.
-* Tambahkan `?` di depan tipe data jika nilainnya boleh `null`, dan gunakan `|` untuk menggabungkan beberapa tipe data.
+* Tambahkan `?` di depan tipe data jika nilainya boleh `null`, dan gunakan `|` untuk menggabungkan beberapa tipe data.
 * Secara *default* PHP akan mencoba untuk mengonversi tipe data dari argumen dan nilai kembalian sebuah fungsi yang tidak sesuai dengan deklarasinya (berlaku untuk deklarasi tipe data skalar saja).
 * Kita dapat mengaktifkan mode *strict typing* agar PHP tidak mencoba untuk mengonversi tipe data dari argumen dan nilai kembalian sebuah fungsi.

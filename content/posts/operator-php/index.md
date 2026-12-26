@@ -17,7 +17,7 @@ Sesuai namanya, operator digunakan untuk melakukan sebuah operasi pada satu atau
 | Contoh     | Nama Operator | Hasil                                    |
 | ---------- |---------------| ---------------------------------------- |
 | `+$a`      | Identitas     | Ubah `$a` menjadi `integer` atau `float` |
-| `-$a`      | Negasi        | Ubah `$a` menjadi bilangan negatif       |
+| `-$a`      | Negasi        | Balik tanda `$a`: positif menjadi negatif, dan sebaliknya |
 | `$a + $b`  | Penambahan    | Penjumlahan `$a` dan `$b`                |
 | `$a - $b`  | Pengurangan   | Pengurangan `$a` dan `$b`                |
 | `$a * $b`  | Perkalian     | Perkalian antara `$a` dan `$b`           |
@@ -171,7 +171,7 @@ Operator perbandingan digunakan untuk membandingkan kedua nilai. Dalam PHP ada b
 | `$a <> $b`  | Tidak sama            |
 | `$a !== $b` | Tidak identik         |
 | `$a < $b`   | Kurang dari           |
-| `$a > $b`   | lebih dari            |
+| `$a > $b`   | Lebih dari            |
 | `$a <= $b`  | Kurang dari atau sama |
 | `$a >= $b`  | Lebih dari atau sama  |
 | `$a <=> $b` | Spaceship             |
@@ -304,7 +304,7 @@ $jedi = 'yoda';
 echo $jedi === 'yoda' ? 'Do or do not there is no try.' : 'Hello there!';
 ```
 
-Karena `expression1` bernilai `true`, maka kita akan mendapatkan keluaran berupa `'Do or do not...`. Coba ubah nilai dari *variable* `$jedi`.
+Karena `expression1` bernilai `true`, maka kita akan mendapatkan keluaran berupa `Do or do not...`. Coba ubah nilai dari *variable* `$jedi`.
 
 ```php
 $jedi = 'kenobi';
@@ -341,7 +341,7 @@ echo $name; // John Doe
 
 > ⚠️ **Gunakan tanda kurung untuk ternary bertingkat**
 >
-> Sejak PHP 8.0, menuliskan *ternary* di dalam *ternary* tanpa tanda kurung akan menghasilkan *fatal error*. Kita harus menuliskannya sebagai `$a ? $b : ($c ? $d : $e)`. Namun untuk kasus seperti ini, [`if...elseif`](/posts/percabangan-php/#percabangan-dengan-if-elseif-dan-else) atau [`match`](/posts/percabangan-php/#percabangan-dengan-match) jauh lebih mudah dibaca.
+> Sejak PHP 8.0, menuliskan `$a ? $b : $c ? $d : $e` tanpa tanda kurung akan menghasilkan *fatal error*. Kita harus menuliskannya sebagai `$a ? $b : ($c ? $d : $e)`. Namun untuk kasus seperti ini, [`if...elseif`](/posts/percabangan-php/#percabangan-dengan-if-elseif-dan-else) atau [`match`](/posts/percabangan-php/#percabangan-dengan-match) jauh lebih mudah dibaca.
 
 ## Null Coalescing Operator
 
@@ -421,7 +421,7 @@ print_r([0,1] + [4,4,4]); // [0, 1, 4]
 print_r(['name' => 'John'] + ['age' => 20]); // ['name' => 'John', 'age' => 20]
 ```
 
-Operator `==` akan menghasilkan `true` jika kedua memiliki pasangan *key*/*value* yang sama setelah diterapkan *type juggling*. Sementara operator `===`, selain mengecek kesamaan nilai, ia juga akan mengecek tipe data serta urutannya.
+Operator `==` akan menghasilkan `true` jika keduanya memiliki pasangan *key*/*value* yang sama setelah diterapkan *type juggling*. Sementara operator `===`, selain mengecek kesamaan nilai, ia juga akan mengecek tipe data serta urutannya.
 
 ```php
 var_dump([1,2] == [true,'2']); // true
@@ -624,8 +624,8 @@ var_dump(!0 || false); // true
 
 Dari subbab operator ini, kita bisa simpulkan beberapa poin utama:
 
-* Operator aritmetik digunakan untuk melakukan operasi aritmetik seperti penambahan, perkalian hingga pemangkatan.
-* Operator *assignment* digunakan untuk memberikan nilai pada suatu *variable*. Untuk mempersingkat, operator ini bisa digabungkan dengan operator aritmetik.
+* Operator aritmetika digunakan untuk melakukan operasi aritmetika seperti penambahan, perkalian hingga pemangkatan.
+* Operator *assignment* digunakan untuk memberikan nilai pada suatu *variable*. Untuk mempersingkat, operator ini bisa digabungkan dengan operator aritmetika.
 * Operator *increment* digunakan untuk menambah nilai dari *variable* sebesar satu. Sebaliknya *decrement* digunakan untuk mengurangi nilai *variable* sebesar satu.
 * Operator *bitwise* digunakan untuk melakukan operasi pada tingkatan bit.
 * Operator `==` dan `!=` akan membandingkan nilai setelah diterapkan *type juggling*. Sementara `===` dan `!==` akan mempertimbangkan nilai sekaligus tipe datanya.
