@@ -110,6 +110,18 @@ const isCurrent = (href: string) => {
       data-auto={missing ? 'false' : undefined}
       data-missing={missing ? '' : undefined}
     ></script>
+    {/* PagePatrol will replace Pagepulse. Until then both count, so that their numbers can be compared.
+        data-legacy="false" leaves `cfAnalytics`, and with it the counters on the pages, to Pagepulse. Browsers can
+        still hold a script without that option, so the address has a version. */}
+    <script
+      is:inline
+      async
+      src="https://patrol.risanb.com/script.js?v=2"
+      data-site={STATS_SITE}
+      data-legacy="false"
+      data-auto={missing ? 'false' : undefined}
+      data-missing={missing ? '' : undefined}
+    ></script>
 
     <script is:inline>
       (() => {

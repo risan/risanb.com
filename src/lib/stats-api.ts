@@ -12,16 +12,20 @@ export interface PostStats {
   id?: number | null;
 }
 
+interface Tracker {
+  last?: Promise<PostStats | null>;
+  like?: (
+    count: number,
+    options: { slug: string; keepalive?: boolean },
+  ) => Promise<PostStats | null>;
+}
+
 declare global {
   interface Window {
     /** Set by the cf-analytics tracker (/script.js) that BaseLayout loads. */
-    cfAnalytics?: {
-      last?: Promise<PostStats | null>;
-      like?: (
-        count: number,
-        options: { slug: string; keepalive?: boolean },
-      ) => Promise<PostStats | null>;
-    };
+    cfAnalytics?: Tracker;
+    /** Set by the tracker of PagePatrol, which counts too for a test. Its numbers are never shown. */
+    pagePatrol?: Tracker;
   }
 }
 
@@ -73,6 +77,13 @@ export function pageviewStats(): Promise<PostStats | null> {
   });
 }
 
+/** Never throws: an error of PagePatrol must not touch the likes that the page shows. */
+async function copyLikes(slug: string, count: number, options: { keepalive?: boolean }) {
+  try {
+    await window.pagePatrol?.like?.(count, { slug, ...options });
+  } catch {}
+}
+
 /**
  * Sends likes through the tracker, which knows whether the site owner ignores their own visits
  * (`?pagepulse=ignore`). It then sends nothing and answers with the current counts and `id: null`.
@@ -83,5 +94,14 @@ export async function postLikes(
   count: number,
   options: { keepalive?: boolean } = {},
 ): Promise<PostStats | null> {
-  return (await window.cfAnalytics?.like?.(count, { slug, ...options })) ?? null;
+  const sent = window.cfAnalytics?.like?.(count, { slug, ...options });
+
+  // Without the first tracker the caller tries again later, and PagePatrol would count the same likes twice.
+  if (!sent) {
+    return null;
+  }
+
+  void copyLikes(slug, count, options);
+
+  return (await sent) ?? null;
 }

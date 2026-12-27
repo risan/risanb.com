@@ -200,10 +200,15 @@ for (const file of files) {
   // Only the 404 page reports a missing page; every other page counts a view.
   const trackers = html.match(/<script[^>]*\bdata-site=[^>]*>/g) ?? [];
   const isNotFound = page === '404.html';
-  const expected = `<script async src="https://stats.risanb.com/script.js" data-site="risanb.com"${isNotFound ? ' data-auto="false" data-missing' : ''}>`;
+  const expected = [
+    'src="https://stats.risanb.com/script.js" data-site="risanb.com"',
+    'src="https://patrol.risanb.com/script.js?v=2" data-site="risanb.com" data-legacy="false"',
+  ]
+    .map((attributes) => `<script async ${attributes}${isNotFound ? ' data-auto="false" data-missing' : ''}>`)
+    .join('\n');
 
   if (trackers.join('\n') !== expected) {
-    problems.push(`${page}: expected the analytics script ${expected}, got: ${trackers.join(' ') || '(none)'}`);
+    problems.push(`${page}: expected the analytics scripts ${expected}, got: ${trackers.join(' ') || '(none)'}`);
   }
 
   // An update of expressive-code can change its markup, and then Pagepulse would stop counting without an error.
