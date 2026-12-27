@@ -13,6 +13,7 @@
     "check:astro": "astro check",
     "check:vue": "vue-tsc --noEmit",
     "check:site": "node scripts/check-site.mjs dist",
+    "check:tools": "node scripts/check-tool-links.mjs",
     "update:github": "node scripts/fetch-github-contributions.mjs"
   },
   "engines": {

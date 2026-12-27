@@ -36,6 +36,7 @@ npm run build        # build to dist/ (no type-check; CI runs it separately)
 npm run preview      # serve dist/
 npm run check        # astro check + vue-tsc
 npm run check:site   # verify dist/ (links, feeds, redirects, legacy URLs)
+npm run check:tools  # ask the five tools sites for every address that /tools/ links to
 npx wrangler deploy  # ship dist/ to Cloudflare Workers
 ```
 
@@ -88,6 +89,9 @@ Make a folder in `content/vibes/`. Its name is the last part of the URL.
 
 The ideas that several projects share are in `src/lib/threads.ts`, the libraries and
 toolboxes at the bottom of `/vibes/` in `src/lib/libraries.ts`. Those have no page of their own.
+
+The toolboxes are also the list at `/tools/`. To name another tool there, add one line to `tools`
+of its site in `src/lib/libraries.ts`, then run `npm run check:tools`.
 
 ## Notes on the migration
 

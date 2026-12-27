@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolboxIcon from '../../components/ToolboxIcon.astro';
+import { TOOLBOXES } from '../../lib/libraries';
+import { breadcrumbs } from '../../lib/schema';
+---
+
+<BaseLayout
+  title="Free Tools That Run in Your Browser | Risan Bagja"
+  description="Five sites with free tools for PDF, image, video, audio and developer work. Your files stay on your device."
+  jsonLd={[breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Tools', path: '/tools/' }])]}
+>
+  <div class="page-head">
+    <h1>Tools</h1>
+    <p class="lede">
+      Every &ldquo;free online converter&rdquo; wants your file first. These five sites do the work in your browser, so
+      your files stay on your device. They are free, with no account and no ads.
+    </p>
+  </div>
+
+  <ul class="sites">
+    {
+      TOOLBOXES.map((site) => (
+        <li style={`--site-light: ${site.accent.light}; --site-dark: ${site.accent.dark}`}>
+          <div>
+            <h2>
+              <a href={site.url}>
+                <ToolboxIcon name={site.icon} />
+                {site.name}
+              </a>
+            </h2>
+            <p>{site.text}</p>
+          </div>
+          <div>
+            <ul class="tools">
+              {site.tools.map(([name, path]) => (
+                <li>
+                  <a href={site.url + path}>{name}</a>
+                </li>
+              ))}
+            </ul>
+            <a class="all" href={site.url + site.all}>
+              All tools on {new URL(site.url).host} <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
+
+<style>
+  .sites {
+    list-style: none;
+    margin: 48px 0 0;
+    padding: 0;
+  }
+
+  .sites > li {
+    --accent: var(--site-light);
+    display: grid;
+    gap: 18px 44px;
+    padding: 28px 0 32px;
+    border-top: 1px solid var(--rule);
+  }
+
+  :global(html.dark) .sites > li {
+    --accent: var(--site-dark);
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.625rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  h2 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  h2 a:hover {
+    color: var(--accent);
+  }
+
+  p {
+    margin: 8px 0 0;
+    color: var(--ink-muted);
+  }
+
+  .tools {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+    gap: 0 24px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tools a,
+  .all {
+    display: inline-block;
+    padding: 6px 0;
+    text-underline-offset: 3px;
+  }
+
+  .tools a {
+    color: var(--ink);
+    text-decoration-color: var(--accent);
+  }
+
+  .tools a:hover {
+    color: var(--accent);
+  }
+
+  .all {
+    margin-top: 10px;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .all:hover {
+    text-decoration: underline;
+  }
+
+  @media (min-width: 760px) {
+    .sites > li {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
+</style>

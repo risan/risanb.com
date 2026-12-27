@@ -26,6 +26,7 @@ const REQUIRED = [
   'categories/index.html',
   'tags/index.html',
   'vibes/index.html',
+  'tools/index.html',
   'rss.xml',
   'sitemap-index.xml',
   'sitemap-0.xml',
@@ -224,7 +225,7 @@ for (const file of files) {
   const isPost = /^posts\/.+\/index\.html$/.test(page);
   const isProject = /^vibes\/.+\/index\.html$/.test(page);
   const expectedTypes =
-    { 'index.html': 'WebSite', 'about/index.html': 'ProfilePage' }[page] ??
+    { 'index.html': 'WebSite', 'about/index.html': 'ProfilePage', 'tools/index.html': 'BreadcrumbList' }[page] ??
     (isPost ? 'BlogPosting, BreadcrumbList' : isProject ? 'BreadcrumbList' : '');
   const types = facts.map((fact) => fact['@type']).join(', ');
 

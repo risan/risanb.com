@@ -59,11 +59,99 @@ export const LIBRARIES: Library[] = [
 
 export type ToolboxIconName = 'pdf' | 'dev' | 'image' | 'video' | 'audio';
 
-/** Five sites with one idea: the file never leaves the browser. */
-export const TOOLBOXES: { name: string; icon: ToolboxIconName; url: string; text: string }[] = [
-  { name: 'PDF tools', icon: 'pdf', url: 'https://pdftools.risanb.com/', text: 'Merge, split, sign, compress. 49 tools.' },
-  { name: 'Dev tools', icon: 'dev', url: 'https://devtools.risanb.com/', text: 'Encode, format, convert, compare. 287 tools.' },
-  { name: 'Image tools', icon: 'image', url: 'https://imgtools.risanb.com/', text: 'Resize, crop, convert, clean up.' },
-  { name: 'Video tools', icon: 'video', url: 'https://videotools.risanb.com/', text: 'Cut, convert, make a GIF.' },
-  { name: 'Audio tools', icon: 'audio', url: 'https://audiotools.risanb.com/', text: 'Cut, convert, change the volume.' },
+interface Toolbox {
+  name: string;
+  icon: ToolboxIconName;
+  url: string;
+  text: string;
+  /** The colour of the site itself, in light and in dark. */
+  accent: { light: string; dark: string };
+  /** The address of the list with every tool, after `url`. */
+  all: string;
+  /** Name and address (after `url`) of the tools shown on /tools/. `npm run check:tools` asks each one. */
+  tools: [string, string][];
+}
+
+/** Five sites with one idea: the file never leaves the browser. Shown on /vibes/ and /tools/. */
+export const TOOLBOXES: Toolbox[] = [
+  {
+    name: 'PDF tools',
+    icon: 'pdf',
+    url: 'https://pdftools.risanb.com/',
+    text: 'Merge, split, sign, compress.',
+    accent: { light: '#b3261a', dark: '#ee6a5c' },
+    all: '',
+    tools: [
+      ['Merge PDF', 'merge-pdf/'],
+      ['Split PDF', 'split-pdf/'],
+      ['Compress PDF', 'compress-pdf/'],
+      ['Edit PDF', 'edit-pdf/'],
+      ['Add Signature', 'add-signature/'],
+      ['PDF to Word', 'pdf-to-word/'],
+    ],
+  },
+  {
+    name: 'Dev tools',
+    icon: 'dev',
+    url: 'https://devtools.risanb.com/',
+    text: 'Encode, format, convert, compare.',
+    accent: { light: '#0b6e62', dark: '#35cab0' },
+    all: '',
+    tools: [
+      ['JSON Formatter', 'json-formatter/'],
+      ['Base64 Encoder & Decoder', 'base64-encoder-decoder/'],
+      ['JWT Decoder', 'jwt-decoder/'],
+      ['Regex Tester', 'regex-tester/'],
+      ['Text Diff', 'text-diff/'],
+      ['Cron Parser', 'cron-parser/'],
+    ],
+  },
+  {
+    name: 'Image tools',
+    icon: 'image',
+    url: 'https://imgtools.risanb.com/',
+    text: 'Resize, crop, convert, clean up.',
+    accent: { light: '#2f6b3a', dark: '#74b87c' },
+    all: 'all-tools',
+    tools: [
+      ['Compress Image', 'compress'],
+      ['Resize Image', 'resize'],
+      ['Crop Image', 'transform/crop'],
+      ['HEIC to JPG', 'convert/heic-to-jpg'],
+      ['Remove Background', 'background/remove-background'],
+      ['Remove Metadata', 'privacy/remove-metadata'],
+    ],
+  },
+  {
+    name: 'Video tools',
+    icon: 'video',
+    url: 'https://videotools.risanb.com/',
+    text: 'Cut, convert, make a GIF.',
+    accent: { light: '#2b5a94', dark: '#7aaee6' },
+    all: '',
+    tools: [
+      ['Compress Video', 'compress-video/'],
+      ['Trim Video', 'trim-video/'],
+      ['Convert Video', 'convert-video/'],
+      ['Video to GIF', 'video-to-gif/'],
+      ['Compress Video for Discord', 'compress-video-for-discord/'],
+      ['MOV to MP4', 'mov-to-mp4/'],
+    ],
+  },
+  {
+    name: 'Audio tools',
+    icon: 'audio',
+    url: 'https://audiotools.risanb.com/',
+    text: 'Cut, convert, change the volume.',
+    accent: { light: '#b4441c', dark: '#e5703f' },
+    all: 'tools/',
+    tools: [
+      ['Audio Converter', 'audio-converter/'],
+      ['Trim Audio', 'trim-audio/'],
+      ['Merge Audio Files', 'merge-audio/'],
+      ['Compress Audio', 'compress-audio/'],
+      ['Speech to Text', 'speech-to-text/'],
+      ['Noise Reduction', 'noise-reduction/'],
+    ],
+  },
 ];
