@@ -12,16 +12,20 @@ export interface PostStats {
   id?: number | null;
 }
 
+interface Tracker {
+  last?: Promise<PostStats | null>;
+  like?: (
+    count: number,
+    options: { slug: string; keepalive?: boolean },
+  ) => Promise<PostStats | null>;
+}
+
 declare global {
   interface Window {
     /** Set by the cf-analytics tracker (/script.js) that BaseLayout loads. */
-    cfAnalytics?: {
-      last?: Promise<PostStats | null>;
-      like?: (
-        count: number,
-        options: { slug: string; keepalive?: boolean },
-      ) => Promise<PostStats | null>;
-    };
+    cfAnalytics?: Tracker;
+    /** Set by the tracker of PagePatrol, which counts too for a test. Its numbers are never shown. */
+    pagePatrol?: Tracker;
   }
 }
 
@@ -83,5 +87,7 @@ export async function postLikes(
   count: number,
   options: { keepalive?: boolean } = {},
 ): Promise<PostStats | null> {
+  window.pagePatrol?.like?.(count, { slug, ...options })?.catch(() => {});
+
   return (await window.cfAnalytics?.like?.(count, { slug, ...options })) ?? null;
 }
