@@ -116,7 +116,7 @@ const groups = VIBE_GROUPS.map((name) => ({
     <h2>Toolboxes</h2>
     <p class="section-intro">
       Every &ldquo;free online converter&rdquo; wants your file first. These five do the work in your browser, so
-      there is nothing to upload.
+      there is nothing to upload. <a href="/tools/">See what is in them</a>.
     </p>
     <ul class="toolboxes">
       {
@@ -274,6 +274,11 @@ const groups = VIBE_GROUPS.map((name) => ({
       text-align: center;
       transform: translateY(-50%);
     }
+  }
+
+  /* The only link inside a sentence here, so more than its colour has to mark it. */
+  .section-intro a {
+    text-decoration: underline;
   }
 
   .libraries a,
