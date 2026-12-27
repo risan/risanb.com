@@ -12,6 +12,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TOOLBOXES } from '../src/lib/libraries.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, process.argv[2] ?? 'dist');
@@ -117,6 +118,22 @@ for (const page of ['index.html', 'vibes/index.html']) {
   if (shown !== featured) {
     problems.push(`${page}: features ${shown || 'nothing'}, not ${featured}`);
   }
+}
+
+// /tools/ links to each of the five sites and to every tool that the list names.
+const toolsPath = join(DIST, 'tools/index.html');
+const toolsHtml = existsSync(toolsPath) ? readFileSync(toolsPath, 'utf8') : '';
+
+for (const { url, all, tools } of TOOLBOXES) {
+  for (const path of ['', all, ...tools.map(([, path]) => path)]) {
+    if (!toolsHtml.includes(`href="${url}${path}"`)) {
+      problems.push(`tools/index.html: no link to ${url}${path}`);
+    }
+  }
+}
+
+if (!/<footer[\s\S]*href="\/tools\/"[\s\S]*<\/footer>/.test(toolsHtml)) {
+  problems.push('tools/index.html: the footer has no link to /tools/');
 }
 
 for (const { name } of projects) {
