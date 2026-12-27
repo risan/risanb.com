@@ -77,6 +77,13 @@ export function pageviewStats(): Promise<PostStats | null> {
   });
 }
 
+/** Never throws: an error of PagePatrol must not touch the likes that the page shows. */
+async function copyLikes(slug: string, count: number, options: { keepalive?: boolean }) {
+  try {
+    await window.pagePatrol?.like?.(count, { slug, ...options });
+  } catch {}
+}
+
 /**
  * Sends likes through the tracker, which knows whether the site owner ignores their own visits
  * (`?pagepulse=ignore`). It then sends nothing and answers with the current counts and `id: null`.
@@ -87,7 +94,14 @@ export async function postLikes(
   count: number,
   options: { keepalive?: boolean } = {},
 ): Promise<PostStats | null> {
-  window.pagePatrol?.like?.(count, { slug, ...options })?.catch(() => {});
+  const sent = window.cfAnalytics?.like?.(count, { slug, ...options });
 
-  return (await window.cfAnalytics?.like?.(count, { slug, ...options })) ?? null;
+  // Without the first tracker the caller tries again later, and PagePatrol would count the same likes twice.
+  if (!sent) {
+    return null;
+  }
+
+  void copyLikes(slug, count, options);
+
+  return (await sent) ?? null;
 }
