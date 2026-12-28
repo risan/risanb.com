@@ -15,7 +15,7 @@
 # `/blog/*` splat at the bottom of this file.
 #
 # These redirects are applied by the static-assets layer. They are SKIPPED for
-# any request a Worker script handles, which is why wrangler.jsonc deliberately
+# any request a Worker script handles, which is why cloudflare.config.ts deliberately
 # defines no `main` script and no `run_worker_first`.
 #
 # Derived from the 250 URLs in https://risanb.com/sitemap.xml (captured 2026-09-21,

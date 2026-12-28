@@ -45,6 +45,10 @@ jobs:
       - name: Build
         run: npm run build:only
 
+      # Checks the Cloudflare package without a login or an upload.
+      - name: Check the Cloudflare package
+        run: npm run cf:deploy -- --dry-run
+
       # Pages exist, internal links resolve, the redirect map is well-formed and
       # does not shadow a real page, and all 250 pre-split URLs are either
       # served or redirected. See scripts/check-site.mjs.

@@ -17,7 +17,7 @@ export default defineConfig({
   site: 'https://risanb.com',
 
   // Every page is `<route>/index.html` and canonical with a trailing slash. The
-  // redirect map and wrangler's `auto-trailing-slash` depend on it, so it is
+  // redirect map and Cloudflare's `auto-trailing-slash` depend on it, so it is
   // stated rather than left to the defaults.
   build: { format: 'directory' },
   trailingSlash: 'always',

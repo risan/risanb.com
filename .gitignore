@@ -5,5 +5,5 @@ node_modules/
 dist/
 .astro/
 
-# Cloudflare Workers local build cache (created by `wrangler`)
-.wrangler/
+# Build output of `cf`
+.cloudflare/
