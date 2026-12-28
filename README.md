@@ -117,13 +117,12 @@ npm run build
 npm run cf:deploy
 ```
 
-Build settings, if configuring a CI/CD integration rather than deploying
-manually:
+Cloudflare Workers Builds deploys every push to `main` with these settings:
 
 | Setting | Value |
 | --- | --- |
 | Build command | `npm run build` |
-| Output directory | `dist` |
+| Deploy command | `npm run cf:deploy` |
 
 Two things `cloudflare.config.ts` deliberately does **not** do:
 
