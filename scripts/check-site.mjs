@@ -206,6 +206,15 @@ for (const file of files) {
     problems.push(`${page}: expected the analytics script ${expected}, got: ${trackers.join(' ') || '(none)'}`);
   }
 
+  // The tracker counts views under this name, and the counters of the page ask for it.
+  const slugs = [...html.matchAll(/<meta name="pagepatrol:slug" content="([^"]*)"/g)].map(([, slug]) => slug);
+
+  for (const [widget, slug] of html.matchAll(/<[^>]*class="(?:love-counter-widget|post-views)[^>]*data-slug="([^"]*)"/g)) {
+    if (slugs.length !== 1 || slugs[0] !== slug) {
+      problems.push(`${page}: the counter ${widget} does not fit the tracker's slug: ${slugs.join(', ') || '(none)'}`);
+    }
+  }
+
   // An update of expressive-code can change its markup, and then PagePatrol would stop counting without an error.
   for (const [button] of html.matchAll(/<button title="Copy to clipboard"(?:[^>"]|"[^"]*")*>/g)) {
     copyButtonCount += 1;
