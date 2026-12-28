@@ -1,4 +1,4 @@
-export const STATS_API = (import.meta.env.PUBLIC_STATS_API_URL || 'https://stats.risanb.com').replace(
+export const STATS_API = (import.meta.env.PUBLIC_STATS_API_URL || 'https://patrol.risanb.com').replace(
   /\/$/,
   '',
 );
@@ -22,9 +22,7 @@ interface Tracker {
 
 declare global {
   interface Window {
-    /** Set by the cf-analytics tracker (/script.js) that BaseLayout loads. */
-    cfAnalytics?: Tracker;
-    /** Set by the tracker of PagePatrol, which counts too for a test. Its numbers are never shown. */
+    /** Set by the PagePatrol tracker (/script.js) that BaseLayout loads. */
     pagePatrol?: Tracker;
   }
 }
@@ -62,7 +60,7 @@ export function fetchStats(slug: string): Promise<PostStats | null> {
  * Never resolves when the tracker is blocked, so the counter stays hidden.
  */
 export function pageviewStats(): Promise<PostStats | null> {
-  const last = window.cfAnalytics?.last;
+  const last = window.pagePatrol?.last;
 
   if (last) {
     return last;
@@ -70,23 +68,16 @@ export function pageviewStats(): Promise<PostStats | null> {
 
   return new Promise((resolve) => {
     document.addEventListener(
-      'cf-analytics:pageview',
+      'pagepatrol:pageview',
       (event) => resolve((event as CustomEvent<PostStats | null>).detail),
       { once: true },
     );
   });
 }
 
-/** Never throws: an error of PagePatrol must not touch the likes that the page shows. */
-async function copyLikes(slug: string, count: number, options: { keepalive?: boolean }) {
-  try {
-    await window.pagePatrol?.like?.(count, { slug, ...options });
-  } catch {}
-}
-
 /**
  * Sends likes through the tracker, which knows whether the site owner ignores their own visits
- * (`?pagepulse=ignore`). It then sends nothing and answers with the current counts and `id: null`.
+ * (`?pagepatrol=ignore`). It then sends nothing and answers with the current counts and `id: null`.
  * Resolves to null when the tracker is not there yet, or when the API is down or rejects the request.
  */
 export async function postLikes(
@@ -94,14 +85,5 @@ export async function postLikes(
   count: number,
   options: { keepalive?: boolean } = {},
 ): Promise<PostStats | null> {
-  const sent = window.cfAnalytics?.like?.(count, { slug, ...options });
-
-  // Without the first tracker the caller tries again later, and PagePatrol would count the same likes twice.
-  if (!sent) {
-    return null;
-  }
-
-  void copyLikes(slug, count, options);
-
-  return (await sent) ?? null;
+  return (await window.pagePatrol?.like?.(count, { slug, ...options })) ?? null;
 }

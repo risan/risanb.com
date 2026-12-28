@@ -200,23 +200,27 @@ for (const file of files) {
   // Only the 404 page reports a missing page; every other page counts a view.
   const trackers = html.match(/<script[^>]*\bdata-site=[^>]*>/g) ?? [];
   const isNotFound = page === '404.html';
-  const expected = [
-    'src="https://stats.risanb.com/script.js" data-site="risanb.com"',
-    'src="https://patrol.risanb.com/script.js?v=2" data-site="risanb.com" data-legacy="false"',
-  ]
-    .map((attributes) => `<script async ${attributes}${isNotFound ? ' data-auto="false" data-missing' : ''}>`)
-    .join('\n');
+  const expected = `<script async src="https://patrol.risanb.com/script.js" data-site="risanb.com"${isNotFound ? ' data-auto="false" data-missing' : ''}>`;
 
   if (trackers.join('\n') !== expected) {
-    problems.push(`${page}: expected the analytics scripts ${expected}, got: ${trackers.join(' ') || '(none)'}`);
+    problems.push(`${page}: expected the analytics script ${expected}, got: ${trackers.join(' ') || '(none)'}`);
   }
 
-  // An update of expressive-code can change its markup, and then Pagepulse would stop counting without an error.
+  // The tracker counts views under this name, and the counters of the page ask for it.
+  const slugs = [...html.matchAll(/<meta name="pagepatrol:slug" content="([^"]*)"/g)].map(([, slug]) => slug);
+
+  for (const [widget, slug] of html.matchAll(/<[^>]*class="(?:love-counter-widget|post-views)[^>]*data-slug="([^"]*)"/g)) {
+    if (slugs.length !== 1 || slugs[0] !== slug) {
+      problems.push(`${page}: the counter ${widget} does not fit the tracker's slug: ${slugs.join(', ') || '(none)'}`);
+    }
+  }
+
+  // An update of expressive-code can change its markup, and then PagePatrol would stop counting without an error.
   for (const [button] of html.matchAll(/<button title="Copy to clipboard"(?:[^>"]|"[^"]*")*>/g)) {
     copyButtonCount += 1;
 
-    if (!button.includes('data-pagepulse-click="Copy code"')) {
-      problems.push(`${page}: a copy button without a name for Pagepulse`);
+    if (!button.includes('data-pagepatrol-click="Copy code"')) {
+      problems.push(`${page}: a copy button without a name for PagePatrol`);
     }
   }
 
@@ -305,7 +309,7 @@ for (const file of files) {
 }
 
 if (copyButtonCount === 0) {
-  problems.push('no copy button found: the check for the Pagepulse names no longer fits the markup');
+  problems.push('no copy button found: the check for the PagePatrol names no longer fits the markup');
 }
 
 // ----------------------------------------------------------------- feeds ----
