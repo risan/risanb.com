@@ -14,7 +14,8 @@
     "check:vue": "vue-tsc --noEmit",
     "check:site": "node scripts/check-site.mjs dist",
     "check:tools": "node scripts/check-tool-links.mjs",
-    "update:github": "node scripts/fetch-github-contributions.mjs"
+    "update:github": "node scripts/fetch-github-contributions.mjs",
+    "cf:deploy": "cf deploy ./dist"
   },
   "engines": {
     "node": ">=22.23.4"
@@ -37,9 +38,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "cf": "^1.4.0",
     "typescript": "^6.0.3",
-    "vue-tsc": "^3.4.4",
-    "wrangler": "^4.177.0"
+    "vue-tsc": "^3.4.4"
   },
   "overrides": {
     "svgo": {

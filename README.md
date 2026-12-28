@@ -37,7 +37,7 @@ npm run preview      # serve dist/
 npm run check        # astro check + vue-tsc
 npm run check:site   # verify dist/ (links, feeds, redirects, legacy URLs)
 npm run check:tools  # ask the five tools sites for every address that /tools/ links to
-npx wrangler deploy  # ship dist/ to Cloudflare Workers
+npm run cf:deploy  # ship dist/ to Cloudflare Workers
 ```
 
 `npm run build` uses `--force` because Cloudflare keeps Astro's cache between
@@ -66,7 +66,7 @@ src/components/        PostList, TagCloud, counters, search modal, home widgets
 src/lib/               post and date helpers, stats API client, remark/rehype plugins, Shiki theme
 static/                favicon, robots.txt, img, _redirects, _headers
 scripts/               check-site.mjs (post-build verification), GitHub contributions fetcher
-wrangler.jsonc         Cloudflare Workers deploy config (static assets only)
+cloudflare.config.ts         Cloudflare Workers deploy config (static assets only)
 ```
 
 ## Add a project to Vibes
@@ -114,7 +114,7 @@ are billed.
 
 ```sh
 npm run build
-npx wrangler deploy
+npm run cf:deploy
 ```
 
 Build settings, if configuring a CI/CD integration rather than deploying
@@ -125,19 +125,18 @@ manually:
 | Build command | `npm run build` |
 | Output directory | `dist` |
 
-Two things `wrangler.jsonc` deliberately does **not** do:
+Two things `cloudflare.config.ts` deliberately does **not** do:
 
-- **No `main` script.** Redirects in `dist/_redirects` are applied by the
+- **No `entrypoint` script.** Redirects in `dist/_redirects` are applied by the
   static-assets layer and are *skipped* for any request a Worker script handles.
   Adding a Worker would silently disable the 143 `/blog/*` redirects.
-- **No `run_worker_first`**, for the same reason.
+- **No `runWorkerFirst`**, for the same reason.
 
-`html_handling: "auto-trailing-slash"` matches the build's `trailingSlash:
+`htmlHandling: 'auto-trailing-slash'` matches the build's `trailingSlash:
 "always"` + `format: "directory"`, preserving the trailing-slash parity with
 Hugo that the legacy redirect map depends on.
 
-The custom domain (`risanb.com`) is bound under the Worker's
-*Settings → Domains & Routes* in the Cloudflare dashboard.
+The custom domain (`risanb.com`) is set in `cloudflare.config.ts`.
 
 **Cutover note:** this repo previously deployed through Cloudflare Pages with
 the dashboard-configured build command `hugo --minify` and output `public`.
