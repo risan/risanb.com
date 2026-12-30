@@ -5,7 +5,7 @@ tagline: Every Indonesian mutual fund in one table, joined from sources that dis
 intro: Reksa dana is the Indonesian word for a mutual fund. Many apps show their prices, but each one knows only a part of the funds, and each one uses its own names. Reksadana ID puts 4,560 funds in one table and gives the data away.
 date: 2021-01-06
 group: Open data
-url: https://reksadana.risanb.com/
+url: https://reksadana.datatins.com/
 repo: https://github.com/risan/reksadana-id
 cover: ./cover.webp
 coverAlt: 4,560 dots, one for each fund, move from three clouds into one table
