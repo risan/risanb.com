@@ -1,6 +1,6 @@
 import { demo, fillTable, find, html, number } from '../../../src/scripts/vibes/kit';
 
-const API = 'https://quran-json.risanb.com';
+const API = 'https://quran.datatins.com';
 
 interface Verse {
   id: number;

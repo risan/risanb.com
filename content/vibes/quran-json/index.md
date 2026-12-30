@@ -5,7 +5,7 @@ tagline: The Quran as plain JSON files, with 15 Arabic scripts and 130 translati
 intro: Quran JSON is an open dataset for people who build Quran apps. You fetch a file and you get the text, a translation or a transliteration. There is no API key and no server, only files. I started it in 2018 as an npm package, and rebuilt all of it in 2026.
 date: 2018-03-25
 group: Open data
-url: https://quran-json.risanb.com/
+url: https://quran.datatins.com/
 repo: https://github.com/risan/quran-json
 cover: ./cover.webp
 coverAlt: The opening line of the Quran inside a JSON file
@@ -47,7 +47,7 @@ It depends on the reading. Most of the world recites Hafs, but in Morocco and Al
 <style>
   @font-face {
     font-family: 'Amiri Quran JSON';
-    src: url('https://quran-json.risanb.com/fonts/amiri-regular.woff2') format('woff2');
+    src: url('https://quran.datatins.com/fonts/amiri-regular.woff2') format('woff2');
     font-display: swap;
   }
   #demo-readings .arabic {
@@ -83,7 +83,7 @@ In the new version the build stops when an edition without a verified permission
 
 ## Never edit the text
 
-The Arabic text comes from publishers like [Tanzil](https://tanzil.net) and [Qur'anpedia](https://quranpedia.net). When a source has a clear mistake, like a missing space, the fix goes into a public [list of corrections](https://quran-json.risanb.com/meta/qa.json) with the evidence. The letters are never touched.
+The Arabic text comes from publishers like [Tanzil](https://tanzil.net) and [Qur'anpedia](https://quranpedia.net). When a source has a clear mistake, like a missing space, the fix goes into a public [list of corrections](https://quran.datatins.com/meta/qa.json) with the evidence. The letters are never touched.
 
 ## 20,000 files
 
