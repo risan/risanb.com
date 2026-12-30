@@ -5,7 +5,7 @@ tagline: Prices, dividends and company reports for every stock in Indonesia, as 
 intro: Saham is the Indonesian word for a stock. The prices are public, but a price list alone tells you the wrong story. Saham ID collects the numbers of all 946 active stocks, repairs the history, and shows its work.
 date: 2026-12-20
 group: Open data
-url: https://saham.risanb.com/
+url: https://saham.datatins.com/
 repo: https://github.com/risan/saham-id
 cover: ./cover.webp
 coverAlt: The price of BBCA falls by 79% in one night, until you undo the split

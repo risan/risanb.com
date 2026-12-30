@@ -5,7 +5,7 @@ tagline: Exchange rates for 187 currencies, some long gone, with the oldest from
 intro: How many dollars was a British pound when Napoleon was still an officer? FX knows. It's an open dataset of exchange rates with 28 currencies that don't exist anymore, plus gold, silver, Bitcoin and Ether. Look through it in the browser, call the API, or just download the files.
 date: 2026-12-20
 group: Open data
-url: https://fx.risanb.com/
+url: https://fx.datatins.com/
 repo: https://github.com/risan/fx
 cover: ./cover.webp
 coverAlt: The price of one pound in dollars since 1791, drawn like an old banknote
@@ -75,4 +75,4 @@ Put gold in there too. For the site it's just another currency, only a very expe
 
 For the same day, several sources can have a rate, and they don't agree exactly. So there is a fixed order: the Bank for International Settlements first, then the European Central Bank, then the IMF, and last the calculated rates of [Frankfurter](https://frankfurter.dev/). The first one that has the day wins, and its name goes into the row.
 
-Some sources don't allow commercial use, so check the [sources page](https://fx.risanb.com/sources/) before you build something with it.
+Some sources don't allow commercial use, so check the [sources page](https://fx.datatins.com/sources/) before you build something with it.
