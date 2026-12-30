@@ -20,7 +20,7 @@ export const LIBRARIES: Library[] = [
   },
   {
     name: 'country-flag-emoji-json',
-    url: 'https://country-flag-emoji.risanb.com/',
+    url: 'https://country.datatins.com/',
     language: 'JSON',
     year: 2018,
     text: 'All 262 flag emoji with their code, name and picture, in one file.',
