@@ -77,7 +77,7 @@ export const TOOLBOXES: Toolbox[] = [
   {
     name: 'PDF tools',
     icon: 'pdf',
-    url: 'https://pdftools.risanb.com/',
+    url: 'https://pdf.tooltins.com/',
     text: 'Merge, split, sign, compress.',
     accent: { light: '#b3261a', dark: '#ee6a5c' },
     all: '',
@@ -93,7 +93,7 @@ export const TOOLBOXES: Toolbox[] = [
   {
     name: 'Dev tools',
     icon: 'dev',
-    url: 'https://devtools.risanb.com/',
+    url: 'https://dev.tooltins.com/',
     text: 'Encode, format, convert, compare.',
     accent: { light: '#0b6e62', dark: '#35cab0' },
     all: '',
@@ -109,7 +109,7 @@ export const TOOLBOXES: Toolbox[] = [
   {
     name: 'Image tools',
     icon: 'image',
-    url: 'https://imgtools.risanb.com/',
+    url: 'https://img.tooltins.com/',
     text: 'Resize, crop, convert, clean up.',
     accent: { light: '#2f6b3a', dark: '#74b87c' },
     all: 'all-tools',
@@ -125,7 +125,7 @@ export const TOOLBOXES: Toolbox[] = [
   {
     name: 'Video tools',
     icon: 'video',
-    url: 'https://videotools.risanb.com/',
+    url: 'https://video.tooltins.com/',
     text: 'Cut, convert, make a GIF.',
     accent: { light: '#2b5a94', dark: '#7aaee6' },
     all: '',
@@ -141,7 +141,7 @@ export const TOOLBOXES: Toolbox[] = [
   {
     name: 'Audio tools',
     icon: 'audio',
-    url: 'https://audiotools.risanb.com/',
+    url: 'https://audio.tooltins.com/',
     text: 'Cut, convert, change the volume.',
     accent: { light: '#b4441c', dark: '#e5703f' },
     all: 'tools/',
