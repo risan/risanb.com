@@ -89,13 +89,13 @@ A small child can't read a menu, but can open a mouth. So that's the button. The
       <div class="face" aria-hidden="true"><img data-closed width="480" height="480" alt=""><img data-open width="480" height="480" alt=""><canvas></canvas></div>
       <button type="button" data-mouth>Open mouth</button>
     </div>
-    <div class="field"><canvas role="img" aria-label="A pig flies between trees and spiders and eats apples"></canvas><p data-hint role="status">Press to fart. Press again and again to fly.</p></div>
+    <div class="field"><canvas role="img" aria-label="A pig flies between trees and spiders and eats apples"></canvas><p data-hint role="status">Loading the pig…</p></div>
   </div>
   <div class="demo-bar"><label><input type="checkbox" data-sound> With sound (you have been warned)</label><span>Apples: <b data-score>0</b></span></div>
   <p class="demo-note">A flat copy of Fart Pig for your finger or the space bar, with the same rules for flying. There is no camera on this page. A round is 20 seconds here. In the app, you have to use your real mouth.</p>
 </div>
 
-In the app, a round takes 30 seconds and always ends with at least one star. Nobody loses, because the alternative is a crying child on your sofa.
+In the app, a round of this game takes 30 seconds and always ends with at least one star. Nobody loses, because the alternative is a crying child on your sofa.
 
 ## The pie for somebody else
 

@@ -1,4 +1,4 @@
-import { demo, find, html, number } from '../../../src/scripts/vibes/kit';
+import { demo, find, giveUp, html, number } from '../../../src/scripts/vibes/kit';
 import points from './points.json';
 
 const pictures = import.meta.glob<string>('./{chicken,face,pig}-*.webp', { query: '?url', import: 'default', eager: true });
@@ -71,6 +71,10 @@ const APPLE_REACH = 3.4;
 const DIZZY_SECONDS = 1.3;
 /** Shorter than in the app, which plays for 30 seconds. */
 const ROUND_SECONDS = 20;
+/** So that a very short press also opens the mouth in the picture. */
+const SHORTEST_MOUTH_MS = 200;
+/** Somebody who still presses when the round ends wants to see the result first. */
+const RESULT_MS = 800;
 /** The points around the opening between the lips. */
 const LIPS = new Set([78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95]);
 /** Width and height of the pictures, in centimeters. */
@@ -78,6 +82,7 @@ const SIZES = { pig: [7.25, 5.67], crown: [6.1, 5.05], spider: [5.35, 3.47], app
 
 type Piece = keyof typeof SIZES;
 interface Obstacle {
+  /** From the pig, like all distances here. */
   x: number;
   gap: number;
   hasTree: boolean;
@@ -106,26 +111,31 @@ function pigDemo(root: HTMLElement) {
     Object.keys(SIZES).map((name) => {
       const image = new Image();
       image.src = picture(`pig-${name}`);
-      image.addEventListener('load', () => drawField());
 
       return [name, image];
     }),
   ) as Record<Piece, HTMLImageElement>;
   const players = new Map<string, HTMLAudioElement>();
 
-  let isPressed = false;
+  /** The pointers and keys that are down. */
+  const held = new Set<number | string>();
+  let mouthUntil = 0;
   let mouth = 0;
+  /** False while the pictures load, and just after a round. */
+  let isReady = false;
   let isPlaying = false;
   let frame = 0;
   let last = 0;
   let left = ROUND_SECONDS;
   let score = 0;
-  let half = 20;
+  /** How far the pig sees to both sides. */
+  let ahead = 30;
+  let behind = 10;
   let pig = { y: 0, speed: 0, sinceFart: Infinity, dizzy: 0 };
   let obstacles: Obstacle[] = [];
   let apples: { x: number; y: number }[] = [];
   let clouds: { x: number; y: number; age: number; size: number }[] = [];
-  let toNext = 0;
+  let nextX = 0;
   let count = 0;
   let gap = 0;
 
@@ -149,16 +159,15 @@ function pigDemo(root: HTMLElement) {
     play('fart');
 
     for (let i = 0; i < 4; i += 1) {
-      clouds.push({ x: pigX() - 3.4 + swing(0.8), y: pig.y - 0.4 + swing(0.8), age: 0, size: 1 + Math.random() });
+      clouds.push({ x: -3.4 + swing(0.8), y: pig.y - 0.4 + swing(0.8), age: 0, size: 1 + Math.random() });
     }
   }
-
-  const pigX = () => -half * 0.5;
 
   function addObstacle() {
     gap = clamp(gap + swing(STEP), -HEIGHT / 2 + GAP * 0.62, HEIGHT / 2 - GAP * 0.6);
     const roll = Math.random();
-    const x = half + 5;
+    const x = nextX;
+    nextX += SPACING;
     obstacles.push({ x, gap, hasTree: count === 0 || (count > 1 && roll < 0.75), hasSpider: count === 1 || (count > 1 && roll > 0.4) });
     apples.push({ x, y: gap }, { x: x + SPACING / 2, y: clamp(gap + swing(6), -HEIGHT / 2 + 4, HEIGHT / 2 - 4) });
     count += 1;
@@ -168,7 +177,7 @@ function pigDemo(root: HTMLElement) {
     pig.sinceFart += seconds;
     pig.dizzy = Math.max(0, pig.dizzy - seconds);
 
-    if (isPressed && pig.sinceFart >= FART_SECONDS) {
+    if (held.size > 0 && pig.sinceFart >= FART_SECONDS) {
       fart();
     }
 
@@ -184,10 +193,9 @@ function pigDemo(root: HTMLElement) {
       pig.speed = Math.min(0, pig.speed);
     }
 
-    toNext -= SPEED * seconds;
+    nextX -= SPEED * seconds;
 
-    if (toNext <= 0) {
-      toNext += SPACING;
+    while (nextX <= ahead + 5) {
       addObstacle();
     }
 
@@ -195,10 +203,10 @@ function pigDemo(root: HTMLElement) {
       thing.x -= SPEED * seconds;
     }
 
-    obstacles = obstacles.filter(({ x }) => x > -half - 6);
+    obstacles = obstacles.filter(({ x }) => x > -behind - 6);
     const isHit = obstacles.some(
       ({ x, gap: middle, hasTree, hasSpider }) =>
-        Math.abs(x - pigX()) < PIG_RADIUS + 0.9 &&
+        Math.abs(x) < PIG_RADIUS + 0.9 &&
         ((hasTree && pig.y < middle - GAP / 2 + PIG_RADIUS) || (hasSpider && pig.y > middle + GAP / 2 - PIG_RADIUS)),
     );
 
@@ -207,7 +215,7 @@ function pigDemo(root: HTMLElement) {
       play('oink');
     }
 
-    const uneaten = apples.filter(({ x, y }) => Math.hypot(x - pigX(), y - pig.y) >= APPLE_REACH);
+    const uneaten = apples.filter(({ x, y }) => Math.hypot(x, y - pig.y) >= APPLE_REACH);
 
     if (uneaten.length < apples.length) {
       score += apples.length - uneaten.length;
@@ -215,8 +223,8 @@ function pigDemo(root: HTMLElement) {
       play('crunch');
     }
 
-    apples = uneaten.filter(({ x }) => x > -half - 6);
-    left -= seconds;
+    apples = uneaten.filter(({ x }) => x > -behind - 6);
+    clouds = clouds.map((cloud) => ({ ...cloud, x: cloud.x - SPEED * seconds, age: cloud.age + seconds * 1.6 })).filter(({ age }) => age < 1);
   }
 
   function fit(target: HTMLCanvasElement) {
@@ -239,17 +247,14 @@ function pigDemo(root: HTMLElement) {
       return;
     }
 
-    half = width / scale / 2;
+    behind = width / scale / 4;
+    ahead = behind * 3;
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, width, height);
-    context.setTransform(scale, 0, 0, scale, width / 2, height / 2);
+    context.setTransform(scale, 0, 0, scale, width / 4, height / 2);
 
     const put = (piece: Piece, x: number, y: number, turn = 0) => {
       const [wide, high] = SIZES[piece];
-
-      if (images[piece].naturalWidth === 0) {
-        return;
-      }
 
       context.save();
       context.translate(x, -y);
@@ -288,7 +293,7 @@ function pigDemo(root: HTMLElement) {
 
     context.globalAlpha = 1;
     const spin = pig.dizzy > DIZZY_SECONDS - 0.7 ? ((DIZZY_SECONDS - pig.dizzy) / 0.7) * Math.PI * 2 : 0;
-    put('pig', pigX(), pig.y, -clamp(pig.speed * 0.035, -0.5, 0.45) + spin);
+    put('pig', 0, pig.y, -clamp(pig.speed * 0.035, -0.5, 0.45) + spin);
 
     if (isPlaying) {
       context.setTransform(1, 0, 0, 1, 0, 0);
@@ -317,14 +322,20 @@ function pigDemo(root: HTMLElement) {
   }
 
   function tick(now: number) {
-    // A tab that was away does not jump.
-    const seconds = Math.min(0.05, (now - last) / 1000);
+    // `now` can be a little earlier than the press that woke the game.
+    const seconds = Math.max(0, now - last) / 1000;
     last = now;
-    mouth = clamp(mouth + (isPressed ? 1 : -1) * seconds * 9, 0, 1);
+    const isOpen = held.size > 0 || now < mouthUntil;
+    mouth = clamp(mouth + (isOpen ? 1 : -1) * seconds * 9, 0, 1);
 
     if (isPlaying) {
-      step(seconds);
-      clouds = clouds.map((cloud) => ({ ...cloud, x: cloud.x - SPEED * seconds, age: cloud.age + seconds * 1.6 })).filter(({ age }) => age < 1);
+      const steps = Math.ceil(seconds / 0.04);
+
+      for (let i = 0; i < steps; i += 1) {
+        step(seconds / steps);
+      }
+
+      left -= seconds;
 
       if (left <= 0) {
         finish();
@@ -334,7 +345,7 @@ function pigDemo(root: HTMLElement) {
     drawField();
     drawFace();
 
-    if (isPlaying || isPressed || mouth > 0) {
+    if (isPlaying || isOpen || mouth > 0) {
       frame = requestAnimationFrame(tick);
     } else {
       frame = 0;
@@ -351,7 +362,8 @@ function pigDemo(root: HTMLElement) {
   function begin() {
     isPlaying = true;
     left = ROUND_SECONDS;
-    score = toNext = count = gap = 0;
+    score = count = gap = 0;
+    nextX = ahead + 5;
     obstacles = [];
     apples = [];
     clouds = [];
@@ -360,12 +372,9 @@ function pigDemo(root: HTMLElement) {
     find(root, '[data-score]').textContent = '0';
   }
 
-  /** A press right after the end belongs to the old round. */
-  let endedAt = -Infinity;
-
   function finish() {
     isPlaying = false;
-    endedAt = performance.now();
+    isReady = false;
     obstacles = [];
     apples = [];
     clouds = [];
@@ -373,18 +382,19 @@ function pigDemo(root: HTMLElement) {
     const stars = score >= 12 ? 3 : score >= 6 ? 2 : 1;
     // First visible, then the text: a screen reader only reads what changes in front of it.
     hint.hidden = false;
-    hint.textContent = `${'⭐'.repeat(stars)} ${score} ${score === 1 ? 'apple' : 'apples'}. Press to play again.`;
+    hint.textContent = `${'⭐'.repeat(stars)} ${score} ${score === 1 ? 'apple' : 'apples'}.`;
+    window.setTimeout(() => {
+      isReady = true;
+      hint.append(' Press to play again.');
+    }, RESULT_MS);
     play('tada');
   }
 
-  function press() {
-    if (isPressed) {
-      return;
-    }
+  /** Opens the mouth. A new round begins only with `mayBegin`. */
+  function press(mayBegin: boolean) {
+    mouthUntil = performance.now() + SHORTEST_MOUTH_MS;
 
-    isPressed = true;
-
-    if (!isPlaying && performance.now() - endedAt > 800) {
+    if (!isPlaying && isReady && mayBegin) {
       begin();
     }
 
@@ -395,45 +405,95 @@ function pigDemo(root: HTMLElement) {
     wake();
   }
 
-  function release() {
-    isPressed = false;
-  }
+  /** The pointers that can begin a round when they go up. */
+  const starters = new Set<number>();
 
   for (const target of [button, field]) {
     target.addEventListener('pointerdown', (event) => {
-      if (event.button === 0) {
-        press();
+      if (event.button !== 0) {
+        return;
       }
+
+      if (!isPlaying && isReady) {
+        // Maybe it only scrolls over the game. That is clear when it goes up.
+        starters.add(event.pointerId);
+      }
+
+      held.add(event.pointerId);
+      press(false);
     });
     target.addEventListener('contextmenu', (event) => event.preventDefault());
   }
 
-  window.addEventListener('pointerup', release);
-  window.addEventListener('pointercancel', release);
-  window.addEventListener('blur', release);
-  button.addEventListener('blur', release);
-  button.addEventListener('keydown', (event) => {
-    if (event.key === ' ' || event.key === 'Enter') {
-      // Without this, the space bar also scrolls.
-      event.preventDefault();
-      press();
+  window.addEventListener('pointerup', ({ pointerId }) => {
+    held.delete(pointerId);
+
+    if (starters.delete(pointerId) && !isPlaying) {
+      press(true);
     }
   });
-  button.addEventListener('keyup', release);
+  window.addEventListener('pointercancel', ({ pointerId }) => {
+    held.delete(pointerId);
+    starters.delete(pointerId);
+  });
+  // The round waits while the tab is hidden.
+  document.addEventListener('visibilitychange', () => {
+    last = performance.now();
+  });
+  window.addEventListener('blur', () => {
+    held.clear();
+    starters.clear();
+  });
+  button.addEventListener('blur', () => {
+    held.delete(' ');
+    held.delete('Enter');
+  });
+  button.addEventListener('keydown', (event) => {
+    if (event.key !== ' ' && event.key !== 'Enter') {
+      return;
+    }
+
+    // Without this, the space bar also scrolls.
+    event.preventDefault();
+
+    if (!event.repeat) {
+      held.add(event.key);
+      press(true);
+    }
+  });
+  button.addEventListener('keyup', (event) => {
+    held.delete(event.key);
+
+    if (event.key === ' ') {
+      // The key has done its work, so it must not click as well.
+      event.preventDefault();
+    }
+  });
   // A screen reader only sends a click, without a pointer or a key.
   button.addEventListener('click', (event) => {
-    if (event.detail === 0 && !isPressed) {
-      press();
-      release();
+    if (event.detail === 0) {
+      press(true);
+    }
+  });
+  withSound.addEventListener('change', () => {
+    if (!withSound.checked) {
+      players.forEach((player) => player.pause());
     }
   });
 
   find<HTMLImageElement>(root, '[data-closed]').src = picture('face-closed');
   openFace.src = picture('face-open');
-  new ResizeObserver(() => {
-    drawField();
-    drawFace();
-  }).observe(root);
+  Promise.all([...Object.values(images), openFace].map((image) => image.decode())).then(
+    () => {
+      isReady = true;
+      hint.textContent = 'Press to fart. Press again and again to fly.';
+      new ResizeObserver(() => {
+        drawField();
+        drawFace();
+      }).observe(root);
+    },
+    () => giveUp(root),
+  );
 }
 
 demo('#demo-chicken', chickenDemo);
