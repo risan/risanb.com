@@ -6,7 +6,7 @@ caption: Most film filters move the colours around until it looks nice. This one
 intro: There are many apps with a filter called something like Portra. Most of them move the colours around until it looks nice. Film Lab simulates what happens to the light instead, from the film to the scanner. It runs in your browser, and the photo never leaves your device.
 featured: 4
 date: 2026-12-23
-group: Web apps
+group: Apps
 url: https://filmlab.risanb.com/
 repo: https://github.com/risan/filmlab
 cover: ./cover.webp

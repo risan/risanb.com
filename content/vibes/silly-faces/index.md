@@ -4,7 +4,7 @@ searchTitle: 'Silly Faces: Funny Face Filters Online'
 tagline: 52 funny face filters for your camera. Open your mouth and see what happens.
 intro: Silly Faces is a mirror for children, and for adults who pretend that they only test it for the children. You become a llama, a gorilla or a monster that burps. Most filters wait for the same thing, which is that you open your mouth. It runs in the browser, and the camera picture never leaves your device.
 date: 2026-09-05
-group: Web apps
+group: Apps
 url: https://sillyfaces.risanb.com/
 cover: ./cover.webp
 coverAlt: The same girl as a llama, a gorilla, an elephant, a monster and a chicken. They all open their mouth

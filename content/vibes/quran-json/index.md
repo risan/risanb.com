@@ -8,7 +8,7 @@ group: Open data
 url: https://quran.datatins.com/
 repo: https://github.com/risan/quran-json
 cover: ./cover.webp
-coverAlt: The opening line of the Quran inside a JSON file
+coverAlt: An open book, next to the words 6,236 verses
 features:
   - name: A reader
     text: Read, search and listen, on the same files that you can use.

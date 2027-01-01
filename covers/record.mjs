@@ -7,15 +7,20 @@
  *
  * PLAYWRIGHT_FROM=<folder>/ uses the Playwright of another project instead.
  *
+ * A name without a scene here is one of the open data sites. Their pictures live in the repository of datatins.com:
+ *
+ *   DATATINS_FROM=../datatins node covers/record.mjs --crf 20 bencana quran-json
+ *
  * With --still, only the picture is made. --out <folder> writes somewhere else. A scene with many small moving parts
  * needs a higher --crf (more compression) to stay under 1.5 MB.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename } from 'node:fs/promises';
 import { createRequire, stripTypeScriptTypes } from 'node:module';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 const ROOT = normalize(join(import.meta.dirname, '..'));
@@ -24,11 +29,21 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.ts': 'text/jav
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { still: { type: 'boolean' }, out: { type: 'string' }, crf: { type: 'string', default: '25' } } });
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ?? import.meta.url)('playwright');
 
+const DATATINS = join(resolve(process.env.DATATINS_FROM ?? join(ROOT, '../datatins')), 'src/covers');
 const SERVED = ['/covers/', '/content/vibes/', '/node_modules/@fontsource-variable/'];
 
 const server = createServer(async (request, response) => {
   try {
     const path = normalize(decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
+
+    if (path.startsWith('/datatins/')) {
+      const file = await readFile(join(DATATINS, path.slice('/datatins/'.length)), 'utf8');
+      response.setHeader('content-type', TYPES['.js']);
+      // These files import JSON the way that Vite reads it.
+      response.end(extname(path) === '.json' ? `export default ${file}` : file);
+
+      return;
+    }
 
     if (!SERVED.some((folder) => path.startsWith(folder))) {
       throw new Error(`Not a file of a cover: ${path}`);
@@ -50,7 +65,8 @@ async function record(name) {
   page.on('pageerror', (error) => {
     throw error;
   });
-  await page.goto(`http://127.0.0.1:${server.address().port}/covers/${name}.html?still`);
+  const address = existsSync(join(ROOT, 'covers', `${name}.html`)) ? `${name}.html?still` : `datatins.html?still&site=${name.replace('-json', '')}`;
+  await page.goto(`http://127.0.0.1:${server.address().port}/covers/${address}`);
   await page.waitForFunction(() => window.scene);
   const folder = values.out ? join(values.out, name) : join(ROOT, 'content/vibes', name);
   await mkdir(folder, { recursive: true });

@@ -4,7 +4,7 @@ searchTitle: 'BiayaSekolah: School Costs in Indonesia'
 tagline: Tells parents in Indonesia how much to save every month for school.
 intro: School in Indonesia can be expensive, and the fees go up every year. BiayaSekolah (school costs) turns twenty years of bills into one number, how much to put aside each month. It works in Indonesian and English, and it's free.
 date: 2026-12-20
-group: Web apps
+group: Apps
 url: https://biayasekolah.risanb.com/en/
 cover: ./cover.webp
 coverAlt: The costs of 20 school years as bars, from playgroup to university, about 1.17 billion rupiah together

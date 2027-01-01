@@ -4,12 +4,22 @@
 <link rel="stylesheet" href="scene.css">
 <style>
   body { background: #e9e4d6; color: #14120c; font-family: 'Plus Jakarta Sans'; }
-  .board { left: 48px; bottom: 48px; width: 560px; padding: 30px 38px 34px; border-radius: 26px; background: #14120c; color: #ffd84d; }
+  .mark { left: 48px; bottom: 48px; width: 270px; }
+  .mark g { animation: 1s linear infinite; }
+  .mark .paints { animation-name: paint; animation-timing-function: cubic-bezier(.75, 0, .2, 1); }
+  .mark .car { animation-name: shake; }
+  .mark .rim { animation-name: roll; transform-origin: 35.2px 54.5px; }
+  @keyframes paint { 0%, 18% { transform: none; } 32%, 52% { transform: translateX(-480px); } 66%, 84% { transform: translateX(-960px); } 100% { transform: translateX(-1440px); } }
+  @keyframes shake { 0%, 25%, 50%, 75%, 100% { transform: none; } 12%, 37%, 62%, 87% { transform: translateY(-1.2px); } }
+  @keyframes roll { to { transform: rotate(-1080deg); } }
+  .board { left: 318px; bottom: 48px; width: 440px; height: 270px; padding: 32px 36px; background: #15171a; color: #ffd84d; }
   .board p { font-size: 40px; font-weight: 700; color: #fff; }
   .board strong { display: block; font-size: 150px; font-weight: 800; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
   .board small { font-size: 64px; letter-spacing: -.02em; }
 </style>
 <canvas></canvas>
+<!-- The logo of the site, an angkot that gets the paint of another route. From src/components/SiteMark.vue there. -->
+<svg viewBox="0 0 64 64" class="at mark"><path fill="#ffd21f" d="M0 0h64v64H0z"/><g class="car"><g transform="translate(1.5 -.5) scale(.158)"><g class="paints"><g transform="translate(0)"><path fill="#2aa9e0" d="M0 0h481v235H0z"/><path fill="#1d3a86" d="M0 234h481v46H0z"/><path fill="#1f7a5c" d="M0 278h481v90H0z"/></g><g transform="translate(480)"><path fill="#1f7a5c" d="M0 0h481v235H0z"/><path fill="#f16824" d="M0 234h481v46H0z"/><path fill="#1f7a5c" d="M0 278h481v90H0z"/></g><g transform="translate(960)"><path fill="#ffffff" d="M0 0h481v235H0z"/><path fill="#d9262c" d="M0 234h481v46H0z"/><path fill="#1f5fbf" d="M0 278h481v90H0z"/></g><g transform="translate(1440)"><path fill="#2aa9e0" d="M0 0h481v235H0z"/><path fill="#1d3a86" d="M0 234h481v46H0z"/><path fill="#1f7a5c" d="M0 278h481v90H0z"/></g></g><path fill="#ffd21f" fill-rule="evenodd" d="M-40-40h560v490H-40ZM28 284C28 278 31 276 36 275L44 273C42 258 45 247 52 238C58 218 66 202 78 183L122 115C138 93 152 78 170 67C184 58 200 51 222 45C250 38 290 34 330 32L480 27V361H292L276 358H150L140 347H62C54 346 48 336 42 326C33 312 28 298 28 284Z"/><path fill="#15171a" d="M114 170l14-27c14-25 32-43 48-52 8-5 16-7 28-8l78-2v89ZM322 298V88c0-9 4-14 13-14h145v224Z"/><path fill="#ffd21f" d="M348 102h132v70H348Z"/><path fill="#fff" stroke="#15171a" stroke-width="9" d="M53 236h9c10 2 14 14 15 42l-33-1c-2-15 1-31 9-41Z"/><path fill="#15171a" d="M138 361c8-45 32-79 75-79s67 34 77 79Z"/></g></g><circle cx="35.2" cy="54.5" r="9.6" fill="#15171a"/><g class="rim"><circle cx="35.2" cy="54.5" r="5.8" fill="#fff"/><path fill="#15171a" d="M34.20 50.56a1 1 0 1 0 2 0a1 1 0 1 0-2 0M37.95 53.28a1 1 0 1 0 2 0a1 1 0 1 0-2 0M36.52 57.69a1 1 0 1 0 2 0a1 1 0 1 0-2 0M31.88 57.69a1 1 0 1 0 2 0a1 1 0 1 0-2 0M30.45 53.28a1 1 0 1 0 2 0a1 1 0 1 0-2 0M33.75 54.5a1.45 1.45 0 1 0 2.9 0a1.45 1.45 0 1 0-2.9 0"/></g><path fill="none" stroke="#15171a" stroke-width="5" d="M0 0h64v64H0z"/></svg>
 <div class="at board"><p>Your bus comes in</p><strong><span></span> <small>min</small></strong></div>
 <script type="module">
   import { $, canvas, scene } from './scene.js';
@@ -22,6 +32,13 @@
     route.steps = route.line.slice(1).map((to, index) => Math.hypot(to[0] - route.line[index][0], to[1] - route.line[index][1]));
     route.length = route.steps.reduce((sum, step) => sum + step, 0);
   }
+
+  // The paint changes three times in a loop.
+  const moves = document.getAnimations();
+  moves.forEach((move) => {
+    move.effect.updateTiming({ duration: (SECONDS * 1000) / 3 });
+    move.pause();
+  });
 
   function along({ line, steps, length }, part) {
     let left = (((part % 1) + 1) % 1) * length;
@@ -49,8 +66,8 @@
   scene(SECONDS, (time) => {
     pen.setTransform(2, 0, 0, 2, 0, 0);
     pen.clearRect(0, 0, 1200, 750);
-    // The city sits in the upper right, so the board has its own corner.
-    pen.setTransform(3.3, 0, 0, 3.3, -400, -640);
+    // The city sits in the upper part, so the logo and the board have their own corner.
+    pen.setTransform(3, 0, 0, 3, -250, -620);
     pen.lineCap = 'round';
     pen.lineJoin = 'round';
 
@@ -91,6 +108,7 @@
       }
     }
 
+    moves.forEach((move) => (move.currentTime = time * 1000));
     $('.board span').textContent = 7 - Math.floor((time / SECONDS) * 7);
   });
 </script>

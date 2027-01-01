@@ -2,13 +2,13 @@
 export const THREADS: { title: string; text: string; vibes: string[] }[] = [
   {
     title: 'Small enough to forget',
-    text: 'PicoGuard needs about 16\u00a0MB of memory. AiUsage is one file of 576\u00a0KB. A good tool sits in a corner and does its job.',
-    vibes: ['picoguard', 'ai-usage', 'dbfinch'],
+    text: 'PagePatrol rests with about 3\u00a0MB of memory. Feather Player plays a song with 8\u00a0MB. A good tool sits in a corner and does its job.',
+    vibes: ['pagepatrol', 'picoguard', 'kilat', 'feather-player'],
   },
   {
     title: 'What is yours stays yours',
-    text: "Film Lab never uploads your photo. Secret only keeps text that it can't read. I can't lose what I never had.",
-    vibes: ['filmlab', 'secret', 'gpxtopo'],
+    text: "Film Lab and Carousel Lab never upload your photo. Secret only keeps text that it can't read. I can't lose what I never had.",
+    vibes: ['filmlab', 'carousellab', 'secret', 'gpxtopo'],
   },
   {
     title: 'A place inside a tab',
@@ -22,7 +22,7 @@ export const THREADS: { title: string; text: string; vibes: string[] }[] = [
   },
   {
     title: 'Numbers that show their source',
-    text: 'FX names the source of each rate. Saham ID links to the company report. When there is no good number, the cell stays empty.',
-    vibes: ['fx', 'saham'],
+    text: 'FX names the source of each rate. Wilayah ID keeps every typing error next to its correction. When there is no good number, the cell stays empty.',
+    vibes: ['fx', 'wilayah'],
   },
 ];

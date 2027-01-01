@@ -2,11 +2,9 @@
 title: Pagepulse
 searchTitle: 'Pagepulse: Web Analytics without Cookies'
 tagline: Web analytics without cookies, on a database that you own.
-caption: You see how many people came, what they read and where they came from, and you never need a cookie banner. It runs in your own Cloudflare account, and the free plan is enough for around 7,000 views a day. This site uses it too.
-intro: Pagepulse shows how many people visit a website, what they read and where they come from. There is no cookie, so there is no cookie banner. This site uses it too. Unless you block it, it has just counted your visit to this page, and it has no idea who you are.
-featured: 1
+intro: Pagepulse shows how many people visit a website, what they read and where they come from. There is no cookie, so there is no cookie banner. It counted the visitors of this site in the autumn of 2026, until PagePatrol took over.
 date: 2026-09-22
-group: Tools
+group: Apps
 url: https://pagepulse.risanb.com/
 repo: https://github.com/risan/pagepulse
 cover: ./cover.webp
@@ -83,5 +81,7 @@ An email when a post takes off is nice. The rule is 3 times a usual day, but wha
 With an average, one good day hides the next one for a whole month. The median is the day in the middle after you sort them, so a single peak doesn't move it.
 
 ## Where it stops
+
+I moved on to [PagePatrol](/vibes/pagepatrol/), which does this and also watches for errors and downtime. But it needs a server, and Pagepulse only needs a free Cloudflare account.
 
 It can't tell you how many people come back next week. And one page view writes about 7 rows to the database, so a big site needs the paid plan, or a bigger tool.

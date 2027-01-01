@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The open data sites: the moving pictures of datatins.com, one for each site</title>
+<link rel="stylesheet" href="scene.css">
+<canvas></canvas>
+<script type="module">
+  import { canvas, scene } from './scene.js';
+
+  const name = new URLSearchParams(location.search).get('site');
+  const GROUPS = { finance: ['saham', 'reksadana', 'fx'], others: ['country', 'quran', 'workset'] };
+  const group = Object.keys(GROUPS).find((key) => GROUPS[key].includes(name)) ?? 'indonesia';
+  const [{ default: picture }, { LOOKS }, { loadFont }] = await Promise.all(['../datatins/' + name, '../datatins/mosaic', '../datatins/pen'].map((path) => import(`${path}.js`)));
+  const look = LOOKS[group];
+  const pen = canvas('canvas');
+  await loadFont();
+
+  scene(picture.seconds, (time) => {
+    pen.fillStyle = look.ground;
+    pen.fillRect(0, 0, 1200, 750);
+    picture.draw(pen, time, { locale: 'en', look });
+  });
+</script>

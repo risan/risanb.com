@@ -58,7 +58,7 @@ site served are still served or redirected.
 content/posts/         the posts (markdown, page bundles and flat files)
 content/vibes/         the projects at /vibes/<folder>/ (see below)
 content/about/         the /about/ page
-covers/                the drawn covers of Vibes, and the script that records them
+covers/                the drawn covers of Vibes, and the scripts that record them
 src/content.config.ts  the `posts`, `vibes` and `about` collection schemas
 src/layouts/           BaseLayout + PostLayout
 src/pages/             home, /posts/, /vibes/, tags, categories, about, rss.xml, search.json
@@ -81,8 +81,10 @@ Make a folder in `content/vibes/`. Its name is the last part of the URL.
 - The cover is a drawn or recorded scene that says one thing, not a screenshot of a table. It is
   `cover.webp` (1200 × 750) and `cover.mp4`, a silent loop of about 1.5 MB or less that starts with
   the same picture. The card is small, so text needs 40 px or more.
-- Most covers are a scene in `covers/<folder>.html`, recorded with `covers/record.mjs`. The others
-  are recordings of the real website (the five tools, Stillroom, Railscapes and Silly Faces).
+- Most covers are a scene in `covers/<folder>.html`, recorded with `covers/record.mjs`. The open data
+  projects have the pictures of datatins.com, which the same script records from a checkout of `datatins`.
+  PagePatrol, Kilat, Feather Player, Carousel Lab and Railscapes are recordings of the real website, with
+  `covers/record-site.mjs`. The other tools, Stillroom and Silly Faces were recorded by hand.
 - `demo.ts` is optional and loads only on that page. Its HTML is a
   `<div class="demo" id="demo-…">` in the Markdown, started with `demo()`. The helpers are in
   `src/scripts/vibes/kit.ts`, the styles in `src/styles/demo.css`.

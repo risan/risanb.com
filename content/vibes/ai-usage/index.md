@@ -2,11 +2,9 @@
 title: AiUsage
 searchTitle: 'AiUsage: Claude and Codex Limits on Windows'
 tagline: A small Windows tray app that shows how much Claude and Codex you have left.
-caption: Each AI tool hides its limits in another place. AiUsage puts them in one window next to the clock, together with what all those tokens would have cost.
 intro: You are in the middle of something good, and then the limit hits. I use a few AI coding tools every day, and each one hides its limits in another place. AiUsage puts them in one window next to the clock, together with what all those tokens would have cost.
-featured: 6
 date: 2026-12-16
-group: Tools
+group: Apps
 url: https://aiusage.risanb.com/
 repo: https://github.com/risan/ai-usage
 cover: ./cover.webp

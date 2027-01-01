@@ -17,7 +17,7 @@ const groups = VIBE_GROUPS.map((name) => ({
 
 <BaseLayout
   title="Vibes: Projects Built with AI Agents | Risan Bagja"
-  description="Small tools, web apps, open data and libraries that I build with AI agents."
+  description="Small tools, apps, open data and libraries that I build with AI agents."
 >
   <div class="page-head">
     <h1>Vibes</h1>
@@ -83,6 +83,12 @@ const groups = VIBE_GROUPS.map((name) => ({
     groups.map((group) => (
       <section class="section-block">
         <h2>{group.name}</h2>
+        {group.name === 'Open data' && (
+          <p class="section-intro">
+            Eleven sites that put public data in order, most of them about Indonesia. They also have a front door of
+            their own, <a href="https://datatins.com/">datatins.com</a>.
+          </p>
+        )}
         <VibeGrid vibes={group.vibes} />
       </section>
     ))
