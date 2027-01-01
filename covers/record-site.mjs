@@ -3,6 +3,7 @@
  * Records the cover of a project from its real website. Needs the same programs as record.mjs:
  *
  *   node covers/record-site.mjs kilat feather-player
+ *   node covers/record-site.mjs --crf 33 railscapes
  *
  * The clock of the page is ours, so each picture is exactly 1/25 second after the one before. Each part of a film fades
  * into the next one, and the end into the start. On WSL, a graphics card draws Railscapes much faster with
@@ -14,10 +15,12 @@ import { copyFile, mkdtemp, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, normalize } from 'node:path';
+import { parseArgs } from 'node:util';
 
 const ROOT = normalize(join(import.meta.dirname, '..'));
 const FPS = 25;
 const FADE = 12;
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { crf: { type: 'string', default: '26' } } });
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ?? import.meta.url)('playwright');
 
 const swipe = (share) => share * share * (3 - 2 * share);
@@ -28,7 +31,7 @@ const railscape = (route) => ({
   seconds: 3.4,
   width: 1200,
   init: `window.__${route === 'brusio' ? 'viaduct' : route}Debug = { noAdapt: true, tier: 'high' }`,
-  style: '.top, .controls, .board-facts, .credit, [class*=credit] { display: none !important } .scene { position: fixed !important; inset: 0 !important; height: auto !important } .board { left: 40px !important; top: auto !important; bottom: 40px !important; padding: 20px 28px !important } .board h1 { font-size: 54px !important; line-height: 1.1 !important } .board p { font-size: 32px !important; line-height: 1.3 !important }',
+  style: '.top, .controls, .how-to, .board-facts, [class*=credit] { display: none !important } .scene { position: fixed !important; inset: 0 !important; height: auto !important } .board { left: 40px !important; top: auto !important; bottom: 40px !important; padding: 20px 28px !important } .board h1 { font-size: 54px !important; line-height: 1.1 !important } .board p { font-size: 32px !important; line-height: 1.3 !important }',
   ready: '.is-ready',
 });
 
@@ -145,7 +148,7 @@ async function record(name, folder) {
 
   // The film starts after the first fade, which is then its end.
   filters.push(`[${last}]split[a][b];[a]trim=${fade},setpts=PTS-STARTPTS[body];[b]trim=0:${fade},setpts=PTS-STARTPTS[head];[body][head]xfade=duration=${fade}:offset=${length - fade},format=yuv420p[v]`);
-  run(...files.flatMap((file) => ['-i', file]), '-filter_complex', filters.join(';'), '-map', '[v]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-movflags', '+faststart', film);
+  run(...files.flatMap((file) => ['-i', file]), '-filter_complex', filters.join(';'), '-map', '[v]', '-c:v', 'libx264', '-preset', 'slow', '-crf', values.crf, '-movflags', '+faststart', film);
   run('-i', film, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '88', picture);
   // Only a recording without an error replaces the one before.
   await copyFile(film, join(ROOT, 'content/vibes', name, 'cover.mp4'));
@@ -155,7 +158,7 @@ async function record(name, folder) {
 const folder = await mkdtemp(join(tmpdir(), 'covers-'));
 
 try {
-  for (const name of process.argv.slice(2)) {
+  for (const name of positionals) {
     await record(name, folder);
   }
 } finally {

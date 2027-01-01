@@ -7,7 +7,7 @@ date: 2026-10-10
 group: Apps
 url: https://railscapes.risanb.com/
 cover: ./cover.webp
-coverAlt: Trains on the bridges of Brusio, Landwasser, Cikubang, Tadami and Kleiva, one after the other
+coverAlt: Trains on the bridges of Brusio, Landwasser, Cikubang, Tadami and Kleiva, one after the other. Map data © OpenStreetMap contributors, swisstopo, GSI and Kartverket
 features:
   - name: Ride along
     text: Sit in the cab or at a window, and look around.
