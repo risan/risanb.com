@@ -85,7 +85,7 @@ demo('#demo-grid', (root) => {
   const next = find<HTMLButtonElement>(root, '[data-next]');
   let start = TILES - 1;
   /** The newest post first. A number is a tile of the picture. */
-  let posts: (number | string)[] = [];
+  let posts: (number | string)[] = [3, 4, 5];
 
   const resultText = () => {
     const first = posts.findIndex((post) => typeof post === 'number');

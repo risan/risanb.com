@@ -8,7 +8,7 @@ group: Open data
 url: https://saham.datatins.com/
 repo: https://github.com/risan/saham-id
 cover: ./cover.webp
-coverAlt: The price of BBCA falls by 79% in one night, until you undo the split
+coverAlt: A share price falls by 79% in one night, because each share became five
 features:
   - name: The whole exchange
     text: 946 active stocks, 45 that left, and 57 indices.

@@ -8,7 +8,7 @@ group: Open data
 url: https://reksadana.datatins.com/
 repo: https://github.com/risan/reksadana-id
 cover: ./cover.webp
-coverAlt: 4,560 dots, one for each fund, move from three clouds into one table
+coverAlt: 4,544 dots, one for each mutual fund, sorted by kind
 features:
   - name: One table
     text: Prices, size and costs of every fund, from several sources.

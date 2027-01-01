@@ -73,3 +73,5 @@ An error tracker that is broken looks exactly like an app without errors. So Ooo
 ## What it doesn't have
 
 No teams, no performance tracing and no session replay. If you need those, Sentry is great.
+
+It also doesn't count visitors or check if your site is up. [PagePatrol](/vibes/pagepatrol/) does all three, but it needs a small server of your own.

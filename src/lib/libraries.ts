@@ -19,14 +19,6 @@ export const LIBRARIES: Library[] = [
     count: '177,909 installs',
   },
   {
-    name: 'country-flag-emoji-json',
-    url: 'https://country.datatins.com/',
-    language: 'JSON',
-    year: 2018,
-    text: 'All 262 flag emoji with their code, name and picture, in one file.',
-    count: '45,000 downloads in 2026',
-  },
-  {
     name: 'sentiment-analysis',
     url: 'https://sentiment-analysis.risanb.com/',
     language: 'PHP',

@@ -7,7 +7,7 @@ date: 2026-10-18
 group: Open data
 url: https://workset.datatins.com/
 cover: ./cover.webp
-coverAlt: The number of exercises grows with each thing that you own
+coverAlt: 183 exercises that need no equipment, and more with each thing that you own
 features:
   - name: Your gear, your list
     text: Everything that needs something else disappears.

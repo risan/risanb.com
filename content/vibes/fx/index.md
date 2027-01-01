@@ -8,7 +8,7 @@ group: Open data
 url: https://fx.datatins.com/
 repo: https://github.com/risan/fx
 cover: ./cover.webp
-coverAlt: The price of one pound in dollars since 1791, drawn like an old banknote
+coverAlt: The price of one dollar in rupiah, up to Rp18,522 at the end of 2026
 features:
   - name: Any pair
     text: Pick a base, and see every currency for as long as both existed.

@@ -36,7 +36,7 @@ call: Free. Start at the Landwasser Viaduct, and ride into the tunnel.
 ---
 ## When is the next train?
 
-Normally a train comes every minute or so, because nobody wants to look at an empty bridge. But each scene also has a button called "Now". It gives you the light of this hour over there, and a train only when the real one passes. This is the same board for all five:
+Normally a train comes every few minutes, because nobody wants to look at an empty bridge. But each scene also has a button called "Now". It gives you the light of this hour over there, and a train only when the real one passes. This is the same board for all five:
 
 <div class="demo" id="demo-trains">
   <p class="demo-title">The next train on each bridge</p>
@@ -74,4 +74,4 @@ The seasons are still a trick. The year is one number between 0 and 1, and the g
 
 ## Where it stops
 
-Each scene is one bridge and a short piece of line. When you ride past the end of it, you come back on the next train. Trees and houses are not all in their real place. And it wants a good graphics card: on a slow computer it notices that, and draws less.
+Each scene is one bridge and a short piece of line. When you ride past the end of it, you come back on the next train. And it wants a good graphics card: on a slow computer it notices that, and draws less.

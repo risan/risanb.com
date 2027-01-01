@@ -7,7 +7,7 @@ date: 2026-10-16
 group: Apps
 url: https://bdgtransit.risanb.com/
 cover: ./cover.webp
-coverAlt: The bus routes of Bandung, with buses on them. Map data © OpenStreetMap contributors
+coverAlt: The bus routes of Bandung with buses on them, and a small van that changes its paint next to the minutes of the next bus. Map data © OpenStreetMap contributors
 features:
   - name: Live buses
     text: On the map and on a line, with the minutes to each of the 344 stops.
@@ -84,7 +84,7 @@ The relay remembers the newest position of each bus and passes it on. When the l
 
 ## The green one with the yellow stripe
 
-An angkot is a small shared minivan that goes everywhere. People in Bandung know them by their paint, not by their number, so the search starts with the colors.
+An angkot is a small shared minivan that goes everywhere. People in Bandung know them by their paint, not by their number, so the search starts with the colors. The little van in the logo is one too, and it changes its paint while you look.
 
 There is no official list of these colors online. I collected 206 routes from public sources and photos, and found the colors for 104 of them.
 
