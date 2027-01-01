@@ -4,8 +4,9 @@
  *
  *   node covers/record-site.mjs kilat feather-player
  *
- * The clock of the page is ours, so each picture is exactly 1/25 second after the one before. The end of the film fades
- * into its start.
+ * The clock of the page is ours, so each picture is exactly 1/25 second after the one before. Each part of a film fades
+ * into the next one, and the end into the start. On WSL, a graphics card draws Railscapes much faster with
+ * GALLIUM_DRIVER=d3d12 LD_LIBRARY_PATH=/usr/lib/wsl/lib.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
@@ -19,12 +20,45 @@ const FPS = 25;
 const FADE = 12;
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ?? import.meta.url)('playwright');
 
-/** `start` is the time on the page when the film begins, in seconds. `each` runs before each picture. */
+const swipe = (share) => share * share * (3 - 2 * share);
+
+/** A scene of Railscapes, with its name in large letters and without the buttons. */
+const railscape = (route) => ({
+  url: `https://railscapes.risanb.com/${route}/`,
+  seconds: 3.4,
+  width: 1200,
+  init: `window.__${route === 'brusio' ? 'viaduct' : route}Debug = { noAdapt: true, tier: 'high' }`,
+  style: '.top, .controls, .board-facts, .credit, [class*=credit] { display: none !important } .scene { position: fixed !important; inset: 0 !important; height: auto !important } .board { left: 40px !important; top: auto !important; bottom: 40px !important; padding: 20px 28px !important } .board h1 { font-size: 54px !important; line-height: 1.1 !important } .board p { font-size: 32px !important; line-height: 1.3 !important }',
+  ready: '.is-ready',
+});
+
+/**
+ * The parts of each film. `start` is the time on the page when a part begins, in seconds. `width` is the one of the
+ * window: a wide one shows more of the page. `each` runs before each picture.
+ */
 const SITES = {
-  pagepatrol: { url: 'https://pagepatrol.risanb.com/', start: 2, seconds: 16 },
-  'feather-player': { url: 'https://feather.risanb.com/', start: 2, seconds: 16 },
-  kilat: { url: 'https://kilat.risanb.com/', start: 1, seconds: 16 },
-  carousellab: { url: 'https://carousellab.risanb.com/', start: 1, seconds: 14 },
+  pagepatrol: [{ url: 'https://pagepatrol.risanb.com/', start: 2, seconds: 16 }],
+  'feather-player': [{ url: 'https://feather.risanb.com/', start: 1, seconds: 16, width: 1720 }],
+  kilat: [{ url: 'https://kilat.risanb.com/', start: 1, seconds: 16 }],
+  carousellab: [
+    {
+      url: 'https://carousellab.risanb.com/',
+      seconds: 9,
+      width: 1280,
+      // Three swipes along the carousel in the first screen, then back to its start.
+      each: (page, time) => {
+        const step = Math.floor(time / 2);
+        const place = time < 6 ? step + swipe(Math.min(1, Math.max(0, (time % 2) - 1.1) / 0.8)) : 3 * (1 - swipe(Math.min(1, Math.max(0, time - 7) / 1.2)));
+
+        return page.evaluate((slides) => {
+          const strip = document.querySelector('.hero-strip');
+          strip.style.animation = 'none';
+          strip.style.transform = `translateX(${-slides * 288}px)`;
+        }, place);
+      },
+    },
+  ],
+  railscapes: ['brusio', 'landwasser', 'cikubang', 'tadami', 'kleiva'].map(railscape),
 };
 
 function run(...values) {
@@ -35,22 +69,37 @@ function run(...values) {
   }
 }
 
-async function record(browser, name, folder) {
-  const { url, start, seconds, prepare, each, crf = '26' } = SITES[name];
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+/** Writes one part, longer than it says by the time of a fade. */
+async function recordPart(browser, { url, start = 0, seconds, width = 1440, init, style, ready, each }, file) {
+  const page = await browser.newPage({ viewport: { width, height: Math.round(width / 1.6) } });
+  // The first picture of a 3D scene can take half a minute.
+  page.setDefaultTimeout(120_000);
   // A recording is not a visit.
   await page.route(/patrol\.risanb\.com\/(script|api)|cloudflareinsights/, (route) => route.abort());
+
+  if (init) {
+    await page.addInitScript(init);
+  }
+
   await page.clock.install();
   await page.goto(url);
+
+  if (style) {
+    await page.addStyleTag({ content: style });
+  }
+
+  if (ready) {
+    await page.waitForSelector(ready);
+    // What the first picture does not need loads after it.
+    await page.waitForTimeout(4000);
+  }
+
   await page.evaluate(() => document.fonts.ready);
-  await prepare?.(page);
-  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  // The clock of the page can be ahead of ours.
+  await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 1000));
   await page.clock.runFor(start * 1000);
 
-  const raw = join(folder, `${name}-raw.mp4`);
-  const film = join(folder, `${name}.mp4`);
-  const picture = join(folder, `${name}.webp`);
-  const ffmpeg = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-', '-vf', 'scale=1200:750:flags=lanczos', '-c:v', 'libx264', '-crf', '10', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', raw], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const ffmpeg = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-', '-vf', 'scale=1200:750:flags=lanczos', '-c:v', 'libx264', '-crf', '10', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', file], { stdio: ['pipe', 'inherit', 'inherit'] });
   const closed = once(ffmpeg, 'close');
 
   for (let index = 0; index < seconds * FPS + FADE; index += 1) {
@@ -65,9 +114,35 @@ async function record(browser, name, folder) {
   ffmpeg.stdin.end();
   await closed;
   await page.close();
+}
 
+async function record(browser, name, folder) {
+  const parts = SITES[name];
+  const files = parts.map((_, index) => join(folder, `${name}-${index}.mp4`));
+
+  for (const [index, part] of parts.entries()) {
+    await recordPart(browser, part, files[index]);
+  }
+
+  const film = join(folder, `${name}.mp4`);
+  const picture = join(folder, `${name}.webp`);
   const fade = FADE / FPS;
-  run('-i', raw, '-filter_complex', `[0:v]split[a][b];[a]trim=${fade},setpts=PTS-STARTPTS[body];[b]trim=0:${fade},setpts=PTS-STARTPTS[head];[body][head]xfade=duration=${fade}:offset=${seconds - fade},format=yuv420p[v]`, '-map', '[v]', '-c:v', 'libx264', '-preset', 'slow', '-crf', crf, '-movflags', '+faststart', film);
+  const filters = [];
+  let last = '0:v';
+  let length = 0;
+
+  for (const [index, { seconds }] of parts.entries()) {
+    length += seconds;
+
+    if (index < parts.length - 1) {
+      filters.push(`[${last}][${index + 1}:v]xfade=duration=${fade}:offset=${length}[x${index}]`);
+      last = `x${index}`;
+    }
+  }
+
+  // The film starts after the first fade, which is then its end.
+  filters.push(`[${last}]split[a][b];[a]trim=${fade},setpts=PTS-STARTPTS[body];[b]trim=0:${fade},setpts=PTS-STARTPTS[head];[body][head]xfade=duration=${fade}:offset=${length - fade},format=yuv420p[v]`);
+  run(...files.flatMap((file) => ['-i', file]), '-filter_complex', filters.join(';'), '-map', '[v]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-movflags', '+faststart', film);
   run('-i', film, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '88', picture);
   // Only a recording without an error replaces the one before.
   await copyFile(film, join(ROOT, 'content/vibes', name, 'cover.mp4'));
@@ -75,9 +150,8 @@ async function record(browser, name, folder) {
   console.log(name);
 }
 
-
 const folder = await mkdtemp(join(tmpdir(), 'covers-'));
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist'] });
 
 try {
   for (const name of process.argv.slice(2)) {
