@@ -82,7 +82,7 @@ Make a folder in `content/vibes/`. Its name is the last part of the URL.
   `cover.webp` (1200 × 750) and `cover.mp4`, a silent loop of about 1.5 MB or less that starts with
   the same picture. The card is small, so text needs 40 px or more.
 - Most covers are a scene in `covers/<folder>.html`, recorded with `covers/record.mjs`. The others
-  are recordings of the real website (the five tools, Stillroom and Railscapes).
+  are recordings of the real website (the five tools, Stillroom, Railscapes and Silly Faces).
 - `demo.ts` is optional and loads only on that page. Its HTML is a
   `<div class="demo" id="demo-…">` in the Markdown, started with `demo()`. The helpers are in
   `src/scripts/vibes/kit.ts`, the styles in `src/styles/demo.css`.
