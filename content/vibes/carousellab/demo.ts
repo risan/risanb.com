@@ -80,6 +80,8 @@ demo('#demo-layout', (root) => {
 
 demo('#demo-grid', (root) => {
   const TILES = 6;
+  /** The posts that the profile shows before you scroll. */
+  const SHOWN = 9;
   const LUNCHES = ['🍜', '🥗', '🍛'];
   const starts = [...root.querySelectorAll<HTMLButtonElement>('[data-start]')];
   const next = find<HTMLButtonElement>(root, '[data-next]');
@@ -90,16 +92,21 @@ demo('#demo-grid', (root) => {
   const resultText = () => {
     const first = posts.findIndex((post) => typeof post === 'number');
     const isWhole = first !== -1 && Array.from({ length: TILES }, (_, tile) => posts[first + tile] === tile).every(Boolean);
+    const isVisible = posts.slice(0, SHOWN).filter((post) => typeof post === 'number').length === TILES;
 
     if (posts.length === 0) {
       return 'Nothing posted yet.';
+    }
+
+    if (next.disabled && !isVisible) {
+      return 'So much lunch. The picture has moved down, and you have to scroll for the rest of it.';
     }
 
     if (isWhole) {
       return first % 3 === 0 ? 'The picture is whole.' : `Off by ${first % 3}. The rows don't match any more.`;
     }
 
-    return next.disabled ? 'All six are there, in the wrong places.' : `${posts.filter((post) => typeof post === 'number').length} of ${TILES} tiles posted.`;
+    return next.disabled ? 'All six tiles are there, but the picture is broken.' : `${posts.filter((post) => typeof post === 'number').length} of ${TILES} tiles posted.`;
   };
 
   const draw = () => {
@@ -108,7 +115,7 @@ demo('#demo-grid', (root) => {
     }
 
     next.disabled = posts.filter((post) => typeof post === 'number').length === TILES;
-    const cells = Array.from({ length: 9 }, (_, place) => {
+    const cells = Array.from({ length: SHOWN }, (_, place) => {
       const post = posts[place];
       const cell = html('i', '', typeof post === 'string' ? post : '');
 

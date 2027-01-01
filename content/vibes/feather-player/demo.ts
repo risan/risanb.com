@@ -55,7 +55,7 @@ function pictureDemo(root: HTMLElement) {
     press(sizes, size);
     press(formats, format);
     find(root, '[data-result]').textContent =
-      `One picture is ${megabytes(one())}. One second of a film, ${PER_SECOND} pictures, would be ${megabytes(one() * PER_SECOND)}.`;
+      `One picture is ${megabytes(one())}, and ${HELD} are ${megabytes(one() * HELD)}. All of Feather with a song is ${megabytes(SONG_BYTES)}. One second of a film, ${PER_SECOND} pictures, would be ${megabytes(one() * PER_SECOND)}.`;
     draw();
   };
 

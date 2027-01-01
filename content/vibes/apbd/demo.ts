@@ -156,6 +156,7 @@ function checkDemo(root: HTMLElement) {
       ['Income', ofPlan(report.income, report.planIncome)],
       ['Spending', ofPlan(report.spending, report.planSpending)],
       ['of which staff pay', report.staff],
+      ['Loans and savings, net', report.financingIn - report.financingOut],
       ['Left at the end of the year', left],
       ['Next year starts with', report.nextStart],
     ]);

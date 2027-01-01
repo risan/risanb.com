@@ -2,7 +2,7 @@
 title: PagePatrol
 searchTitle: 'PagePatrol: Analytics, Uptime and Errors'
 tagline: Visitors, downtime and errors of all your websites, in one small program on your own server.
-caption: Who came, is it up, and what broke? That used to be three tools. PagePatrol is one file of 8.6 MB with one database file, and it needs about 3 MB of memory. This site uses it too.
+caption: Who came, is it up, and what broke? Most people need three tools for that. PagePatrol is one file of 8.6 MB with one database file, and it needs about 3 MB of memory. This site uses it too.
 intro: A website has one owner with three questions. Who came, is it up, and what broke? PagePatrol answers all of them in one dashboard, without cookies. This site uses it too. Unless you block it, it has just counted your visit to this page, and it has no idea who you are.
 featured: 1
 date: 2026-12-27
@@ -35,7 +35,7 @@ stack:
     use: Everything that it knows, in one file.
   - name: Vue
     use: The dashboard, packed into the program.
-call: Free and open source. It needs a small Linux server, and nothing else on it.
+call: Free and open source. It needs a small Linux server with an HTTPS address, and a mail server if you want the emails.
 ---
 ## Good numbers can lie
 
@@ -47,7 +47,7 @@ call: Free and open source. It needs a small Linux server, and nothing else on i
   <div class="demo-chart"></div>
   <div class="demo-bar"><label><input type="checkbox" data-uptime> Show uptime</label><label><input type="checkbox" data-errors> Show errors</label></div>
   <p aria-live="polite" data-story></p>
-  <details><summary>Show the numbers as a table</summary><table><thead><tr><th>Hour</th><th>Page views</th><th>Clicks on "Buy"</th></tr></thead><tbody></tbody></table></details>
+  <details><summary>Show the numbers as a table</summary><table><thead><tr><th>Hour</th><th>Page views</th><th>Clicks on "Buy"</th><th>Errors</th></tr></thead><tbody></tbody></table></details>
   <p class="demo-note">Made-up numbers. In PagePatrol these are three reports in one menu, not one chart.</p>
 </div>
 
@@ -67,7 +67,7 @@ An email about a broken website is only useful when it's true. One slow answer i
   <p class="demo-note">The rules are the real ones: three failed checks in a row, and at least 30 minutes between two emails that a website is down.</p>
 </div>
 
-When a check fails, PagePatrol also tries `one.one.one.one` and `dns.google`. If they don't answer either, it's me, and nothing is written down.
+When a check fails, PagePatrol also tries `one.one.one.one`, and if that is silent, `dns.google`. When neither answers, it's me, and nothing is written down.
 
 ## Six floppy disks
 

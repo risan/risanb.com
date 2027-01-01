@@ -79,10 +79,10 @@ function islandDemo(root: HTMLElement) {
     find(root, '[data-printed]').replaceChildren(before, html(isFixed ? 's' : 'mark', '', zero), after);
     find(root, '[data-verdict]').textContent =
       size > island.area
-        ? `${island.name} is bigger than its whole province.`
+        ? `${island.name} is bigger than its whole province, which has ${show(island.area)} km².`
         : isFixed
-          ? `Without the 0, ${island.name} is ${show(value)} km² and fits.`
-          : `It still fits into ${island.province}. ${island.extra ?? 'That needs a closer look.'}`;
+          ? `Without the 0, ${island.name} is ${show(value)} km² and fits into the ${show(island.area)} km² of ${island.province}.`
+          : `It still fits into the ${show(island.area)} km² of ${island.province}. ${island.extra ?? 'That needs a closer look.'}`;
     draw();
   };
 

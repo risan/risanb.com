@@ -14,8 +14,8 @@ features:
     text: Click the map to go one level down.
     shot: ./map.webp
     alt: The map of Indonesia, coloured by people per square kilometre
-  - name: A page for every region
-    text: Codes, postal codes, population and area, down to the village.
+  - name: A page for every regency
+    text: Codes, postal codes, population and area, with a list of its villages.
     shot: ./region.webp
     alt: The page of Kota Bandung, with its codes, numbers and villages
   - name: One long list

@@ -5,7 +5,9 @@ const VIEWS = [22, 15, 11, 9, 12, 21, 44, 78, 104, 31, 118, 126, 139, 131, 128, 
 const CLICKS = [1, 1, 0, 0, 1, 1, 3, 5, 7, 2, 8, 9, 10, 9, 9, 9, 2, 0, 0, 0, 0, 0, 0, 0];
 /** In hours: the website was down from 9:08 to 9:51, and each error is one that a visitor got. */
 const DOWN = [9 + 8 / 60, 9 + 51 / 60] as const;
-const FIRST_ERROR = 16 + 12 / 60;
+const FIRST_ERROR_HOUR = 16;
+const FIRST_ERROR = FIRST_ERROR_HOUR + 12 / 60;
+/** In each hour from the first one. */
 const ERRORS = [6, 13, 15, 16, 14, 10, 7, 3];
 
 demo('#demo-day', (root) => {
@@ -36,7 +38,7 @@ demo('#demo-day', (root) => {
       const wide = (x(1) - x(0)) * 0.6;
       ERRORS.forEach((count, index) => {
         const tall = count * 1.6;
-        plot.append(svg('rect', { x: x(16 + index + 0.5) - wide / 2, y: middle - 8 - tall, width: wide, height: tall, rx: 2, fill: 'var(--ink)', opacity: 0.3 }));
+        plot.append(svg('rect', { x: x(FIRST_ERROR_HOUR + index + 0.5) - wide / 2, y: middle - 8 - tall, width: wide, height: tall, rx: 2, fill: 'var(--ink)', opacity: 0.3 }));
       });
       plot.append(svg('path', { d: `M${x(FIRST_ERROR)} ${box.top}V${box.bottom}`, stroke: 'var(--ink)', 'stroke-dasharray': '3 3' }));
       plot.append(svg('text', { x: box.right, y: box.top - 8, 'text-anchor': 'end', style: 'fill: var(--ink)' }, 'New error, 16:12'));
@@ -51,9 +53,13 @@ demo('#demo-day', (root) => {
   });
 
   const draw = () => {
+    fillTable(
+      find(root, 'tbody'),
+      VIEWS.map((views, hour) => [`${hour}:00`, views, CLICKS[hour]!, errors.checked ? (ERRORS[hour - FIRST_ERROR_HOUR] ?? 0) : 'not shown']),
+    );
     const found = [
       uptime.checked && 'At 9:08 the website went down for 43 minutes, so the dip is not a quiet morning.',
-      errors.checked && 'At 16:12 a new version went live with a TypeError in the "Buy" button. People kept coming, and the button did nothing.',
+      errors.checked && 'At 16:12 a new version went live with a TypeError in the "Buy" button. People kept coming, and 84 times the button did nothing.',
     ].filter(Boolean);
     find(root, '[data-story]').textContent = found.join(' ') || 'There is a dip in the morning. Maybe people slept in?';
     redraw();
@@ -61,10 +67,6 @@ demo('#demo-day', (root) => {
 
   uptime.addEventListener('change', draw);
   errors.addEventListener('change', draw);
-  fillTable(
-    find(root, 'tbody'),
-    VIEWS.map((views, hour) => [`${hour}:00`, views, CLICKS[hour]!]),
-  );
   draw();
 });
 
@@ -73,6 +75,14 @@ demo('#demo-uptime', (root) => {
   // After a longer pause, failed checks are no longer in a row.
   const LONGEST_GAP = 5;
   const MAIL_PAUSE = 30;
+
+  interface Outage {
+    start: number;
+    end: number | null;
+    /** Whether an email said that the website is down. */
+    isTold: boolean;
+  }
+
   const SHOWN = 30;
   const online = find<HTMLInputElement>(root, '[data-online]');
   const inbox = find(root, '[data-inbox]');
@@ -82,8 +92,8 @@ demo('#demo-uptime', (root) => {
   let checked = now;
   let failures = 0;
   let failingSince = 0;
-  let downSince: number | null = null;
-  let isTold = false;
+  /** The ones that an email still has to tell about, or to end. Only the last one can be open. */
+  let outages: Outage[] = [];
   let mailedAt = -Infinity;
   let last = true;
 
@@ -91,6 +101,28 @@ demo('#demo-uptime', (root) => {
   const mail = (text: string) => {
     inbox.querySelector('[data-empty]')?.remove();
     inbox.prepend(html('li', '', html('span', '', text), html('span', '', clock(now))));
+  };
+  const openOutage = () => outages.find(({ end }) => end === null);
+
+  /** After each check that counts, as in src/uptime/mod.rs of PagePatrol. */
+  const sendEmails = () => {
+    const open = openOutage();
+    const mayMail = now - mailedAt >= MAIL_PAUSE;
+
+    if (open && !open.isTold && mayMail) {
+      mail('example.com is down: no answer within 10 seconds');
+      mailedAt = now;
+      open.isTold = true;
+    }
+
+    const ended = outages.filter(({ end }) => end !== null);
+
+    // An outage that no email named yet waits for the pause too, or joins the next email.
+    if (failures === 0 && ended.length > 0 && (mayMail || ended.some(({ isTold }) => isTold))) {
+      const times = ended.map(({ start, end }) => `${clock(start)} to ${clock(end!)}`).join(' and ');
+      mail(`example.com is up again. It was down from ${times}`);
+      outages = outages.filter(({ end }) => end === null);
+    }
   };
 
   const check = (isGood: boolean) => {
@@ -107,13 +139,13 @@ demo('#demo-uptime', (root) => {
     marks.push(isGood ? 'good' : 'bad');
 
     if (isGood) {
-      if (downSince !== null && isTold) {
-        mail(`example.com is up again, after ${now - downSince} minutes`);
+      const open = openOutage();
+
+      if (open) {
+        open.end = now;
       }
 
       failures = 0;
-      downSince = null;
-      isTold = false;
     } else {
       if (failures === 0 || now - checked > LONGEST_GAP) {
         failures = 0;
@@ -122,18 +154,13 @@ demo('#demo-uptime', (root) => {
 
       failures += 1;
 
-      if (downSince === null && failures >= FAILURES_TO_BE_DOWN) {
-        downSince = failingSince;
-      }
-
-      if (downSince !== null && !isTold && now - mailedAt >= MAIL_PAUSE) {
-        mail('example.com is down: no answer within 10 seconds');
-        mailedAt = now;
-        isTold = true;
+      if (!openOutage() && failures >= FAILURES_TO_BE_DOWN) {
+        outages.push({ start: failingSince, end: null, isTold: false });
       }
     }
 
     checked = now;
+    sendEmails();
   };
 
   const stateText = () => {
@@ -141,13 +168,16 @@ demo('#demo-uptime', (root) => {
       return `${clock(now)}: no internet here, so nothing is written down.`;
     }
 
-    if (downSince !== null) {
-      const wait = isTold ? '' : ` The last email about it is not 30 minutes old, so this one waits until ${clock(mailedAt + MAIL_PAUSE)}.`;
+    const open = openOutage();
+    const wait = (open ? !open.isTold : outages.length > 0)
+      ? ` The last email that it is down is not 30 minutes old, so the next one waits until ${clock(mailedAt + MAIL_PAUSE)}.`
+      : '';
 
-      return `${clock(now)}: down since ${clock(downSince)}.${wait}`;
+    if (open) {
+      return `${clock(now)}: down since ${clock(open.start)}.${wait}`;
     }
 
-    return failures > 0 ? `${clock(now)}: ${failures} failed in a row. Not down yet.` : `${clock(now)}: up.`;
+    return failures > 0 ? `${clock(now)}: ${failures} failed in a row. Not down yet.` : `${clock(now)}: up.${wait}`;
   };
 
   const draw = () => {

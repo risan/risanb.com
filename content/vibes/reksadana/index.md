@@ -2,13 +2,13 @@
 title: Reksadana ID
 searchTitle: 'Reksadana ID: Indonesian Mutual Fund Data'
 tagline: Every Indonesian mutual fund in one table, joined from sources that disagree on the names.
-intro: Reksa dana is the Indonesian word for a mutual fund. Many apps show their prices, but each one knows only a part of the funds, and each one uses its own names. Reksadana ID puts 4,560 funds in one table and gives the data away.
+intro: Reksa dana is the Indonesian word for a mutual fund. Many apps show their prices, but each one knows only a part of the funds, and each one uses its own names. Reksadana ID puts 4,544 funds in one table and gives the data away.
 date: 2021-01-06
 group: Open data
 url: https://reksadana.datatins.com/
 repo: https://github.com/risan/reksadana-id
 cover: ./cover.webp
-coverAlt: 4,544 dots, one for each mutual fund, sorted by kind
+coverAlt: 4,544 mutual funds, as one block of squares for each kind
 features:
   - name: One table
     text: Prices, size and costs of every fund, from several sources.
@@ -64,7 +64,7 @@ There is no database. Every morning at about 5, the scrapers write CSV files to 
 
 <div class="demo" id="demo-files">
   <p class="demo-title">Make it fit</p>
-  <div class="demo-controls"><label><span>Funds: <b data-funds>4,560</b></span><input type="range" min="1000" max="8000" step="40" value="4560"></label></div>
+  <div class="demo-controls"><label><span>Funds: <b data-funds>4,544</b></span><input type="range" min="1000" max="8000" step="8" value="4544"></label></div>
   <div class="demo-bar"><label><input type="checkbox" checked> Indonesian page</label><label><input type="checkbox" checked> English page</label><label><input type="checkbox" checked> JSON</label><label><input type="checkbox" checked> Price CSV</label><label><input type="checkbox" checked> Fund size CSV</label></div>
   <p aria-live="polite"><b data-files></b> <span data-status></span></p>
   <div class="demo-chart"></div>

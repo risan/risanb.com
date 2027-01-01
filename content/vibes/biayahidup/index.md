@@ -23,7 +23,7 @@ features:
     shot: ./compare.webp
     alt: Jakarta Pusat and Surabaya in one table
   - name: Inflation since 1979
-    text: By month, for 150 cities and regencies and every province.
+    text: By month. It starts with 16 cities, and today it has 150 and every province.
   - name: Free files and an API
     text: CSV, JSON and ZIP, without a key.
 stack:

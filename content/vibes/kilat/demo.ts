@@ -35,7 +35,6 @@ function marksDemo(root: HTMLElement) {
 
   const redraw = chart(find(root, '.demo-chart'), 96, { left: 0, right: 64, top: 4, bottom: 0 }, (plot, box) => {
     const { rows, marks } = state();
-    const longest = (SIZES[SIZES.length - 1] ?? rows) * 8;
     const bars = [
       { label: 'The place of every row', bytes: rows * 8, color: 'var(--one)' },
       { label: 'The bookmarks of Kilat', bytes: marks * MARK_BYTES, color: 'var(--two)' },
@@ -43,7 +42,7 @@ function marksDemo(root: HTMLElement) {
 
     bars.forEach(({ label, bytes, color }, index) => {
       const y = box.top + index * 46;
-      const width = Math.max(3, (bytes / longest) * (box.right - box.left));
+      const width = Math.max(3, (bytes / (rows * 8)) * (box.right - box.left));
       plot.append(
         svg('text', { x: 0, y: y + 11 }, label),
         svg('rect', { x: 0, y: y + 18, width, height: 16, rx: 3, fill: color }),

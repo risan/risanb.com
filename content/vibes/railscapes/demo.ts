@@ -144,23 +144,49 @@ demo('#demo-trains', (root) => {
     return wait === 0 ? 'now' : `in ${hours > 0 ? `${hours} h ` : ''}${minutes} min`;
   };
 
+  const minuteOf = (index: number, time: number) => {
+    const [hour = 0, minute = 0] = formats[index]!.format(time).split(':').map(Number);
+
+    return hour * 60 + minute;
+  };
+
+  /** In minutes. Between now and the train, the clocks there can change. */
+  const waitFor = (index: number, at: number, now: number) => {
+    const wait = (at - minuteOf(index, now) + DAY) % DAY;
+    const miss = (at - minuteOf(index, now + wait * MINUTE) + DAY + DAY / 2) % DAY - DAY / 2;
+
+    return wait + miss;
+  };
+
+  let shown = '';
+
   const draw = () => {
     const now = Date.now() + Number(slider.value) * 60 * MINUTE;
     const rows = bridges.map(({ bridge, country, passes }, index) => {
-      const [hour = 0, minute = 0] = formats[index]!.format(now).split(':').map(Number);
-      const local = hour * 60 + minute;
-      const trains = (passes as [number, string, string][]).map(([at, train, to]) => ({ wait: (at - local + DAY) % DAY, train, to }));
+      const local = minuteOf(index, now);
+      const trains = (passes as [number, string, string][]).map(([at, train, to]) => ({ wait: waitFor(index, at, now), train, to }));
       const next = trains.reduce((first, other) => (other.wait < first.wait ? other : first));
 
       return { ...next, bridge, country, local };
     });
     rows.sort((one, other) => one.wait - other.wait);
+    const ahead = Number(slider.value) === 0 ? 'now' : `${slider.value} h`;
+    const [first] = rows;
+    const state = JSON.stringify([ahead, rows]);
+
+    // A screen reader that reads the list should not lose its place for nothing.
+    if (state === shown) {
+      return;
+    }
+
+    shown = state;
+    slider.setAttribute('aria-valuetext', `${ahead}. First ${first!.bridge}, ${first!.train} to ${first!.to}, ${waitText(first!.wait)}`);
     find(root, '.demo-list').replaceChildren(
       ...rows.map(({ bridge, country, local, wait, train, to }) =>
         html('li', '', html('span', '', html('b', '', bridge), `, ${country}, ${clock(local)}`, html('br'), `${train} to ${to}`), html('b', '', waitText(wait))),
       ),
     );
-    find(root, '[data-ahead]').textContent = Number(slider.value) === 0 ? 'now' : `${slider.value} h`;
+    find(root, '[data-ahead]').textContent = ahead;
   };
 
   slider.addEventListener('input', draw);

@@ -2,6 +2,8 @@ import { chart, demo, fillTable, find, html, number, svg } from '../../../src/sc
 import DATA from './prices.json';
 
 const rupiah = (value: number) => `Rp${number(value)}`;
+/** The survey shows its prices in steps of Rp50. */
+const surveyPrice = (value: number) => rupiah(Math.round(value / 50) * 50);
 const mean = (values: number[]) => values.reduce((total, value) => total + value, 0) / values.length;
 
 /** The average of the province averages, as src/lib/prices.js does it. */
@@ -61,6 +63,7 @@ function chiliDemo(root: HTMLElement) {
 
   const update = () => {
     const { before, after, price } = VIEWS[view];
+    const silent = CITIES.filter((city) => !after.includes(city));
     const now = average(after.map((city) => [city.province, price(city)]));
     const then = average(before.map((city) => [city.province, city.before]));
 
@@ -68,8 +71,11 @@ function chiliDemo(root: HTMLElement) {
       button.setAttribute('aria-pressed', String(button.value === view));
     }
 
-    find(root, '[data-average]').textContent = rupiah(now);
-    find(root, '[data-cities]').textContent = `from ${after.length} cities`;
+    find(root, '[data-average]').textContent = surveyPrice(now);
+    find(root, '[data-cities]').textContent = 
+      silent.length > 0
+        ? `from ${after.length} cities. The other ${silent.length} were at ${surveyPrice(average(silent.map((city) => [city.province, city.before])))} the day before`
+        : `from all ${after.length} cities`;
     find(root, '[data-change]').textContent = `${((now / then - 1) * 100).toFixed(1)}%`;
     draw();
   };

@@ -11,7 +11,7 @@ cover: ./cover.webp
 coverAlt: A map of Indonesia below the words 11,392 quakes since 1973
 features:
   - name: A map of the victims
-    text: The dead and missing, or the damaged homes, by region and year.
+    text: The dead and missing by region and year, and the damaged homes until 2023.
     shot: ./map.webp
     alt: The map of Indonesia, next to a list of the regions with the most dead and missing
   - name: Every region, year by year

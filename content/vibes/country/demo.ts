@@ -11,7 +11,7 @@ function lettersDemo(root: HTMLElement) {
   const image = find<HTMLImageElement>(root, 'img');
 
   const draw = () => {
-    const code = input.value.toUpperCase().replaceAll(/[^A-Z]/g, '');
+    const code = input.value.replaceAll(/[^a-zA-Z]/g, '').toUpperCase();
     const points = [...code].map((letter) => FIRST + letter.charCodeAt(0) - 65);
     const name = code.length === 2 ? NAMES[code] : undefined;
 

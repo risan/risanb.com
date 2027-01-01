@@ -83,7 +83,8 @@ Make a folder in `content/vibes/`. Its name is the last part of the URL.
   the same picture. The card is small, so text needs 40 px or more.
 - Most covers are a scene in `covers/<folder>.html`, recorded with `covers/record.mjs`. The open data
   projects have the pictures of datatins.com, which the same script records from a checkout of `datatins`.
-  The others are recordings of the real website, with `covers/record-site.mjs`.
+  PagePatrol, Kilat, Feather Player, Carousel Lab and Railscapes are recordings of the real website, with
+  `covers/record-site.mjs`. The other tools, Stillroom and Silly Faces were recorded by hand.
 - `demo.ts` is optional and loads only on that page. Its HTML is a
   `<div class="demo" id="demo-…">` in the Markdown, started with `demo()`. The helpers are in
   `src/scripts/vibes/kit.ts`, the styles in `src/styles/demo.css`.

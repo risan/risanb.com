@@ -40,7 +40,7 @@ Normally a train comes every few minutes, because nobody wants to look at an emp
 
 <div class="demo" id="demo-trains">
   <p class="demo-title">The next train on each bridge</p>
-  <ul class="demo-list" aria-live="off"></ul>
+  <ul class="demo-list"></ul>
   <div class="demo-controls"><label><span>Look ahead: <b data-ahead>now</b></span><input type="range" min="0" max="24" step="1" value="0"></label></div>
   <p class="demo-note">From the public timetables, read in December 2026, with only the trains that run every day. A real train can be late. This board can't know that.</p>
 </div>
@@ -68,7 +68,9 @@ Brusio was the first one that I made. A train can't climb like a car, because st
 
 The first version had no 3D models at all. Every stone, tree and roof was typed as code, and I was happy with that trick. But next to a photo of the real place it still looked like a toy.
 
-Now the trains, the bridges and the trees are models. Nobody draws them by hand though. Scripts build them in Blender, and when a wheel is wrong, an agent fixes the script and runs it again. The land comes from the map offices of Switzerland, Japan and Norway, up to the mountains on the horizon. My part is to look at many photos and say what is wrong.
+Now the trains, the bridges and the trees are models. Nobody draws them by hand though. Scripts build them in Blender, and when a wheel is wrong, an agent fixes the script and runs it again. The land follows real heights and the real map, up to the mountains on the horizon. My part is to look at many photos and say what is wrong.
+
+The heights and woods come from © [swisstopo](https://www.swisstopo.admin.ch/), © [Kartverket](https://www.kartverket.no/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), the [GSI](https://maps.gsi.go.jp/development/ichiran.html) of Japan, [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) with data of the U.S. Geological Survey, and EU-DEM, produced using Copernicus data and information funded by the European Union. The rest of the map is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
 The seasons are still a trick. The year is one number between 0 and 1, and the grass, the leaves, the snow and the light all read it.
 

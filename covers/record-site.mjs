@@ -41,7 +41,7 @@ const railscape = (route) => ({
  */
 const SITES = {
   pagepatrol: [{ url: 'https://pagepatrol.risanb.com/', start: 2, seconds: 16 }],
-  'feather-player': [{ url: 'https://feather.risanb.com/', start: 1, seconds: 16, width: 1720 }],
+  'feather-player': [{ url: 'https://feather.risanb.com/', start: 9, seconds: 16, width: 1900 }],
   kilat: [{ url: 'https://kilat.risanb.com/', start: 1, seconds: 16 }],
   carousellab: [
     {
@@ -73,9 +73,7 @@ function run(...values) {
 }
 
 /** Writes one part, longer than it says by the time of a fade. */
-async function recordPart({ url, start = 0, seconds, width = 1440, init, style, ready, each }, file) {
-  // A second 3D scene in the same browser often does not start.
-  const browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist'] });
+async function recordPart(browser, { url, start = 0, seconds, width = 1440, init, style, ready, each }, file) {
   const page = await browser.newPage({ viewport: { width, height: Math.round(width / 1.6) } });
   // The first picture of a 3D scene can take half a minute.
   page.setDefaultTimeout(120_000);
@@ -87,7 +85,11 @@ async function recordPart({ url, start = 0, seconds, width = 1440, init, style, 
   }
 
   await page.clock.install();
-  await page.goto(url);
+  const answer = await page.goto(url);
+
+  if (!answer.ok()) {
+    throw new Error(`${url} answers with ${answer.status()}`);
+  }
 
   if (style) {
     await page.addStyleTag({ content: style });
@@ -117,8 +119,12 @@ async function recordPart({ url, start = 0, seconds, width = 1440, init, style, 
   }
 
   ffmpeg.stdin.end();
-  await closed;
-  await browser.close();
+  const [status] = await closed;
+
+  if (status !== 0) {
+    throw new Error(`ffmpeg failed for ${url}`);
+  }
+
   console.log(url);
 }
 
@@ -127,7 +133,14 @@ async function record(name, folder) {
   const files = parts.map((_, index) => join(folder, `${name}-${index}.mp4`));
 
   for (const [index, part] of parts.entries()) {
-    await recordPart(part, files[index]);
+    // A second 3D scene in the same browser often does not start.
+    const browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist'] });
+
+    try {
+      await recordPart(browser, part, files[index]);
+    } finally {
+      await browser.close();
+    }
   }
 
   const film = join(folder, `${name}.mp4`);
@@ -153,6 +166,12 @@ async function record(name, folder) {
   // Only a recording without an error replaces the one before.
   await copyFile(film, join(ROOT, 'content/vibes', name, 'cover.mp4'));
   await copyFile(picture, join(ROOT, 'content/vibes', name, 'cover.webp'));
+}
+
+const unknown = positionals.filter((name) => !SITES[name]);
+
+if (unknown.length > 0) {
+  throw new Error(`No website to record for ${unknown.join(', ')}. There is ${Object.keys(SITES).join(', ')}.`);
 }
 
 const folder = await mkdtemp(join(tmpdir(), 'covers-'));
