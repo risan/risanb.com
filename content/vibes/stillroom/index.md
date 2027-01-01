@@ -4,7 +4,7 @@ searchTitle: 'Stillroom: A Quiet 3D Room by the Sea'
 tagline: A quiet room by the sea, with a radio that never plays the same song by accident.
 intro: Rain and lo-fi are great for working, but they usually come with ads, comments and a chat. Stillroom is one room, one desk, one sleeping cat. The radio on the desk writes its own songs in your browser, and the weather outside is up to you.
 date: 2026-10-05
-group: Web apps
+group: Apps
 url: https://stillroom.risanb.com/
 cover: ./cover.webp
 coverAlt: The desk by the window, from a sunny day to a rainy evening to the night, while the cat sleeps

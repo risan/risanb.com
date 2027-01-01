@@ -1,9 +1,9 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { VIBE_GROUPS } from './vibe-groups';
+import { OPEN_DATA, VIBE_GROUPS } from './vibe-groups';
 
 export type Vibe = CollectionEntry<'vibes'>;
 
-/** All projects in the order of the index page: the featured ones, then by group, newest first. */
+/** All projects in the order of the index page: the featured ones, then by group, newest first, except for the open data. */
 export async function getVibes(): Promise<Vibe[]> {
   const vibes = await getCollection('vibes');
 
@@ -11,6 +11,7 @@ export async function getVibes(): Promise<Vibe[]> {
     (a, b) =>
       (a.data.featured ?? Infinity) - (b.data.featured ?? Infinity) ||
       VIBE_GROUPS.indexOf(a.data.group) - VIBE_GROUPS.indexOf(b.data.group) ||
+      OPEN_DATA.indexOf(a.id) - OPEN_DATA.indexOf(b.id) ||
       b.data.date.valueOf() - a.data.date.valueOf() ||
       a.id.localeCompare(b.id),
   );

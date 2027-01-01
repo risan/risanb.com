@@ -4,7 +4,7 @@ searchTitle: 'BDG Transit: Live Bus Map of Bandung'
 tagline: Shows where the city buses in Bandung are right now, and when the next one comes.
 intro: Bandung has city buses with GPS, but a rider at the stop only wants to know one thing, when is the next one here? BDG Transit answers that for all 8 routes of Metro Jabar Trans. It is not an official app, and the site is in Indonesian.
 date: 2026-10-16
-group: Web apps
+group: Apps
 url: https://bdgtransit.risanb.com/
 cover: ./cover.webp
 coverAlt: The bus routes of Bandung, with buses on them. Map data © OpenStreetMap contributors

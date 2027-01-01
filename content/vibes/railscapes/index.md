@@ -4,7 +4,7 @@ searchTitle: 'Railscapes: A Swiss Train Scene in Three.js'
 tagline: A small piece of Switzerland with a red train, four seasons and no 3D model files.
 intro: At Brusio, the Bernina Express has a problem. The valley goes down too fast for a train, and there is no space for a long slope. So the railway makes a full circle on a stone bridge and passes under itself. It's a beautiful solution, so here is a small one for the browser.
 date: 2026-10-10
-group: Web apps
+group: Apps
 url: https://railscapes.risanb.com/
 cover: ./cover.webp
 coverAlt: The red train goes around the Brusio spiral viaduct while the seasons change

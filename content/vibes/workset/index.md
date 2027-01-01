@@ -4,7 +4,7 @@ searchTitle: 'Workset: Home Workout Planner'
 tagline: Plan today's workout with the things you have at home.
 intro: Most workout sites start with a program. Workset starts with your stuff. You tell it what you have, a pair of dumbbells or just a chair, and it shows what you can do with that. Then you put a few exercises together and go.
 date: 2026-10-18
-group: Web apps
+group: Open data
 url: https://workset.datatins.com/
 cover: ./cover.webp
 coverAlt: The number of exercises grows with each thing that you own
