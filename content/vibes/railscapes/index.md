@@ -1,38 +1,55 @@
 ---
 title: Railscapes
-searchTitle: 'Railscapes: A Swiss Train Scene in Three.js'
-tagline: A small piece of Switzerland with a red train, four seasons and no 3D model files.
-intro: At Brusio, the Bernina Express has a problem. The valley goes down too fast for a train, and there is no space for a long slope. So the railway makes a full circle on a stone bridge and passes under itself. It's a beautiful solution, so here is a small one for the browser.
+searchTitle: 'Railscapes: Five Railway Bridges in 3D'
+tagline: Five famous railway bridges in your browser, with the real land around them and a train to ride on.
+intro: Some railway bridges are so beautiful that people travel there only to wait for the next train. Railscapes has five of them, in Switzerland, Indonesia, Japan and Norway. Turn around them, sit in the cab, or wait for the real train.
 date: 2026-10-10
 group: Apps
 url: https://railscapes.risanb.com/
 cover: ./cover.webp
-coverAlt: The red train goes around the Brusio spiral viaduct while the seasons change
+coverAlt: Trains on the bridges of Brusio, Landwasser, Cikubang, Tadami and Kleiva, one after the other
 features:
-  - name: Four seasons
-    text: Pick one, and the year runs forward until it's there.
+  - name: Ride along
+    text: Sit in the cab or at a window, and look around.
+    shot: ./cab.webp
+    alt: The view from the cab of a train on the Bergen Line in Norway
+  - name: Snow in Japan
+    text: Four seasons, four times of day, and mist, rain or snow.
     shot: ./winter.webp
-    alt: The viaduct in winter, with snow on the roofs
-  - name: Go closer
-    text: Turn, tilt and zoom, down to the arches.
-    shot: ./close.webp
-    alt: The train on the arches, from close by
-  - name: A real train
-    text: Two locomotives and six panorama coaches, in the right colours and lengths.
-  - name: Wind
-    text: The grass and the leaves move a little.
-  - name: Also for slow computers
-    text: It measures itself, and draws less when it can't keep up.
+    alt: The First Tadami River Bridge in winter, while it snows
+  - name: Stand where the photographer stood
+    text: Known photographs, next to the same view in the scene.
+    shot: ./photo.webp
+    alt: The Cikubang Bridge from the place of a known photograph, with the photograph beside it
+  - name: Turn the sound on
+    text: The train, and the place around it.
+  - name: The real timetable
+    text: Choose "Now", and a train comes when the real one does.
 stack:
   - name: Three.js
-    use: Draws the scene.
+    use: Draws the scenes.
   - name: TypeScript
-    use: Builds every stone, tree and roof when the page opens.
-call: Free. Choose winter, zoom in on the bridge, and wait for the train.
+    use: The land, the grass, the seasons, the sound and the trains that move.
+  - name: Python
+    use: Scripts that build the models in Blender.
+call: Free. Start at the Landwasser Viaduct, and ride into the tunnel.
 ---
+## When is the next train?
+
+Normally a train comes every minute or so, because nobody wants to look at an empty bridge. But each scene also has a button called "Now". It gives you the light of this hour over there, and a train only when the real one passes. This is the same board for all five:
+
+<div class="demo" id="demo-trains">
+  <p class="demo-title">The next train on each bridge</p>
+  <ul class="demo-list" aria-live="off"></ul>
+  <div class="demo-controls"><label><span>Look ahead: <b data-ahead>now</b></span><input type="range" min="0" max="24" step="1" value="0"></label></div>
+  <p class="demo-note">From the public timetables, read in December 2026, with only the trains that run every day. A real train can be late. This board can't know that.</p>
+</div>
+
+Cikubang is the one from home. Trains have crossed it since 1906, and today they go from Jakarta to Bandung.
+
 ## Why does the track make a circle?
 
-A train can't climb like a car. Steel wheels on steel rails start to slip, so the line needs to be long and gentle. When the valley is too short for that, you can wind the track up like a spring. Drive the train down and look at the height:
+Brusio was the first one that I made. A train can't climb like a car, because steel wheels on steel rails start to slip. When the valley goes down too fast for a gentle line, you can wind the track up like a spring. Drive the train down and look at the height:
 
 <div class="demo" id="demo-spiral">
   <p class="demo-title">Drive the train down</p>
@@ -47,16 +64,14 @@ A train can't climb like a car. Steel wheels on steel rails start to slip, so th
   <p class="demo-note">The real track of the model, from above. The rails go down by 3.5 cm on every metre.</p>
 </div>
 
-The real viaduct is from 1908, and people still travel there only to see the train bite its own tail.
+## First nothing was a model
 
-## Everything is typed
+The first version had no 3D models at all. Every stone, tree and roof was typed as code, and I was happy with that trick. But next to a photo of the real place it still looked like a toy.
 
-Normally you make a scene like this in a 3D program and load the models. Here nothing is a model. The bridge is a function that knows about arches and stones, a tree is a function that knows how branches split, and the village is a list of houses. The only picture that is loaded is one of grass, from [Poly Haven](https://polyhaven.com/).
+Now the trains, the bridges and the trees are models. Nobody draws them by hand though. Scripts build them in Blender, and when a wheel is wrong, an agent fixes the script and runs it again. The land comes from the map offices of Switzerland, Japan and Norway, up to the mountains on the horizon. My part is to look at many photos and say what is wrong.
 
-That sounds like a strange way to work, and by hand it would be. But an agent doesn't mind typing 15,000 lines about stones and leaves. My part is to look at the photos of the real place and say what is wrong.
-
-It also makes the seasons possible. The year is one number between 0 and 1. The grass, the leaves, the snow and the light all read that number, so nothing has to be loaded when spring comes.
+The seasons are still a trick. The year is one number between 0 and 1, and the grass, the leaves, the snow and the light all read it.
 
 ## Where it stops
 
-There is only one railway so far, and there is no sound. The page says "routes", so I hope that a second one comes.
+Each scene is one bridge and a short piece of line. When you ride past the end of it, you come back on the next train. Trees and houses are not all in their real place. And it wants a good graphics card: on a slow computer it notices that, and draws less.

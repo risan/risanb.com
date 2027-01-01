@@ -70,7 +70,9 @@ function run(...values) {
 }
 
 /** Writes one part, longer than it says by the time of a fade. */
-async function recordPart(browser, { url, start = 0, seconds, width = 1440, init, style, ready, each }, file) {
+async function recordPart({ url, start = 0, seconds, width = 1440, init, style, ready, each }, file) {
+  // A second 3D scene in the same browser often does not start.
+  const browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width, height: Math.round(width / 1.6) } });
   // The first picture of a 3D scene can take half a minute.
   page.setDefaultTimeout(120_000);
@@ -113,15 +115,16 @@ async function recordPart(browser, { url, start = 0, seconds, width = 1440, init
 
   ffmpeg.stdin.end();
   await closed;
-  await page.close();
+  await browser.close();
+  console.log(url);
 }
 
-async function record(browser, name, folder) {
+async function record(name, folder) {
   const parts = SITES[name];
   const files = parts.map((_, index) => join(folder, `${name}-${index}.mp4`));
 
   for (const [index, part] of parts.entries()) {
-    await recordPart(browser, part, files[index]);
+    await recordPart(part, files[index]);
   }
 
   const film = join(folder, `${name}.mp4`);
@@ -147,17 +150,14 @@ async function record(browser, name, folder) {
   // Only a recording without an error replaces the one before.
   await copyFile(film, join(ROOT, 'content/vibes', name, 'cover.mp4'));
   await copyFile(picture, join(ROOT, 'content/vibes', name, 'cover.webp'));
-  console.log(name);
 }
 
 const folder = await mkdtemp(join(tmpdir(), 'covers-'));
-const browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist'] });
 
 try {
   for (const name of process.argv.slice(2)) {
-    await record(browser, name, folder);
+    await record(name, folder);
   }
 } finally {
-  await browser.close();
   await rm(folder, { recursive: true });
 }
